@@ -13,17 +13,25 @@ npm run build
 
 | 环境变量 | 用途 |
 | --- | --- |
-| `TURSO_DATABASE_URL` | 新库连接地址。Vercel 运行时用远程 libSQL 地址，本机验收可用独立 `file:` URL。 |
-| `TURSO_AUTH_TOKEN` | 远程数据库访问令牌。 |
-| `CRM_PUBLIC_ORIGIN` | 当前环境的正式 HTTPS 源。生产域名切换后为 `https://mechanichead.com`。 |
+| `CRM_DATABASE_URL`（或 `TURSO_DATABASE_URL`） | 数据库连接地址。自建服务器直接用本机 SQLite 文件 `file:/var/lib/mcar-lead/mcar.sqlite`（自动开启 WAL 与 `busy_timeout=5000`）；远程 libSQL 可用 `libsql://` 或 `https://`。 |
+| `CRM_DATABASE_AUTH_TOKEN`（或 `TURSO_AUTH_TOKEN`） | 远程 libSQL 访问令牌；使用本机 `file:` SQLite 时留空即可。 |
+| `CRM_TRUST_PROXY` | 反向代理（Caddy / Nginx）终止 HTTPS 并转发到本机 Next.js 时设为 `1`，启用严格的 `Host === CRM_PUBLIC_ORIGIN` 校验与 HTTPS Cookie/Origin 重建。 |
+| `CRM_PUBLIC_ORIGIN` | 当前环境的正式 HTTPS 源。测试阶段可用 `https://163-7-1-71.sslip.io` 或测试子域名，生产切换后为 `https://mechanichead.com`。 |
 | `CRM_OWNER_EMAIL` | 空库首次配置时允许初始化的店长邮箱。由邮箱或 Google 验证身份。 |
-| `CRM_MAIL_SETTINGS_KEY` | 用于加密 CRM 配置、保护验证码和申请限流的密钥。 |
+| `CRM_MAIL_SETTINGS_KEY` | 用于加密 CRM 配置、保护验证码和申请限流的 32 字节 Base64 密钥。 |
 | `RESEND_API_KEY`、`CRM_EMAIL_FROM` | 邮箱验证码和邀请的发件配置。 |
 | `GOOGLE_CLIENT_ID`、`GOOGLE_CLIENT_SECRET` | Google 登录配置。授权回调使用当前环境的 `/api/auth/google/callback`。 |
 
 新库运行 `npm run db:migrate`，再启动服务。该命令在事务中按版本应用库结构，重复执行会核对已应用的迁移。
 
-> **Vercel 预览与生产 `CRM_PUBLIC_ORIGIN` 说明**：`app/api/[...path]/route.ts` 在 `VERCEL=1` 时强制要求请求 `Host` 与 `CRM_PUBLIC_ORIGIN` 主机名完全一致，否则返回 `421 ORIGIN_REJECTED`。因此 Preview 部署需将 `CRM_PUBLIC_ORIGIN` 设为对应测试域名，Production 设为 `https://mechanichead.com`；`next.config.ts` 已配置 `www.mechanichead.com` → `https://mechanichead.com` 的 308 永久重定向。
+> **反向代理与 `CRM_PUBLIC_ORIGIN` 说明**：`app/api/[...path]/route.ts` 在 `CRM_TRUST_PROXY=1` 或 `VERCEL=1` 时强制要求请求 `Host` 与 `CRM_PUBLIC_ORIGIN` 主机名完全一致，否则返回 `421 ORIGIN_REJECTED`。自建服务器模板位于 `deploy/`（`env.example`、`mcar-lead.service`、`Caddyfile.example`、`nginx.conf.example`、`backup-sqlite.mjs`），反代需显式写入 `X-Real-IP` 以确保限流按真实客户端 IP 生效。`next.config.ts` 已配置 `www.mechanichead.com` → `https://mechanichead.com` 的 308 永久重定向。
+
+## 自建 Linux 服务器部署（Next.js + 本机 SQLite）
+
+1. 服务器安装 Node.js 22.13+（推荐 22 LTS）及 Caddy（或 Nginx + certbot），拉取仓库至 `/opt/mcar-lead` 并执行 `npm ci && npm run build`。
+2. 参考 `deploy/env.example` 创建 `/etc/mcar-lead/mcar-lead.env`（`chmod 600`），数据库目录 `/var/lib/mcar-lead` 归属服务用户，执行 `npm run db:migrate`（或用 `db:import` + `db:verify` 灌入核对后的 24 表快照）。
+3. 安装 `deploy/mcar-lead.service` 启动本机 `127.0.0.1:3000`，并用 `deploy/Caddyfile.example`（或 `nginx.conf.example`）为测试 HTTPS 域名提供反代与自动 TLS。
+4. 配置每日定时任务运行 `npm run db:backup`（`VACUUM INTO` 在线 WAL 一致性备份，默认保留 14 份）。
 
 ## 全库导入与核对（24 表）
 

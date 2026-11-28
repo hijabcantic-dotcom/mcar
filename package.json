@@ -14,7 +14,8 @@
     "db:generate": "drizzle-kit generate",
     "db:migrate": "node scripts/migrate-vercel-db.mjs",
     "db:import": "node scripts/import-vercel-db.mjs",
-    "db:verify": "node scripts/verify-migration.mjs"
+    "db:verify": "node scripts/verify-migration.mjs",
+    "db:backup": "node deploy/backup-sqlite.mjs"
   },
   "dependencies": {
     "@base-ui/react": "^1.7.0",

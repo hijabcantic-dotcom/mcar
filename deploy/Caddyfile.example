@@ -1,0 +1,21 @@
+# Pre-cutover HTTPS test domain (replace with your staging domain or 163-7-1-71.sslip.io).
+# Do NOT add mechanichead.com here until DNS cutover is ready.
+163-7-1-71.sslip.io {
+	encode zstd gzip
+	reverse_proxy 127.0.0.1:3000 {
+		header_up X-Real-IP {remote_host}
+		header_up X-Request-Id {http.request.uuid}
+	}
+}
+
+# After DNS cutover (uncomment only when ready to switch mechanichead.com):
+# www.mechanichead.com {
+# 	redir https://mechanichead.com{uri} 308
+# }
+# mechanichead.com {
+# 	encode zstd gzip
+# 	reverse_proxy 127.0.0.1:3000 {
+# 		header_up X-Real-IP {remote_host}
+# 		header_up X-Request-Id {http.request.uuid}
+# 	}
+# }

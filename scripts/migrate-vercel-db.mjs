@@ -2,13 +2,17 @@ import { createHash } from 'node:crypto';
 import { readdir, readFile } from 'node:fs/promises';
 import { createClient } from '@libsql/client';
 
-const url = process.env.TURSO_DATABASE_URL;
-if (!url) throw new Error('Set TURSO_DATABASE_URL for the target database.');
+const url = process.env.CRM_DATABASE_URL || process.env.TURSO_DATABASE_URL;
+if (!url) throw new Error('Set CRM_DATABASE_URL (or TURSO_DATABASE_URL) for the target database.');
 
 const directory = new URL('../drizzle/', import.meta.url);
 const files = (await readdir(directory)).filter(file => /^\d+_.+\.sql$/.test(file)).sort();
-const client = createClient({ url, authToken: process.env.TURSO_AUTH_TOKEN });
+const client = createClient({ url, authToken: process.env.CRM_DATABASE_AUTH_TOKEN || process.env.TURSO_AUTH_TOKEN });
 try {
+  if (url.startsWith('file:')) {
+    await client.execute('PRAGMA journal_mode = WAL');
+    await client.execute('PRAGMA busy_timeout = 5000');
+  }
   await client.execute('CREATE TABLE IF NOT EXISTS mcar_schema_migrations (name TEXT PRIMARY KEY, digest TEXT NOT NULL)');
   for (const file of files) {
     const text = await readFile(new URL(file, directory), 'utf8');

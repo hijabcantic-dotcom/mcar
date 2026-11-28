@@ -72,9 +72,9 @@ async function main() {
     return;
   }
 
-  const url = process.env.TURSO_DATABASE_URL;
-  if (!url) throw new Error('Set TURSO_DATABASE_URL for the target database.');
-  const client = createClient({ url, authToken: process.env.TURSO_AUTH_TOKEN });
+  const url = process.env.CRM_DATABASE_URL || process.env.TURSO_DATABASE_URL;
+  if (!url) throw new Error('Set CRM_DATABASE_URL (or TURSO_DATABASE_URL) for the target database.');
+  const client = createClient({ url, authToken: process.env.CRM_DATABASE_AUTH_TOKEN || process.env.TURSO_AUTH_TOKEN });
 
   try {
     const existingRes = await client.execute("SELECT name FROM sqlite_master WHERE type='table'");

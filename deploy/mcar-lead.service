@@ -1,0 +1,21 @@
+[Unit]
+Description=MCar Lead (Next.js + SQLite)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=mcar
+Group=mcar
+WorkingDirectory=/opt/mcar-lead
+EnvironmentFile=/etc/mcar-lead/mcar-lead.env
+ExecStart=/usr/bin/env npm run start -- -H 127.0.0.1 -p 3000
+Restart=always
+RestartSec=3
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ReadWritePaths=/var/lib/mcar-lead
+
+[Install]
+WantedBy=multi-user.target

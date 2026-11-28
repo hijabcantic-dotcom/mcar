@@ -9,7 +9,8 @@ const loopback=/^(?:localhost|127\.0\.0\.1|\[::1\])(?::\d+)?$/;
 function externalUrl(request:Request) {
   const url=new URL(request.url);
   const host=request.headers.get('host')?.toLowerCase();
-  if (process.env.VERCEL==='1') {
+  const behindProxy=process.env.VERCEL==='1' || process.env.CRM_TRUST_PROXY==='1';
+  if (behindProxy) {
     const configured=process.env.CRM_PUBLIC_ORIGIN;
     if (!configured) return null;
     let canonical:URL;

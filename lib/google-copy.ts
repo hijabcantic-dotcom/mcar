@@ -1,0 +1,5 @@
+export const googleCopy={
+ zh:{reference:'问题编号',errors:{GOOGLE_RESTART:'这次 Google 授权已过期或用过。请重新点“使用 Google 继续”。',GOOGLE_BROWSER_STATE:'找不到这次登录的浏览器状态。请在同一浏览器重新发起登录。',GOOGLE_CANCELLED:'Google 授权未完成。你可以再试一次，或使用邮箱登录。',GOOGLE_CONNECTION:'暂时无法连接 Google。你可以稍后重试，或使用邮箱登录。'}},
+ en:{reference:'Support reference',errors:{GOOGLE_RESTART:'This Google authorization expired or was already used. Select “Continue with Google” to start again.',GOOGLE_BROWSER_STATE:'The browser state for this sign-in is missing. Start again in the same browser.',GOOGLE_CANCELLED:'Google authorization was not completed. Try again or sign in with email.',GOOGLE_CONNECTION:'We couldn’t reach Google. Try again later or sign in with email.'}},
+ th:{reference:'รหัสอ้างอิงปัญหา',errors:{GOOGLE_RESTART:'การอนุญาตของ Google หมดอายุหรือถูกใช้แล้ว โปรดกด “ดำเนินการต่อด้วย Google” อีกครั้ง',GOOGLE_BROWSER_STATE:'ไม่พบสถานะการเข้าสู่ระบบในเบราว์เซอร์ โปรดเริ่มเข้าสู่ระบบใหม่ในเบราว์เซอร์เดิม',GOOGLE_CANCELLED:'การอนุญาตของ Google ยังไม่เสร็จสมบูรณ์ โปรดลองอีกครั้งหรือเข้าสู่ระบบด้วยอีเมล',GOOGLE_CONNECTION:'ติดต่อ Google ไม่ได้ในขณะนี้ โปรดลองใหม่ภายหลังหรือเข้าสู่ระบบด้วยอีเมล'}}
+};

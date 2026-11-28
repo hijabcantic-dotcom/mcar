@@ -1,0 +1,48 @@
+.recruit-page{background:#f5f5f7;min-height:100vh}
+.recruit-hero{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(270px,.7fr);align-items:center;gap:64px;max-width:1160px;margin:0 auto;padding:80px 36px 62px}
+.recruit-hero .site-eyebrow{color:#425d83;margin-bottom:17px}
+.recruit-hero h1{font-size:clamp(42px,6vw,76px);font-weight:650;letter-spacing:-.045em;line-height:1.12;text-wrap:balance}
+.recruit-page:lang(th) .recruit-hero h1{line-height:1.28;letter-spacing:normal}
+.recruit-intro{font-size:19px;color:#515158;max-width:570px;margin:20px 0 25px!important}
+.recruit-offer{min-height:240px;padding:32px;border-radius:32px;background:linear-gradient(138deg,#fff,#edf5ff);border:1px solid #fff;box-shadow:0 14px 40px #1f4f8810}
+.recruit-days{display:flex;flex-wrap:wrap;gap:4px 13px;align-items:baseline;color:#0756ae;margin-bottom:12px}
+.recruit-days strong{font-size:clamp(62px,8vw,104px);font-weight:650;line-height:.98;letter-spacing:-.07em}
+.recruit-days span{font-size:21px;font-weight:650}
+.recruit-offer p{font-size:16px;color:#3e5272}
+.recruit-content{max-width:1160px;margin:0 auto;display:grid;grid-template-columns:minmax(230px,.65fr) minmax(0,1.35fr);gap:38px;padding:0 36px 68px;align-items:start}
+.recruit-summary{display:grid;gap:14px}
+.recruit-summary section{padding:25px;border:1px solid #e8eaee;border-radius:22px;background:#fff}
+.recruit-summary svg,.recruit-success svg{color:#0756ae;margin-bottom:8px}
+.recruit-summary h2{font-size:20px;line-height:1.4;margin-bottom:6px}
+.recruit-summary p,.recruit-form-intro,.recruit-success p{color:#54545c;font-size:16px}
+.recruit-form-card{background:#fff;border:1px solid #e8eaee;border-radius:28px;padding:34px;scroll-margin-top:96px;min-width:0}
+.recruit-form-card h2{font-size:clamp(25px,3vw,34px);line-height:1.3}
+.recruit-form-intro{margin:9px 0 22px!important}
+.recruit-form-card fieldset{border:0;margin:0;padding:0;min-inline-size:0}
+.recruit-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.recruit-fields label{display:flex;flex-direction:column;gap:6px;font-size:14px;font-weight:550;min-width:0}
+.recruit-fields input,.recruit-fields select,.recruit-fields textarea{width:100%;max-width:100%;border:1px solid #c8cdd4;background:#fff;color:#212126;border-radius:11px;padding:10px 12px;min-height:45px;font:inherit;font-size:16px}
+.recruit-fields textarea{resize:vertical}
+.recruit-fields :is(input,select,textarea):focus-visible,.recruit-page :is(a,button):focus-visible{outline:2px solid #0069d6;outline-offset:2px}
+.recruit-wide{grid-column:1/-1}
+.recruit-check{display:flex;align-items:flex-start;gap:10px;margin:16px 0 0;font-size:15px;cursor:pointer}
+.recruit-check input{flex:0 0 auto;appearance:auto;accent-color:#0068d6;width:18px;height:18px;margin:3px 0 0}
+.recruit-privacy{color:#0756ae!important;text-decoration:underline;display:inline-block;margin:10px 0 19px;font-size:14px}
+.recruit-form-card .site-button{display:flex;min-height:46px;cursor:pointer}
+.recruit-form-card .site-button:disabled{opacity:.7;cursor:default}
+.recruit-trap{position:absolute;inline-size:1px;block-size:1px;overflow:hidden;clip-path:inset(50%);pointer-events:none}
+.recruit-error{margin:0 0 14px!important;color:#a52727;background:#fff2f1;padding:11px 13px;border-radius:10px}
+.recruit-success{display:grid;justify-items:start;gap:13px;padding:8px 0}
+.recruit-success code{color:#0756ae;font-weight:600}
+.pilot-admin{width:100%;min-width:0}
+.pilot-admin summary{cursor:pointer;font-weight:650;padding:12px 0}
+.pilot-admin-tools,.pilot-admin-actions{display:flex;align-items:center;flex-wrap:wrap;gap:10px;margin:10px 0}
+.pilot-admin-list{display:grid;gap:10px}
+.pilot-admin-list article{border:1px solid #e4e9f0;border-radius:13px;padding:14px;min-width:0}
+.pilot-admin-list h3{font-size:16px;margin:0 0 4px;overflow-wrap:anywhere}
+.pilot-admin-list dl{display:grid;grid-template-columns:minmax(120px,1fr) minmax(0,2fr);gap:5px 10px;margin:10px 0}
+.pilot-admin-list dd{margin:0;overflow-wrap:anywhere;white-space:pre-wrap}
+.pilot-admin-list dt{color:#536175}
+.pilot-admin-status{border:1px solid #bdc8d5;border-radius:8px;min-height:38px;padding:6px 9px;background:#fff;color:#213040}
+@media(max-width:850px){.recruit-hero{gap:26px;padding:48px 24px 32px}.recruit-content{gap:18px;padding:0 24px 48px}.recruit-form-card{padding:23px}.recruit-summary section{padding:18px}}
+@media(max-width:650px){.recruit-hero,.recruit-content{grid-template-columns:minmax(0,1fr);padding-left:16px;padding-right:16px}.recruit-hero{padding-top:35px}.recruit-offer{min-height:0;padding:22px;border-radius:23px}.recruit-summary{gap:8px}.recruit-summary section{padding:15px}.recruit-summary section svg{display:none}.recruit-fields{grid-template-columns:minmax(0,1fr);gap:12px}.recruit-form-card{padding:20px;border-radius:22px}.recruit-form-card .site-button{width:100%}.pilot-admin-list dl{grid-template-columns:minmax(0,1fr);gap:2px}.pilot-admin-list dd{margin-bottom:6px}}

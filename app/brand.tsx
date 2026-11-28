@@ -1,0 +1,1 @@
+export default function Brand({inverse=false}:{inverse?:boolean}){return <span className="brand-identity" role="img" aria-label="MCar Lead"><img className="brand-lockup" src={inverse?'/brand/mcar-lead-white.svg':'/brand/mcar-lead.svg'} alt="" width={312} height={72}/><img className="brand-glyph" src="/brand/mcar-mark.svg" alt="" width={72} height={72}/></span>;}

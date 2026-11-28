@@ -1,0 +1,37 @@
+'use client';
+import {useRef,useState} from 'react';
+import {ApiError,request} from '../lib/mutation-client';
+import {applicationError,recruitmentCopy} from '../lib/recruitment-copy';
+import type {Locale} from '../lib/types';
+import './recruitment.css';
+
+const endpoint='/api/recruit/applications';
+type Status='new'|'contacted'|'selected'|'closed';
+type Application={id:string;dealership:string;contact_name:string;email:string;phone:string;city:string;kind:'used'|'new'|'both';team_size:string;enquiries:keyof typeof recruitmentCopy.en.volumes;tools:string;goal:string;locale:Locale;status:Status;version:number;created_at:number};
+type List={applications:Application[];total:number};
+export default function RecruitmentPanel({locale}:{locale:Locale}){
+ const c=recruitmentCopy[locale],lock=useRef(false),[list,setList]=useState<List|null>(null),[busy,setBusy]=useState(false),[error,setError]=useState('');
+ async function update(id?:string,status?:Status,version?:number){
+  if(lock.current)return;lock.current=true;setBusy(true);setError('');
+  try{if(id)await request(endpoint+'/'+encodeURIComponent(id),{method:'PATCH',body:JSON.stringify({status,version})});setList(await request<List>(endpoint));}
+  catch(e){setError(e instanceof ApiError?e.code:'SERVER_ERROR');}
+  finally{lock.current=false;setBusy(false);}
+ }
+ const formatter=new Intl.DateTimeFormat(locale,{dateStyle:'medium',timeStyle:'short',timeZone:'Asia/Bangkok'});
+ return <details className="pilot-admin" onToggle={e=>{if(e.currentTarget.open&&!list&&!lock.current)void update();}}>
+  <summary>{c.admin}{list?' · '+list.total:''}</summary>
+  <div className="pilot-admin-tools"><button className="btn" type="button" disabled={busy} onClick={()=>void update()}>{c.refresh}</button><a href={'/pilot?lang='+locale}>{c.nav}</a></div>
+  {error&&<p className="notice" role="alert">{applicationError(locale,error==='NETWORK'?'SERVER_ERROR':error)}</p>}
+  {busy&&!list&&<p role="status">{c.loading}</p>}
+  {list&&list.total>50&&<p>{c.recent}</p>}
+  {list&&!list.total&&<p>{c.empty}</p>}
+  <div className="pilot-admin-list" aria-busy={busy}>{list?.applications.map(a=><article key={a.id}>
+   <h3>{a.dealership}</h3><p>{a.city} · {c.kinds[a.kind]} · {formatter.format(a.created_at)} ICT</p>
+   <dl>{[[c.contactName,a.contact_name],[c.email,a.email],[c.phone,a.phone],[c.teamSize,a.team_size],[c.enquiries,c.volumes[a.enquiries]],[c.tools,a.tools],[c.goal,a.goal]].filter(([,value])=>value).map(([label,value])=><div key={label} style={{display:'contents'}}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>
+   <form className="pilot-admin-actions" onSubmit={e=>{e.preventDefault();const v=new FormData(e.currentTarget).get('status') as Status;if(v!==a.status)void update(a.id,v,a.version);}}>
+    <select key={a.version} className="pilot-admin-status" name="status" aria-label={c.save+' · '+a.dealership} defaultValue={a.status} disabled={busy}>{Object.entries(c.statuses).map(([value,label])=><option key={value} value={value}>{label}</option>)}</select>
+    <button type="submit" className="btn" disabled={busy}>{c.save}</button>
+   </form>
+  </article>)}</div>
+ </details>;
+}

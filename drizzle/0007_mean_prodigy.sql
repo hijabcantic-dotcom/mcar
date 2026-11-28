@@ -1,0 +1,1 @@
+CREATE INDEX `crm_line_message_intake` ON `crm_line_messages` (`intake_id`,`sent_at`);

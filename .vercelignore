@@ -1,0 +1,10 @@
+.openai/
+.sites-runtime/
+.wrangler/
+work/
+tests/
+.env*
+.dev.vars*
+*.sqlite
+*.sqlite-*
+*.pem

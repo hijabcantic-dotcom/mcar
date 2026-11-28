@@ -1,0 +1,224 @@
+const assert = require('node:assert/strict');
+const { randomUUID } = require('node:crypto');
+const { spawn, spawnSync } = require('node:child_process');
+const fs = require('node:fs');
+const http = require('node:http');
+const net = require('node:net');
+const os = require('node:os');
+const path = require('node:path');
+const { DatabaseSync } = require('node:sqlite');
+const { test } = require('node:test');
+
+const root = path.resolve(__dirname, '..');
+const { buildSyntheticSnapshot } = require('./vercel-migration.test.cjs');
+
+function findFreePort() {
+  return new Promise((resolve, reject) => {
+    const srv = net.createServer();
+    srv.listen(0, '127.0.0.1', () => {
+      const { port } = srv.address();
+      srv.close(() => resolve(port));
+    });
+    srv.on('error', reject);
+  });
+}
+
+function rawHttpGet(port, reqPath, headers = {}) {
+  return new Promise((resolve, reject) => {
+    const req = http.request({ host: '127.0.0.1', port, path: reqPath, method: 'GET', headers }, res => {
+      const chunks = [];
+      res.on('data', c => chunks.push(c));
+      res.on('end', () => resolve({ status: res.statusCode, headers: res.headers, body: Buffer.concat(chunks).toString('utf8') }));
+    });
+    req.on('error', reject);
+    req.end();
+  });
+}
+
+test('isolated Next.js + libSQL E2E: pages, www redirect, no dead legacy link, Thai pilot dedupe, role isolation & billing', async () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'mcar-vercel-e2e-'));
+  const dbPath = path.join(dir, 'e2e.sqlite');
+  const snapshotPath = path.join(dir, 'snapshot.json');
+  const dbUrl = 'file:' + dbPath;
+  const mailKey = Buffer.alloc(32, 9).toString('base64');
+  const port = await findFreePort();
+  const origin = `http://127.0.0.1:${port}`;
+
+  const { snapshot, tokens } = buildSyntheticSnapshot(Date.now());
+  fs.writeFileSync(snapshotPath, JSON.stringify(snapshot, null, 2));
+
+  // Migrate, import with --rekey-clear-secrets (uses env credentials), and verify.
+  let step = spawnSync(process.execPath, [path.join(root, 'scripts/migrate-vercel-db.mjs')], {
+    cwd: root, env: { ...process.env, TURSO_DATABASE_URL: dbUrl }, encoding: 'utf8',
+  });
+  assert.equal(step.status, 0, step.stderr);
+
+  step = spawnSync(process.execPath, [path.join(root, 'scripts/import-vercel-db.mjs'), '--source-json', snapshotPath, '--rekey-clear-secrets'], {
+    cwd: root, env: { ...process.env, TURSO_DATABASE_URL: dbUrl }, encoding: 'utf8',
+  });
+  assert.equal(step.status, 0, step.stderr);
+
+  step = spawnSync(process.execPath, [path.join(root, 'scripts/verify-migration.mjs'), '--source-json', snapshotPath, '--rekey-cleared-secrets'], {
+    cwd: root, env: { ...process.env, TURSO_DATABASE_URL: dbUrl }, encoding: 'utf8',
+  });
+  assert.equal(step.status, 0, step.stderr);
+
+  const nextBin = path.join(root, 'node_modules/next/dist/bin/next');
+  let logs = '';
+  const server = spawn(process.execPath, [nextBin, 'start', '-H', '127.0.0.1', '-p', String(port)], {
+    cwd: root,
+    env: {
+      ...process.env,
+      NODE_ENV: 'production',
+      TURSO_DATABASE_URL: dbUrl,
+      CRM_PUBLIC_ORIGIN: 'https://mechanichead.com',
+      CRM_OWNER_EMAIL: 'manager@example.invalid',
+      CRM_MAIL_SETTINGS_KEY: mailKey,
+    },
+    stdio: ['ignore', 'pipe', 'pipe'],
+  });
+  server.stdout.on('data', d => { logs = (logs + d).slice(-4000); });
+  server.stderr.on('data', d => { logs = (logs + d).slice(-4000); });
+
+  try {
+    let ready = false;
+    for (let i = 0; i < 120; i++) {
+      if (server.exitCode !== null) throw new Error(`next start exited early: ${logs}`);
+      try {
+        const r = await fetch(origin + '/api/health', { signal: AbortSignal.timeout(500) });
+        if (r.ok) {
+          const j = await r.json();
+          assert.deepEqual(j, { ok: true, database: 'libSQL' });
+          ready = true;
+          break;
+        }
+      } catch {}
+      await new Promise(r => setTimeout(r, 250));
+    }
+    assert.ok(ready, `Next.js server failed to start: ${logs}`);
+
+    // 1. Public & app routes return 200 and no /signin-with-chatgpt dead link exists in app HTML/chunks.
+    for (const p of ['/', '/?lang=th', '/pilot?lang=th', '/guide?lang=th', '/login?lang=th', '/app?lang=th']) {
+      const r = await fetch(origin + p);
+      assert.equal(r.status, 200, `Expected 200 for ${p}, got ${r.status}`);
+      const html = await r.text();
+      assert.ok(!html.includes('/signin-with-chatgpt'), `Dead ChatGPT login link found on ${p}`);
+    }
+
+    // Also verify built client chunks under .next/static do not contain /signin-with-chatgpt.
+    const staticDir = path.join(root, '.next/static');
+    if (fs.existsSync(staticDir)) {
+      const stack = [staticDir];
+      while (stack.length) {
+        const cur = stack.pop();
+        for (const entry of fs.readdirSync(cur, { withFileTypes: true })) {
+          const full = path.join(cur, entry.name);
+          if (entry.isDirectory()) stack.push(full);
+          else if (entry.name.endsWith('.js')) {
+            const text = fs.readFileSync(full, 'utf8');
+            assert.ok(!text.includes('/signin-with-chatgpt'), `Dead ChatGPT login link found in built chunk ${entry.name}`);
+          }
+        }
+      }
+    }
+
+    // 2. www.mechanichead.com redirects with 308 to https://mechanichead.com preserving path and query.
+    const wwwRoot = await rawHttpGet(port, '/', { Host: 'www.mechanichead.com' });
+    assert.equal(wwwRoot.status, 308);
+    assert.equal(new URL(wwwRoot.headers.location).href, 'https://mechanichead.com/');
+
+    const wwwPilot = await rawHttpGet(port, '/pilot?lang=th', { Host: 'www.mechanichead.com' });
+    assert.equal(wwwPilot.status, 308);
+    assert.equal(wwwPilot.headers.location, 'https://mechanichead.com/pilot?lang=th');
+
+    // 3. Thai pilot recruitment submission: 8 concurrent requests with same requestId insert exactly 1 row.
+    const requestId = randomUUID();
+    const payload = {
+      requestId,
+      dealership: 'โชว์รูมทดสอบ Vercel',
+      city: 'กรุงเทพฯ',
+      contactName: 'สมหญิง',
+      email: 'pilot-e2e@example.invalid',
+      phone: '+66 82 000 1111',
+      kind: 'both',
+      teamSize: '2-3',
+      enquiries: '30-100',
+      tools: 'LINE + Excel',
+      goal: '测试并发去重',
+      feedback: true,
+      privacy: true,
+      locale: 'th',
+      website: '',
+    };
+    const responses = await Promise.all(
+      Array.from({ length: 8 }, () =>
+        fetch(origin + '/api/recruit/applications', {
+          method: 'POST',
+          headers: {
+            Origin: origin,
+            'Content-Type': 'application/json',
+            'x-vercel-forwarded-for': '198.51.100.77',
+          },
+          body: JSON.stringify(payload),
+        }),
+      ),
+    );
+    for (const r of responses) {
+      assert.equal(r.status, 200);
+      assert.deepEqual(await r.json(), { id: requestId, received: true });
+    }
+    const dbCheck = new DatabaseSync(dbPath, { readOnly: true });
+    try {
+      const count = dbCheck.prepare('SELECT count(*) AS n FROM crm_pilot_applications WHERE id=?').get(requestId).n;
+      assert.equal(count, 1);
+    } finally {
+      dbCheck.close();
+    }
+
+    // 4. Anonymous access is rejected (401).
+    const anon = await fetch(origin + '/api/session');
+    assert.equal(anon.status, 401);
+
+    // 5. Manager session sees full imported leads, locked invoice, members, and the new Thai application.
+    const mgrCookie = `mcar_session=${tokens.managerToken}`;
+    const mgrSession = await fetch(origin + '/api/session', { headers: { Cookie: mgrCookie } });
+    assert.equal(mgrSession.status, 200);
+    const mgrData = await mgrSession.json();
+    assert.equal(mgrData.revision, 21);
+    assert.equal(mgrData.viewer.role, 'manager');
+    assert.equal(mgrData.data.leads.length, 4);
+    assert.equal(mgrData.data.invoices.length, 1);
+    assert.equal(mgrData.data.invoices[0].id, 'INV-202610');
+    assert.equal(mgrData.data.invoices[0].total, 5250);
+
+    const mgrApps = await fetch(origin + '/api/recruit/applications', { headers: { Cookie: mgrCookie } });
+    assert.equal(mgrApps.status, 200);
+    const appsJson = await mgrApps.json();
+    assert.equal(appsJson.total, 2);
+    assert.ok(appsJson.applications.some(a => a.id === requestId && a.dealership === payload.dealership));
+
+    // 6. Sales session sees only own leads, zero billing/invoices/audit, and is denied manager routes.
+    const salesCookie = `mcar_session=${tokens.salesToken}`;
+    const salesSession = await fetch(origin + '/api/session', { headers: { Cookie: salesCookie } });
+    assert.equal(salesSession.status, 200);
+    const salesData = await salesSession.json();
+    assert.equal(salesData.viewer.role, 'sales');
+    assert.equal(salesData.data.leads.length, 2);
+    assert.ok(salesData.data.leads.every(l => l.owner === 'mali' && l.billing === 'na' && l.price === 0));
+    assert.equal(salesData.data.invoices.length, 0);
+    assert.equal(salesData.data.audit.length, 0);
+
+    const salesMembers = await fetch(origin + '/api/members', { headers: { Cookie: salesCookie } });
+    assert.equal(salesMembers.status, 403);
+    const salesApps = await fetch(origin + '/api/recruit/applications', { headers: { Cookie: salesCookie } });
+    assert.equal(salesApps.status, 403);
+  } finally {
+    server.kill('SIGINT');
+    await Promise.race([
+      new Promise(resolve => server.once('exit', resolve)),
+      new Promise(resolve => setTimeout(resolve, 3000)),
+    ]);
+    if (server.exitCode === null) server.kill('SIGTERM');
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});

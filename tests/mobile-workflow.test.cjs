@@ -1,6 +1,6 @@
 const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict'),ts=require('typescript'),{DatabaseSync}=require('node:sqlite');
 const out=path.resolve('work/mobile-check');fs.mkdirSync(out,{recursive:true});fs.writeFileSync(out+'/package.json','{"type":"module"}');
-for(const n of ['customer-edit','business','dealer-workflow','intake-shared','intake-server','form-draft'])fs.writeFileSync(out+'/'+n+'.js',ts.transpileModule(fs.readFileSync('lib/'+n+'.ts','utf8'),{compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.ES2022}}).outputText.replace(/from '(\.\/[^']+)'/g,"from '$1.js'"));
+for(const n of ['client-network','customer-edit','business','dealer-workflow','intake-shared','intake-server','form-draft'])fs.writeFileSync(out+'/'+n+'.js',ts.transpileModule(fs.readFileSync('lib/'+n+'.ts','utf8'),{compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.ES2022}}).outputText.replace(/from '(\.\/[^']+)'/g,"from '$1.js'"));
 let checks=0;function check(v,msg){assert.ok(v,msg);checks++;console.log('PASS',msg);}
 (async()=>{const b=await import(out+'/business.js'),d=await import(out+'/form-draft.js'),i=await import(out+'/intake-server.js'),shared=await import(out+'/intake-shared.js');
 const map=new Map(),storage={getItem:k=>map.get(k)||null,setItem:(k,v)=>map.set(k,v),removeItem:k=>map.delete(k)};

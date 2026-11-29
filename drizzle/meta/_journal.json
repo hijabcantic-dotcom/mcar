@@ -71,6 +71,13 @@
       "when": 1795958812214,
       "tag": "0009_pilot_utm",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "6",
+      "when": 1795964384441,
+      "tag": "0010_pilot_funnel",
+      "breakpoints": true
     }
   ]
 }

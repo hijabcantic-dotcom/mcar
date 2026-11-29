@@ -3,7 +3,7 @@ import { readFile } from 'node:fs/promises';
 import { DatabaseSync } from 'node:sqlite';
 
 /**
- * All 24 tables in siam-lead-crm / mcar-lead-vercel,
+ * All 25 tables in siam-lead-crm / mcar-lead-vercel,
  * ordered topologically so foreign-key parents are always inserted before children.
  */
 export const TABLES = [
@@ -147,6 +147,14 @@ export const TABLES = [
     secret: false,
   },
   {
+    name: 'crm_pilot_funnel_daily',
+    pk: 'id',
+    columns: ['id', 'day', 'event', 'lang', 'utm_source', 'count', 'updated_at'],
+    defaults: { utm_source: '', count: 0 },
+    legacyOptional: true,
+    secret: false,
+  },
+  {
     name: 'crm_auth_events',
     pk: 'id',
     columns: ['id', 'stage', 'reason', 'provider_status', 'request_ref', 'created_at'],
@@ -212,6 +220,10 @@ export async function loadSourceTables({ sourceJson, sourceSqlite }) {
     );
     for (const def of TABLES) {
       if (!existing.has(def.name)) {
+        if (def.legacyOptional) {
+          tables[def.name] = [];
+          continue;
+        }
         throw new Error(`Source SQLite is missing table ${def.name}`);
       }
       let columns = def.columns;

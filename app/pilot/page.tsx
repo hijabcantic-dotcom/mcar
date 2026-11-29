@@ -14,10 +14,11 @@ export async function generateMetadata({ searchParams }: LocalizedPageProps) {
 
 export default async function Page({ searchParams }: LocalizedPageProps) {
   const lang = resolveLang((await searchParams).lang);
+  const { lineUrl, supportEmail } = getPublicSiteConfig();
   return (
     <>
       <JsonLd data={pilotJsonLd(lang)} />
-      <PilotRecruitment initialLang={lang} lineUrl={getPublicSiteConfig().lineUrl} />
+      <PilotRecruitment initialLang={lang} lineUrl={lineUrl} supportEmail={supportEmail} />
     </>
   );
 }

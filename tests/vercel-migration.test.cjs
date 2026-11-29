@@ -263,18 +263,23 @@ function buildSyntheticSnapshot(now) {
         crm_pilot_applications: [
           { id: randomUUID(), payload_hash: 'app-hash-1', dealership: 'โชว์รูมตัวอย่าง', contact_name: 'สมชาย', email: 'dealer@example.invalid', phone: '+66 81 111 2222', city: 'กรุงเทพฯ', kind: 'new', team_size: '2-3', enquiries: '30-100', tools: 'LINE + Excel', goal: 'Follow-up speed', locale: 'th', terms_version: '2026-11-11', ip_hash: 'ip-app', status: 'new', version: 1, created_at: now - 7200000, updated_at: now - 7200000 },
         ],
+        crm_pilot_funnel_daily: [
+          { id: '2020-01-02|pilot_view|th|example', day: '2020-01-02', event: 'pilot_view', lang: 'th', utm_source: 'example', count: 9, updated_at: now },
+          { id: '2020-01-01|pilot_line_click|en|direct', day: '2020-01-01', event: 'pilot_line_click', lang: 'en', utm_source: 'direct', count: 4, updated_at: now },
+        ],
         crm_auth_events: [],
       },
     },
   };
 }
 
-test('migrate, import, and verify 24 tables with positive and negative reconciliation checks', () => {
+test('migrate, import, and verify 25 tables with positive and negative reconciliation checks', () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'mcar-vercel-mig-'));
   const targetPath = path.join(dir, 'target.sqlite');
   const rekeyPath = path.join(dir, 'rekey.sqlite');
   const snapshotPath = path.join(dir, 'source.json');
   const legacyPath = path.join(dir, 'legacy.sqlite');
+  const legacyTargetUrl = 'file:' + path.join(dir, 'legacy-target.sqlite');
   const targetUrl = 'file:' + targetPath;
   const rekeyUrl = 'file:' + rekeyPath;
 
@@ -295,13 +300,15 @@ test('migrate, import, and verify 24 tables with positive and negative reconcili
     assert.equal(dryReport.dryRun, true);
     assert.equal(dryReport.plannedRows.crm_workspaces, 1);
     assert.equal(dryReport.plannedRows.crm_members, 3);
+    assert.equal(dryReport.plannedRows.crm_pilot_funnel_daily, 2);
 
-    // 3. Full 24-table import succeeds, and second run without --replace is safely refused.
+    // 3. Full import succeeds, and a second run without --replace is safely refused.
     res = runScript('scripts/import-vercel-db.mjs', ['--source-json', snapshotPath, '--json'], { TURSO_DATABASE_URL: targetUrl });
     assert.equal(res.status, 0, res.stderr);
     const importReport = JSON.parse(res.stdout);
     assert.equal(importReport.ok, true);
     assert.equal(importReport.importedRows.crm_pilot_applications, 1);
+    assert.equal(importReport.importedRows.crm_pilot_funnel_daily, 2);
     const legacyDb = new DatabaseSync(targetPath, { readOnly: true });
     try {
       const attribution = legacyDb.prepare('SELECT utm_source, utm_medium, utm_campaign FROM crm_pilot_applications').get();
@@ -314,12 +321,13 @@ test('migrate, import, and verify 24 tables with positive and negative reconcili
     assert.notEqual(res.status, 0, 'non-empty target must refuse overwrite without --replace');
     assert.match(res.stderr, /not empty/i);
 
-    // 4. Positive verification: 24 tables + exact billing + cross-table integrity pass.
+    // 4. Positive verification: 25 tables + exact billing + cross-table integrity pass.
     res = runScript('scripts/verify-migration.mjs', ['--source-json', snapshotPath, '--json'], { TURSO_DATABASE_URL: targetUrl });
     assert.equal(res.status, 0, res.stderr);
     const okReport = JSON.parse(res.stdout);
     assert.equal(okReport.ok, true);
-    assert.equal(okReport.tablesChecked, 24);
+    assert.equal(okReport.tablesChecked, 25);
+    assert.deepEqual(okReport.tables.crm_pilot_funnel_daily, { sourceCount: 2, targetCount: 2, digestMatch: true, status: 'match' });
     assert.equal(okReport.mismatches.length, 0);
     assert.equal(okReport.workspaces.primary.revision, 21);
     assert.equal(okReport.workspaces.primary.billing.periods['2026-10'].total, 5250);
@@ -329,7 +337,7 @@ test('migrate, import, and verify 24 tables with positive and negative reconcili
     assert.ok(okReport.warnings.some(w => w.includes('Unexpired auth sessions')));
     assert.ok(okReport.warnings.some(w => w.includes('Non-terminal mail jobs')));
 
-    // A SQLite backup from before attribution was added also verifies against the migrated target.
+    // A SQLite backup from before attribution and funnel analytics can still be imported and verified.
     const original = new DatabaseSync(targetPath);
     try {
       original.prepare('VACUUM INTO ?').run(legacyPath);
@@ -341,10 +349,16 @@ test('migrate, import, and verify 24 tables with positive and negative reconcili
       for (const column of ['utm_source', 'utm_medium', 'utm_campaign']) {
         legacySqlite.exec(`ALTER TABLE crm_pilot_applications DROP COLUMN ${column}`);
       }
+      legacySqlite.exec('DROP TABLE crm_pilot_funnel_daily');
     } finally {
       legacySqlite.close();
     }
-    res = runScript('scripts/verify-migration.mjs', ['--source-sqlite', legacyPath, '--json'], { TURSO_DATABASE_URL: targetUrl });
+    res = runScript('scripts/migrate-vercel-db.mjs', [], { TURSO_DATABASE_URL: legacyTargetUrl });
+    assert.equal(res.status, 0, res.stderr);
+    res = runScript('scripts/import-vercel-db.mjs', ['--source-sqlite', legacyPath, '--json'], { TURSO_DATABASE_URL: legacyTargetUrl });
+    assert.equal(res.status, 0, res.stderr);
+    assert.equal(JSON.parse(res.stdout).importedRows.crm_pilot_funnel_daily, 0);
+    res = runScript('scripts/verify-migration.mjs', ['--source-sqlite', legacyPath, '--json'], { TURSO_DATABASE_URL: legacyTargetUrl });
     assert.equal(res.status, 0, res.stderr);
     assert.equal(JSON.parse(res.stdout).ok, true);
 
@@ -372,6 +386,7 @@ test('migrate, import, and verify 24 tables with positive and negative reconcili
       const tampered = JSON.parse(ws.data);
       tampered.invoices[0].total = 9999;
       db.prepare("UPDATE crm_workspaces SET data=? WHERE id='primary'").run(JSON.stringify(tampered));
+      db.prepare('UPDATE crm_pilot_funnel_daily SET count=count+1').run();
     } finally {
       db.close();
     }
@@ -380,6 +395,7 @@ test('migrate, import, and verify 24 tables with positive and negative reconcili
     const tamperedReport = JSON.parse(res.stdout);
     assert.equal(tamperedReport.ok, false);
     assert.ok(tamperedReport.mismatches.some(m => m.includes('INV-202610')));
+    assert.equal(tamperedReport.tables.crm_pilot_funnel_daily.digestMatch, false);
 
     // 7. Negative test B: re-import cleanly, then break converted intake link -> target-only audit catches broken link.
     res = runScript('scripts/import-vercel-db.mjs', ['--source-json', snapshotPath, '--replace'], { TURSO_DATABASE_URL: targetUrl });

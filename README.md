@@ -29,17 +29,19 @@ npm run build
 ## 自建 Linux 服务器部署（Next.js + 本机 SQLite）
 
 1. 服务器安装 Node.js 22.13+（推荐 22 LTS）及 Caddy（或 Nginx + certbot），拉取仓库至 `/opt/mcar-lead` 并执行 `npm ci && npm run build`。
-2. 参考 `deploy/env.example` 创建 `/etc/mcar-lead/mcar-lead.env`（`chmod 600`），数据库目录 `/var/lib/mcar-lead` 归属服务用户，执行 `npm run db:migrate`（或用 `db:import` + `db:verify` 灌入核对后的 24 表快照）。
+2. 参考 `deploy/env.example` 创建 `/etc/mcar-lead/mcar-lead.env`（`chmod 600`），数据库目录 `/var/lib/mcar-lead` 归属服务用户，执行 `npm run db:migrate`（或用 `db:import` + `db:verify` 灌入核对后的 25 表快照）。
 3. 安装 `deploy/mcar-lead.service` 启动本机 `127.0.0.1:3000`，并用 `deploy/Caddyfile.example`（或 `nginx.conf.example`）为测试 HTTPS 域名提供反代与自动 TLS。
 4. 配置每日定时任务运行 `npm run db:backup`（`VACUUM INTO` 在线 WAL 一致性备份，默认保留 14 份）。
 
-## 全库导入与核对（24 表）
+新增独立门店、配置子域名和统一备份，请参阅 [多门店开通手册](deploy/MULTI_STORE_RUNBOOK.md)。
+
+## 全库导入与核对（25 表）
 
 ```sh
 # 1. 在隔离 libSQL 库建表
 TURSO_DATABASE_URL=file:./work/isolated.sqlite npm run db:migrate
 
-# 2. 预检并事务级导入 24 张表（支持 --source-json 或 --source-sqlite）
+# 2. 预检并事务级导入 25 张表（支持 --source-json 或 --source-sqlite）
 # 若无法迁移原 CRM_MAIL_SETTINGS_KEY，可加 --rekey-clear-secrets 清空密文表并在 Vercel 重配发信与 Google OAuth
 TURSO_DATABASE_URL=file:./work/isolated.sqlite npm run db:import -- --source-json <export.json> --dry-run
 TURSO_DATABASE_URL=file:./work/isolated.sqlite npm run db:import -- --source-json <export.json>
@@ -67,7 +69,7 @@ node --test tests/vercel-e2e.test.cjs
 ## 正式切换
 
 1. 在 Vercel 建立独立部署，先接测试域名和隔离库（确保测试环境的 `CRM_PUBLIC_ORIGIN` 与测试域名一致）。用大陆无 VPN 和泰国公网复核首页、泰语申请页、表单、邮箱和 Google 登录。
-2. 从原站获取完整的、无截断的 24 表只读源数据，先用 `db:import` + `db:verify` 在隔离库演练并确认 0 差异。对处于有效期内的登录会话和待发送邮件按脚本提示单独核对。若原站密钥无法安全转移，使用 `--rekey-clear-secrets` 并在 Vercel 配置独立密钥及重配发信、Google OAuth。
+2. 从原站获取完整的、无截断的 25 表只读源数据，先用 `db:import` + `db:verify` 在隔离库演练并确认 0 差异。对处于有效期内的登录会话和待发送邮件按脚本提示单独核对。若原站密钥无法安全转移，使用 `--rekey-clear-secrets` 并在 Vercel 配置独立密钥及重配发信、Google OAuth。
 3. 以最后一份可核验的只读快照为准。在短切换窗口确认没有漏掉期间的新增数据，再将官网与 www 的网页解析切到 Vercel。原域发信（Resend DKIM/SPF）、邮箱转发和 Google 验证记录单独保留。
 4. 切换后再次实测首页、泰语申请页、表单和登录，同时核对业务数据。使用平台和 DNS 的原配置记录备查。
 

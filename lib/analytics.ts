@@ -1,3 +1,5 @@
+import { isPilotFunnelEvent, isPilotUtmSource } from './pilot-funnel';
+
 const attributionKey = 'mcar-utm-v1';
 const utmKeys = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term'] as const;
 type Attribution = Partial<Record<typeof utmKeys[number], string>>;
@@ -36,7 +38,19 @@ export function readAttribution(): Attribution {
 
 export function trackEvent(name: string, payload?: EventPayload) {
   if (typeof window === 'undefined') return;
-  const properties = {...payload, ...readAttribution()};
+  const attribution = readAttribution();
+  if (isPilotFunnelEvent(name)) {
+    const utmSource = isPilotUtmSource(attribution.utm_source) ? attribution.utm_source : '';
+    void fetch('/api/recruit/events', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({event: name, lang: payload?.lang || 'th', utmSource}),
+      credentials: 'omit',
+      referrerPolicy: 'no-referrer',
+      keepalive: true,
+    }).catch(() => {});
+  }
+  const properties = {...payload, ...attribution};
   window.dispatchEvent(new CustomEvent('mcar:analytics', {detail: {name, ...properties}}));
   const analytics = window as Window & {gtag?: (action: 'event', name: string, properties: EventPayload) => void};
   try {

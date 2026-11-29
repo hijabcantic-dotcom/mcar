@@ -2,13 +2,15 @@
 import {useRef,useState} from 'react';
 import {ApiError,request} from '../lib/mutation-client';
 import {applicationError,recruitmentCopy} from '../lib/recruitment-copy';
+import type {PilotFunnel} from '../lib/pilot-funnel';
 import type {Locale} from '../lib/types';
 import './recruitment.css';
 
 const endpoint='/api/recruit/applications';
 type Status='new'|'contacted'|'selected'|'closed';
 type Application={id:string;dealership:string;contact_name:string;email:string;phone:string;city:string;kind:'used'|'new'|'both';team_size:string;enquiries:keyof typeof recruitmentCopy.en.volumes;tools:string;goal:string;locale:Locale;status:Status;version:number;created_at:number;utm_source:string;utm_medium:string;utm_campaign:string};
-type List={applications:Application[];total:number};
+type List={applications:Application[];total:number;funnel:PilotFunnel};
+const funnelMetrics=['pilot_view','pilot_video_play','pilot_line_click','pilot_form_start','pilot_submit_success'] as const;
 export default function RecruitmentPanel({locale}:{locale:Locale}){
  const c=recruitmentCopy[locale],lock=useRef(false),[list,setList]=useState<List|null>(null),[busy,setBusy]=useState(false),[error,setError]=useState('');
  async function update(id?:string,status?:Status,version?:number){
@@ -18,11 +20,26 @@ export default function RecruitmentPanel({locale}:{locale:Locale}){
   finally{lock.current=false;setBusy(false);}
  }
  const formatter=new Intl.DateTimeFormat(locale,{dateStyle:'medium',timeStyle:'short',timeZone:'Asia/Bangkok'});
- return <details className="pilot-admin" onToggle={e=>{if(e.currentTarget.open&&!list&&!lock.current)void update();}}>
+ const number=new Intl.NumberFormat(locale);
+ const funnel=list?.funnel;
+ const funnelTitle=funnel?c.funnelTitle.replace('{days}',number.format(funnel.days)):'';
+ return <details className="pilot-admin" lang={locale} onToggle={e=>{if(e.currentTarget.open&&!list&&!lock.current)void update();}}>
   <summary>{c.admin}{list?' · '+list.total:''}</summary>
   <div className="pilot-admin-tools"><button className="btn" type="button" disabled={busy} onClick={()=>void update()}>{c.refresh}</button><a href={'/pilot?lang='+locale}>{c.nav}</a></div>
   {error&&<p className="notice" role="alert">{applicationError(locale,error==='NETWORK'?'SERVER_ERROR':error)}</p>}
   {busy&&!list&&<p role="status">{c.loading}</p>}
+  {funnel&&<section className="pilot-funnel" aria-label={funnelTitle}>
+   <h3>{funnelTitle}</h3>
+   <dl className="pilot-funnel-metrics">{funnelMetrics.map(event=><div key={event}>
+    <dt>{c.funnelMetrics[event]}</dt><dd>{number.format(funnel.totals[event])}</dd>
+   </div>)}</dl>
+   {funnel.bySource.length>0&&<div className="pilot-funnel-sources">
+    <span>{c.funnelSources}</span>
+    <ul aria-label={c.funnelSources}>{funnel.bySource.map(({source,views})=><li key={source}>
+     <bdi>{source==='direct'?c.funnelDirect:source}</bdi> · {number.format(views)}
+    </li>)}</ul>
+   </div>}
+  </section>}
   {list&&list.total>50&&<p>{c.recent}</p>}
   {list&&!list.total&&<p>{c.empty}</p>}
   <div className="pilot-admin-list" aria-busy={busy}>{list?.applications.map(a=><article key={a.id}>

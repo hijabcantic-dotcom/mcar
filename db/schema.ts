@@ -99,6 +99,11 @@ export const pilotApplications=sqliteTable('crm_pilot_applications',{
  version:integer('version').notNull().default(1),createdAt:integer('created_at').notNull(),updatedAt:integer('updated_at').notNull(),
  utmSource:text('utm_source').default(''),utmMedium:text('utm_medium').default(''),utmCampaign:text('utm_campaign').default(''),
 },t=>[index('crm_pilot_application_created').on(t.createdAt),index('crm_pilot_application_email').on(t.email,t.createdAt),index('crm_pilot_application_ip').on(t.ipHash,t.createdAt)]);
+export const pilotFunnelDaily=sqliteTable('crm_pilot_funnel_daily',{
+ id:text('id').primaryKey(),day:text('day').notNull(),event:text('event').notNull(),lang:text('lang').notNull(),
+ utmSource:text('utm_source').notNull().default(''),count:integer('count').notNull().default(0),
+ updatedAt:integer('updated_at').notNull(),
+},t=>[index('crm_pilot_funnel_day').on(t.day)]);
 export const authEvents=sqliteTable('crm_auth_events',{
  id:text('id').primaryKey(),stage:text('stage').notNull(),reason:text('reason').notNull(),providerStatus:integer('provider_status'),
  requestRef:text('request_ref').notNull(),createdAt:integer('created_at').notNull(),

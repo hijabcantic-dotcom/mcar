@@ -57,6 +57,17 @@
 
 .google-reference{font-size:13px;color:#555;padding-top:6px;overflow-wrap:anywhere}
 
+.site-operator {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  margin-top: 8px;
+  color: var(--apple-ink-secondary);
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+.site-operator a { color: var(--apple-blue); text-decoration: underline; text-underline-offset: 2px; }
+
 .mcar-site:lang(th) h1,
 .mcar-site:lang(th) h2,
 .mcar-site:lang(th) h3,

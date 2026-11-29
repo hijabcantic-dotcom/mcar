@@ -1,5 +1,5 @@
 type SiteEnv = Partial<Record<
-  'CRM_SUPPORT_LINE_URL' | 'CRM_SUPPORT_EMAIL' | 'CRM_GA_MEASUREMENT_ID', string
+  'CRM_SUPPORT_LINE_URL' | 'CRM_SUPPORT_EMAIL' | 'CRM_GA_MEASUREMENT_ID' | 'CRM_GSC_VERIFICATION', string
 >>;
 
 export function isEmailAddress(value: string): boolean {
@@ -10,6 +10,7 @@ export function getPublicSiteConfig(env: SiteEnv | NodeJS.ProcessEnv = process.e
   const lineUrl = env.CRM_SUPPORT_LINE_URL?.trim() ?? '';
   const supportEmail = env.CRM_SUPPORT_EMAIL?.trim() ?? '';
   const gaId = env.CRM_GA_MEASUREMENT_ID?.trim() ?? '';
+  const gscVerification = env.CRM_GSC_VERIFICATION?.trim() ?? '';
   let validLineUrl = false;
   try {
     const url = new URL(lineUrl);
@@ -24,5 +25,6 @@ export function getPublicSiteConfig(env: SiteEnv | NodeJS.ProcessEnv = process.e
     lineUrl: validLineUrl ? lineUrl : '',
     supportEmail: isEmailAddress(supportEmail) ? supportEmail : 'hijabcantic@gmail.com',
     gaId: /^G-[A-Z0-9]{4,20}$/.test(gaId) ? gaId : '',
+    gscVerification: /^[A-Za-z0-9_-]{16,128}$/.test(gscVerification) ? gscVerification : '',
   };
 }

@@ -46,6 +46,7 @@ test('isolated Next.js + libSQL E2E: pages, www redirect, no dead legacy link, T
   const lineUrl = 'https://lin.ee/pilot-test-fixture';
   const supportEmail = 'pilot-support@example.invalid';
   const gaId = 'G-TEST1234';
+  const verification = Buffer.from('runtime verification fixture').toString('base64url');
 
   const { snapshot, tokens } = buildSyntheticSnapshot(Date.now());
   fs.writeFileSync(snapshotPath, JSON.stringify(snapshot, null, 2));
@@ -61,10 +62,13 @@ test('isolated Next.js + libSQL E2E: pages, www redirect, no dead legacy link, T
   });
   assert.equal(step.status, 0, step.stderr);
 
-  step = spawnSync(process.execPath, [path.join(root, 'scripts/verify-migration.mjs'), '--source-json', snapshotPath, '--rekey-cleared-secrets'], {
+  step = spawnSync(process.execPath, [path.join(root, 'scripts/verify-migration.mjs'), '--source-json', snapshotPath, '--rekey-cleared-secrets', '--json'], {
     cwd: root, env: { ...process.env, TURSO_DATABASE_URL: dbUrl }, encoding: 'utf8',
   });
   assert.equal(step.status, 0, step.stderr);
+  const reconciliation = JSON.parse(step.stdout);
+  assert.equal(reconciliation.tablesChecked, 25);
+  assert.equal(reconciliation.tables.crm_pilot_funnel_daily.status, 'match');
 
   const nextBin = path.join(root, 'node_modules/next/dist/bin/next');
   let logs = '';
@@ -80,6 +84,7 @@ test('isolated Next.js + libSQL E2E: pages, www redirect, no dead legacy link, T
       CRM_SUPPORT_LINE_URL: lineUrl,
       CRM_SUPPORT_EMAIL: supportEmail,
       CRM_GA_MEASUREMENT_ID: gaId,
+      CRM_GSC_VERIFICATION: verification,
       RESEND_API_KEY: '',
     },
     stdio: ['ignore', 'pipe', 'pipe'],
@@ -115,10 +120,15 @@ test('isolated Next.js + libSQL E2E: pages, www redirect, no dead legacy link, T
         assert.ok(html.includes(`https://www.googletagmanager.com/gtag/js?id=${gaId}`));
         assert.ok(html.includes(`window.gtag('config', '${gaId}')`));
         assert.ok(html.includes(`href="${lineUrl}" target="_blank" rel="noopener noreferrer">LINE</a>`));
+        assert.ok(html.includes(`href="mailto:${supportEmail}"`));
+        assert.ok(html.includes(`name="google-site-verification" content="${verification}"`));
       }
       if (p.startsWith('/pilot')) {
         assert.ok(html.includes(`href="${lineUrl}" target="_blank" rel="noopener noreferrer">แชทสอบถามผ่าน LINE</a>`));
         assert.ok(html.includes(`href="${lineUrl}" target="_blank" rel="noopener noreferrer">LINE</a>`));
+        assert.ok(html.includes(`href="mailto:${supportEmail}"`));
+        assert.match(html, /ดูหน้าจอแยกตามขั้นตอน/);
+        assert.match(html, /วิดีโอสาธิต 32 วินาที/);
         const structuredData = [...html.matchAll(/<script type="application\/ld\+json">([^<]+)<\/script>/g)].map(match => JSON.parse(match[1]));
         const nodes = structuredData.flatMap(data => data['@graph'] ?? [data]);
         const faq = nodes.find(node => node['@type'] === 'FAQPage');
@@ -132,8 +142,21 @@ test('isolated Next.js + libSQL E2E: pages, www redirect, no dead legacy link, T
         const content = html.match(/<main class="site-privacy">.*?<\/main>/s)[0];
         assert.equal(content.split(supportEmail).length - 1, 4);
         assert.doesNotMatch(content, /\{supportEmail\}/);
+        assert.match(content, /เซิร์ฟเวอร์คลาวด์เฉพาะพร้อมการเข้ารหัส HTTPS/);
       }
     }
+
+    const crawlerHome = await fetch(origin, { headers: { 'User-Agent': 'Google-Site-Verification/1.0' } });
+    const crawlerHead = (await crawlerHome.text()).match(/<head>.*?<\/head>/s)?.[0];
+    assert.ok(crawlerHead?.includes(`name="google-site-verification" content="${verification}"`));
+
+    const video = await fetch(origin + '/demo/mcar-walkthrough-th.mp4', { headers: { Range: 'bytes=0-63' } });
+    assert.equal(video.status, 206);
+    assert.equal(video.headers.get('content-type'), 'video/mp4');
+    assert.equal((await video.arrayBuffer()).byteLength, 64);
+    const poster = await fetch(origin + '/demo/mcar-walkthrough-poster.png', { method: 'HEAD' });
+    assert.equal(poster.status, 200);
+    assert.equal(poster.headers.get('content-type'), 'image/png');
 
     // Also verify built client chunks under .next/static do not contain /signin-with-chatgpt.
     const staticDir = path.join(root, '.next/static');
@@ -221,11 +244,19 @@ test('isolated Next.js + libSQL E2E: pages, www redirect, no dead legacy link, T
     assert.equal(mgrData.data.invoices[0].id, 'INV-202610');
     assert.equal(mgrData.data.invoices[0].total, 5250);
 
+    const funnelEvent = await fetch(origin + '/api/recruit/events', {
+      method: 'POST', headers: { Origin: origin, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ event: 'pilot_video_play', lang: 'th', utmSource: 'e2e' }),
+    });
+    assert.equal(funnelEvent.status, 200);
+    assert.deepEqual(await funnelEvent.json(), { ok: true });
+
     const mgrApps = await fetch(origin + '/api/recruit/applications', { headers: { Cookie: mgrCookie } });
     assert.equal(mgrApps.status, 200);
     const appsJson = await mgrApps.json();
     assert.equal(appsJson.total, 2);
     assert.ok(appsJson.applications.some(a => a.id === requestId && a.dealership === payload.dealership));
+    assert.equal(appsJson.funnel.totals.pilot_video_play, 1);
 
     // 6. Sales session sees only own leads, zero billing/invoices/audit, and is denied manager routes.
     const salesCookie = `mcar_session=${tokens.salesToken}`;

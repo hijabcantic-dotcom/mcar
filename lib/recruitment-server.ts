@@ -2,6 +2,7 @@ import { clientIp } from './client-network';
 import type { Database } from './database';
 import {fail} from './business';
 import {fingerprint} from './mail-crypto';
+import {isPilotFunnelEvent,isPilotUtmSource,pilotFunnelEvents,type PilotFunnel,type PilotFunnelEvent} from './pilot-funnel';
 import type {Locale} from './types';
 
 export const pilotTermsVersion='2026-11-11';
@@ -49,10 +50,50 @@ export async function submitApplication(db:Database,r:Request,p:Record<string,un
  if(race.payload_hash!==digest)fail('APPLICATION_CHANGED',409);
  return receipt();
 }
+const funnelDays = 30;
+const thailandDate = new Intl.DateTimeFormat('sv-SE', {
+ timeZone:'Asia/Bangkok',year:'numeric',month:'2-digit',day:'2-digit',
+});
+
+export async function recordFunnelEvent(db:Database,p:Record<string,unknown>){
+ const {event} = p;
+ if(!isPilotFunnelEvent(event))return fail('BAD_INPUT',400);
+ const lang = p.lang==='zh'||p.lang==='en' ? p.lang : 'th';
+ const utmSource = isPilotUtmSource(p.utmSource) ? p.utmSource : 'direct';
+ const now = Date.now();
+ const day = thailandDate.format(now);
+ await db.prepare(`INSERT INTO crm_pilot_funnel_daily (id,day,event,lang,utm_source,count,updated_at)
+  VALUES (?,?,?,?,?,1,?) ON CONFLICT(id) DO UPDATE SET count=count+1,updated_at=excluded.updated_at`)
+  .bind(`${day}|${event}|${lang}|${utmSource}`,day,event,lang,utmSource,now).run();
+ return {ok:true};
+}
+
+async function funnelSummary(db:Database):Promise<PilotFunnel>{
+ const now = Date.now();
+ // Bangkok uses UTC+07:00 year-round. Include today and the preceding 29 local dates.
+ const start = thailandDate.format(now-(funnelDays-1)*86400000);
+ const end = thailandDate.format(now);
+ const [events,sources] = await Promise.all([
+  db.prepare(`SELECT event,SUM(count) AS total FROM crm_pilot_funnel_daily
+   WHERE day BETWEEN ? AND ? GROUP BY event`).bind(start,end).all<{event:PilotFunnelEvent;total:number}>(),
+  db.prepare(`SELECT COALESCE(NULLIF(utm_source,''),'direct') AS source,
+   SUM(CASE WHEN event='pilot_view' THEN count ELSE 0 END) AS views,
+   SUM(CASE WHEN event='pilot_form_start' THEN count ELSE 0 END) AS starts,
+   SUM(CASE WHEN event='pilot_submit_success' THEN count ELSE 0 END) AS submits,
+   SUM(CASE WHEN event='pilot_line_click' THEN count ELSE 0 END) AS lineClicks
+   FROM crm_pilot_funnel_daily WHERE day BETWEEN ? AND ?
+   GROUP BY COALESCE(NULLIF(utm_source,''),'direct') ORDER BY views DESC,source LIMIT 8`)
+   .bind(start,end).all<PilotFunnel['bySource'][number]>(),
+ ]);
+ const totals = Object.fromEntries(pilotFunnelEvents.map(event=>[event,0])) as PilotFunnel['totals'];
+ for(const {event,total} of events.results){if(isPilotFunnelEvent(event))totals[event]=total;}
+ return {days:funnelDays,totals,bySource:sources.results};
+}
+
 export async function applicationList(db:Database){
  const result=await db.prepare('SELECT id,dealership,contact_name,email,phone,city,kind,team_size,enquiries,tools,goal,locale,status,version,created_at,utm_source,utm_medium,utm_campaign FROM crm_pilot_applications ORDER BY created_at DESC,id DESC LIMIT 50').all();
  const count=await db.prepare('SELECT count(*) total FROM crm_pilot_applications').first<{total:number}>();
- return {applications:result.results,total:count?.total||0};
+ return {applications:result.results,total:count?.total||0,funnel:await funnelSummary(db)};
 }
 export async function updateApplication(db:Database,id:string,p:Record<string,unknown>){
  if(!/^[a-f0-9-]{36}$/i.test(id)||!['new','contacted','selected','closed'].includes(String(p.status))||typeof p.status!=='string'||typeof p.version!=='number'||!Number.isSafeInteger(p.version))fail('APPLICATION_INPUT',400);

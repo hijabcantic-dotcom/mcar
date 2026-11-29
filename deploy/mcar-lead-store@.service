@@ -1,0 +1,27 @@
+[Unit]
+Description=MCar Lead dealership (%i)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=exec
+User=mcar
+Group=mcar
+WorkingDirectory=/opt/mcar-lead
+EnvironmentFile=/etc/mcar-lead/stores/%i.env
+ExecStart=/bin/sh -c 'exec /usr/bin/node /opt/mcar-lead/node_modules/.bin/next start -H 127.0.0.1 -p "$$PORT"'
+Restart=on-failure
+RestartSec=3
+UMask=0077
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectHome=true
+ProtectSystem=strict
+CapabilityBoundingSet=
+InaccessiblePaths=-/var/lib/mcar-lead -/var/backups/mcar-lead
+TemporaryFileSystem=/var/lib/mcar-lead-stores:ro
+BindPaths=/var/lib/mcar-lead-stores/%i
+ReadWritePaths=/var/lib/mcar-lead-stores/%i
+
+[Install]
+WantedBy=multi-user.target

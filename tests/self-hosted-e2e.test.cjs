@@ -74,6 +74,7 @@ test('self-hosted SQLite (WAL) + CRM_TRUST_PROXY + X-Real-IP + online backup ver
       CRM_MAIL_SETTINGS_KEY: mailKey,
       CRM_SUPPORT_LINE_URL: '',
       CRM_GA_MEASUREMENT_ID: '',
+      CRM_GSC_VERIFICATION: '',
       RESEND_API_KEY: '',
     },
     stdio: ['ignore', 'pipe', 'pipe'],
@@ -99,7 +100,13 @@ test('self-hosted SQLite (WAL) + CRM_TRUST_PROXY + X-Real-IP + online backup ver
 
     const pilot = await rawHttp(port, 'GET', '/pilot', { Host: publicHost });
     assert.equal(pilot.status, 200);
-    assert.doesNotMatch(pilot.body, /googletagmanager\.com\/gtag|mcar-ga4|recruit-line-link/);
+    assert.doesNotMatch(pilot.body, /googletagmanager\.com\/gtag|mcar-ga4|recruit-line-link|google-site-verification/);
+
+    const funnelEvent = await rawHttp(port, 'POST', '/api/recruit/events', {
+      Host: publicHost, Origin: publicOrigin, 'Content-Type': 'application/json',
+    }, JSON.stringify({ event: 'pilot_view', lang: 'th', utmSource: 'selfhost' }));
+    assert.equal(funnelEvent.status, 200, funnelEvent.body);
+    assert.deepEqual(JSON.parse(funnelEvent.body), { ok: true });
 
     // 1. Wrong Host header is rejected with 421 ORIGIN_REJECTED when CRM_TRUST_PROXY=1.
     const badHost = await rawHttp(port, 'GET', '/api/health', { Host: 'wrong.example' });
@@ -180,7 +187,9 @@ test('self-hosted SQLite (WAL) + CRM_TRUST_PROXY + X-Real-IP + online backup ver
     assert.equal(verifyBkp.status, 0, verifyBkp.stderr);
     const verifyJson = JSON.parse(verifyBkp.stdout);
     assert.equal(verifyJson.ok, true);
+    assert.equal(verifyJson.tablesChecked, 25);
     assert.equal(verifyJson.tables.crm_pilot_applications.targetCount, 2);
+    assert.equal(verifyJson.tables.crm_pilot_funnel_daily.targetCount, 3);
   } finally {
     server.kill('SIGINT');
     await Promise.race([

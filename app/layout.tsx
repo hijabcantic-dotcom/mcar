@@ -13,14 +13,18 @@ const notoSansThai = Noto_Sans_Thai({
   variable: '--font-thai',
 });
 
-export const metadata: Metadata = {
-  metadataBase: new URL(SITE_ORIGIN),
-  title: { default: THAI_HOME_TITLE, template: '%s · MCar Lead' },
-  description: THAI_HOME_DESCRIPTION,
-  icons: { icon: '/favicon.svg' },
-  openGraph: { siteName: 'MCar Lead', type: 'website' },
-  twitter: { card: 'summary_large_image' },
-};
+export function generateMetadata(): Metadata {
+  const { gscVerification } = getPublicSiteConfig();
+  return {
+    metadataBase: new URL(SITE_ORIGIN),
+    title: { default: THAI_HOME_TITLE, template: '%s · MCar Lead' },
+    description: THAI_HOME_DESCRIPTION,
+    icons: { icon: '/favicon.svg' },
+    openGraph: { siteName: 'MCar Lead', type: 'website' },
+    twitter: { card: 'summary_large_image' },
+    ...(gscVerification ? { verification: { google: gscVerification } } : {}),
+  };
+}
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const lang = resolveLang((await headers()).get('x-mcar-lang'));

@@ -19,3 +19,6 @@
 # 		header_up X-Request-Id {http.request.uuid}
 # 	}
 # }
+
+# Multi-store deployment: install this import in the live /etc/caddy/Caddyfile.
+import /etc/caddy/stores/*.caddy

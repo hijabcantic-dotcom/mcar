@@ -9,6 +9,7 @@ import {
   MessageSquare, Smartphone, UsersRound,
 } from 'lucide-react';
 import Brand from '../brand';
+import {Tabs, TabsContent, TabsList, TabsTrigger} from '../../components/ui/tabs';
 import {ProductPhone, ProductScreen} from '../product-preview';
 import {Language, useSiteLanguage} from '../site-shared';
 import {captureAttribution, readAttribution, trackEvent} from '../../lib/analytics';
@@ -76,7 +77,7 @@ function isValid(field: Field, fields: Fields, c: RecruitmentCopy) {
   }
 }
 
-function PilotPreview({c, site}: {c: RecruitmentCopy; site: SiteCopy}) {
+function PilotPreview({c, site, lang}: {c: RecruitmentCopy; site: SiteCopy; lang: Locale}) {
   const [step, setStep] = useState(0);
   const tabRefs = useRef<Array<HTMLButtonElement | null>>([]);
 
@@ -103,48 +104,66 @@ function PilotPreview({c, site}: {c: RecruitmentCopy; site: SiteCopy}) {
           <h2 id="pilot-preview-title">{c.previewTitle}</h2>
           <p>{c.previewIntro}</p>
         </div>
-        <div className="recruit-preview-tabs" role="tablist" aria-label={c.previewEyebrow}>
-          {c.previewTabs.map((label, i) => (
-            <button
-              key={i} type="button" role="tab" id={'pilot-preview-tab-' + i}
-              aria-controls={'pilot-preview-panel-' + i} aria-selected={i === step}
-              ref={el => {tabRefs.current[i] = el;}} tabIndex={i === step ? 0 : -1}
-              onClick={() => setStep(i)} onKeyDown={navigate}
-            >{label}</button>
-          ))}
-        </div>
-        <figure className="recruit-preview-figure">
-          {c.previewTabs.map((_, i) => (
-            <div
-              key={i} id={'pilot-preview-panel-' + i} role="tabpanel" tabIndex={0}
-              aria-labelledby={'pilot-preview-tab-' + i} hidden={i !== step}
-            >
-              {i === step && (
-                <div className={'recruit-preview-stage recruit-preview-stage-' + i}>
-                  {i !== 1 && (
-                    <div className="recruit-preview-manager">
-                      <p className="recruit-preview-role"><LayoutDashboard size={16} aria-hidden="true"/>{site.manager}</p>
-                      <ProductScreen c={site} step={i}/>
-                    </div>
-                  )}
-                  {i !== 2 && (
-                    <div className="recruit-preview-phone">
-                      <p className="recruit-preview-role"><Smartphone size={16} aria-hidden="true"/>{site.sales}</p>
-                      <ProductPhone c={site}/>
+        <Tabs defaultValue="screens" activationMode="manual" className="recruit-preview-modes">
+          <TabsList className="recruit-preview-mode-list" aria-labelledby="pilot-preview-title">
+            <TabsTrigger value="screens">{c.previewScreens}</TabsTrigger>
+            <TabsTrigger value="video">{c.previewVideo}</TabsTrigger>
+          </TabsList>
+          <TabsContent value="screens">
+            <div className="recruit-preview-tabs" role="tablist" aria-label={c.previewScreens}>
+              {c.previewTabs.map((label, i) => (
+                <button
+                  key={i} type="button" role="tab" id={'pilot-preview-tab-' + i}
+                  aria-controls={'pilot-preview-panel-' + i} aria-selected={i === step}
+                  ref={el => {tabRefs.current[i] = el;}} tabIndex={i === step ? 0 : -1}
+                  onClick={() => setStep(i)} onKeyDown={navigate}
+                >{label}</button>
+              ))}
+            </div>
+            <figure className="recruit-preview-figure">
+              {c.previewTabs.map((_, i) => (
+                <div
+                  key={i} id={'pilot-preview-panel-' + i} role="tabpanel" tabIndex={0}
+                  aria-labelledby={'pilot-preview-tab-' + i} hidden={i !== step}
+                >
+                  {i === step && (
+                    <div className={'recruit-preview-stage recruit-preview-stage-' + i}>
+                      {i !== 1 && (
+                        <div className="recruit-preview-manager">
+                          <p className="recruit-preview-role"><LayoutDashboard size={16} aria-hidden="true"/>{site.manager}</p>
+                          <ProductScreen c={site} step={i}/>
+                        </div>
+                      )}
+                      {i !== 2 && (
+                        <div className="recruit-preview-phone">
+                          <p className="recruit-preview-role"><Smartphone size={16} aria-hidden="true"/>{site.sales}</p>
+                          <ProductPhone c={site}/>
+                        </div>
+                      )}
                     </div>
                   )}
                 </div>
-              )}
-            </div>
-          ))}
-          <figcaption>{c.previewCaption}</figcaption>
-        </figure>
+              ))}
+              <figcaption>{c.previewCaption}</figcaption>
+            </figure>
+          </TabsContent>
+          <TabsContent value="video">
+            <figure className="recruit-preview-figure">
+              <video className="recruit-preview-video" controls playsInline preload="metadata"
+                poster="/demo/mcar-walkthrough-poster.png" aria-label={c.previewVideo}
+                onPlay={() => trackEvent('pilot_video_play', {lang})}>
+                <source src="/demo/mcar-walkthrough-th.mp4" type="video/mp4"/>
+              </video>
+              <figcaption>{c.previewVideoCaption}</figcaption>
+            </figure>
+          </TabsContent>
+        </Tabs>
       </div>
     </section>
   );
 }
 
-export default function PilotRecruitment({initialLang, lineUrl}: {initialLang: Locale; lineUrl: string}) {
+export default function PilotRecruitment({initialLang, lineUrl, supportEmail}: {initialLang: Locale; lineUrl: string; supportEmail: string}) {
   const {lang, change, c: site} = useSiteLanguage(initialLang, {syncMetadata: true});
   const c = recruitmentCopy[lang];
   const [fields, setFields] = useState<Fields>({...empty, selectedTools: []});
@@ -395,7 +414,7 @@ export default function PilotRecruitment({initialLang, lineUrl}: {initialLang: L
             </div>
           </div>
         </section>
-        <PilotPreview c={c} site={site}/>
+        <PilotPreview c={c} site={site} lang={lang}/>
         <section className="recruit-band" aria-labelledby="pilot-timeline-title">
           <div className="recruit-shell">
             <div className="recruit-section-heading"><h2 id="pilot-timeline-title">{c.timelineTitle}</h2></div>
@@ -570,9 +589,14 @@ export default function PilotRecruitment({initialLang, lineUrl}: {initialLang: L
             <a href={'/guide?lang=' + lang}>{c.guide}</a>
             <a href={'/login?lang=' + lang}>{c.signIn}</a>
             <a href={'/privacy?lang=' + lang}>{c.privacyLink}</a>
-            {lineUrl && <a href={lineUrl} target="_blank" rel="noopener noreferrer">LINE</a>}
           </div>
           <span>© {new Date().getUTCFullYear()} MCar Lead</span>
+          <div className="site-operator">
+            <span>{site.operator}</span>
+            <a href={'mailto:' + supportEmail}>{supportEmail}</a>
+            {lineUrl && <a href={lineUrl} target="_blank" rel="noopener noreferrer"
+              onClick={() => trackEvent('pilot_line_click', {lang, source: 'footer'})}>LINE</a>}
+          </div>
         </div>
       </footer>
       {!received && outsideApplication && (

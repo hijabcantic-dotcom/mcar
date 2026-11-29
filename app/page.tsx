@@ -21,10 +21,11 @@ export default async function Page({ searchParams }: LocalizedPageProps) {
   }
 
   const lang = resolveLang(query.lang);
+  const { lineUrl, supportEmail } = getPublicSiteConfig();
   return (
     <>
       <JsonLd data={homeJsonLd(lang)} />
-      <Landing initialLang={lang} lineUrl={getPublicSiteConfig().lineUrl} />
+      <Landing initialLang={lang} lineUrl={lineUrl} supportEmail={supportEmail} />
     </>
   );
 }

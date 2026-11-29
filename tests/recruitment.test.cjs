@@ -11,7 +11,7 @@ async function fixture(t){
  const out=fs.mkdtempSync(path.resolve('work/recruitment-qa-'));
  const sql=new DatabaseSync(':memory:');
  const envKeys=['CRM_MAIL_SETTINGS_KEY','CRM_PUBLIC_ORIGIN','RESEND_API_KEY','CRM_EMAIL_FROM',
-  'CRM_OWNER_EMAIL','CRM_PILOT_NOTIFY_EMAIL','CRM_SUPPORT_LINE_URL','CRM_SUPPORT_EMAIL','CRM_GA_MEASUREMENT_ID'];
+  'CRM_OWNER_EMAIL','CRM_PILOT_NOTIFY_EMAIL','CRM_SUPPORT_LINE_URL','CRM_SUPPORT_EMAIL','CRM_GA_MEASUREMENT_ID','CRM_GSC_VERIFICATION'];
  const previousEnv=Object.fromEntries(envKeys.map(key=>[key,process.env[key]]));
  t.after(()=>{
   for(const key of envKeys){
@@ -48,7 +48,7 @@ async function fixture(t){
  process.env.CRM_PUBLIC_ORIGIN='https://mechanichead.com';
  fs.writeFileSync(path.join(out,'package.json'),'{"type":"module"}');
  fs.writeFileSync(path.join(out,'fixtures.js'),'export const getDatabase=()=>globalThis.__mcarRecruitmentTest.DB;');
- for(const file of ['server','client-network','account-auth','recruitment-server','business','dealer-workflow','form-draft','customer-edit','intake-shared','intake-server','line-service','mail-service','mail-crypto','mail-template','pilot-backups','site-config']){
+ for(const file of ['server','client-network','account-auth','recruitment-server','pilot-funnel','analytics','business','dealer-workflow','form-draft','customer-edit','intake-shared','intake-server','line-service','mail-service','mail-crypto','mail-template','pilot-backups','site-config']){
   const js=ts.transpileModule(fs.readFileSync('lib/'+file+'.ts','utf8'),{compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.ES2022}}).outputText;
   fs.writeFileSync(path.join(out,file+'.js'),js.replace(/from '(\.\/[^']+)'/g,"from '$1.js'").replace("from './database.js'","from './fixtures.js'"));
  }
@@ -118,6 +118,73 @@ test('public applications are durable, replay-safe and isolated from dealership 
   assert.deepEqual({...sql.prepare('SELECT revision,data FROM crm_workspaces').get()},{revision:42,data:baseline});
 });
 
+test('public funnel records Bangkok daily counts and returns only 30 days to managers',async t=>{
+ const now = Date.UTC(2026,10,28,17,30);
+ t.mock.method(Date,'now',()=>now);
+ const {request,api,sql,owner,sales}=await fixture(t);
+ const track=(event,lang,utmSource,origin)=>request('recruit/events','POST',{event,lang,utmSource},'',origin);
+ const getFunnel=async ()=>(await (await api('GET',undefined,owner)).json()).funnel;
+ assert.deepEqual(await getFunnel(),{days:30,totals:{pilot_view:0,pilot_video_play:0,pilot_cta_click:0,pilot_line_click:0,pilot_form_start:0,pilot_submit_success:0},bySource:[]});
+ assert.equal((await track('unknown','en','search')).status,400);
+ assert.equal((await track('pilot_view','en','search','https://other.example')).status,403);
+ const repeated=await Promise.all(Array.from({length:4},()=>track('pilot_view','en','search')));
+ for(const response of repeated){
+  assert.equal(response.status,200);
+  assert.equal(response.headers.get('Set-Cookie'),null);
+  assert.deepEqual(await response.json(),{ok:true});
+ }
+ assert.deepEqual({...sql.prepare('SELECT * FROM crm_pilot_funnel_daily').get()},{
+  id:'2026-11-29|pilot_view|en|search',day:'2026-11-29',event:'pilot_view',lang:'en',utm_source:'search',count:4,updated_at:now,
+ });
+ for(const [event,lang,source] of [
+  ['pilot_view','zh','search'],['pilot_form_start','th','search'],['pilot_submit_success','th','search'],
+  ['pilot_line_click','wrong','wrong@example.invalid'],['pilot_video_play',undefined,'search\n'],['pilot_cta_click','en','search'],
+ ])assert.equal((await track(event,lang,source)).status,200);
+ const direct=sql.prepare("SELECT event,lang,utm_source FROM crm_pilot_funnel_daily WHERE utm_source='direct' ORDER BY event").all();
+ assert.deepEqual(direct.map(row=>({...row})),[
+  {event:'pilot_line_click',lang:'th',utm_source:'direct'}, {event:'pilot_video_play',lang:'th',utm_source:'direct'},
+ ]);
+ const seed=sql.prepare('INSERT INTO crm_pilot_funnel_daily (id,day,event,lang,utm_source,count,updated_at) VALUES (?,?,?,?,?,?,?)');
+ for(const [day,count] of [['2026-10-30',100],['2026-10-31',3],['2026-11-30',100]]){
+  seed.run(`${day}|pilot_view|th|other`,day,'pilot_view','th','other',count,now);
+ }
+ assert.equal((await api('GET',undefined,sales)).status,403);
+ assert.deepEqual(await getFunnel(),{
+  days:30,totals:{pilot_view:8,pilot_video_play:1,pilot_cta_click:1,pilot_line_click:1,pilot_form_start:1,pilot_submit_success:1},
+  bySource:[{source:'search',views:5,starts:1,submits:1,lineClicks:0},
+   {source:'other',views:3,starts:0,submits:0,lineClicks:0},{source:'direct',views:0,starts:0,submits:0,lineClicks:1}],
+ });
+ for(let i=0;i<9;i++)assert.equal((await track('pilot_view','th','source-'+i)).status,200);
+ assert.deepEqual((await getFunnel()).bySource.map(({source})=>source),[
+  'search','other','source-0','source-1','source-2','source-3','source-4','source-5',
+ ]);
+});
+
+test('built-in funnel fetch omits cookies and sends only allowed event fields',async t=>{
+ const {out}=await fixture(t);
+ const {trackEvent}=await import(path.join(out,'analytics.js'));
+ const dispatchEvent=t.mock.fn();
+ const gtag=t.mock.fn();
+ let attribution={utm_source:'dealer-guide',utm_campaign:'pilot'};
+ globalThis.window={sessionStorage:{getItem:()=>JSON.stringify(attribution)},dispatchEvent,gtag};
+ t.after(()=>delete globalThis.window);
+ const send=t.mock.method(globalThis,'fetch',()=>Promise.reject(new Error('offline')));
+ trackEvent('pilot_video_play',{lang:'zh',source:'preview'});
+ trackEvent('pilot_submit_error',{lang:'en',code:'NETWORK'});
+ attribution={utm_source:'contact@example.invalid'};
+ trackEvent('pilot_view');
+ assert.equal(send.mock.callCount(),2);
+ const [[url,options],[,directOptions]]=send.mock.calls.map(call=>call.arguments);
+ assert.equal(url,'/api/recruit/events');
+ assert.equal(options.method,'POST');
+ assert.equal(options.credentials,'omit');
+ assert.equal(options.keepalive,true);
+ assert.deepEqual(JSON.parse(options.body),{event:'pilot_video_play',lang:'zh',utmSource:'dealer-guide'});
+ assert.deepEqual(JSON.parse(directOptions.body),{event:'pilot_view',lang:'th',utmSource:''});
+ assert.equal(dispatchEvent.mock.callCount(),3);
+ assert.equal(gtag.mock.callCount(),3);
+});
+
 const lineUrl='https://line.me/ti/p/example-fixture?one=1&two=2';
 const sender={
  CRM_PUBLIC_ORIGIN:'https://mechanichead.com',
@@ -131,18 +198,24 @@ test('public runtime settings only expose validated values',async t=>{
  const defaults=getPublicSiteConfig({});
  assert.equal(defaults.lineUrl,'');
  assert.equal(defaults.gaId,'');
+ assert.equal(defaults.gscVerification,'');
  assert.match(defaults.supportEmail,/^[^\s@]+@[^\s@]+\.[^\s@]+$/);
+ const gscVerification=Buffer.from('search-console fixture').toString('base64url');
  assert.deepEqual(getPublicSiteConfig({
   CRM_SUPPORT_LINE_URL:' '+lineUrl+' ',
   CRM_SUPPORT_EMAIL:' contact@example.invalid ',
   CRM_GA_MEASUREMENT_ID:' G-ABCD1234 ',
- }),{lineUrl,supportEmail:'contact@example.invalid',gaId:'G-ABCD1234'});
+  CRM_GSC_VERIFICATION:' '+gscVerification+' ',
+ }),{lineUrl,supportEmail:'contact@example.invalid',gaId:'G-ABCD1234',gscVerification});
  assert.equal(getPublicSiteConfig({CRM_SUPPORT_LINE_URL:'https://lin.ee/example-fixture'}).lineUrl,'https://lin.ee/example-fixture');
  for(const url of ['javascript:alert(1)','http://line.me/','https://example.invalid','https://line.me.example.invalid','https://line.me@evil.example','https:line.me','https:///line.me']){
   assert.equal(getPublicSiteConfig({CRM_SUPPORT_LINE_URL:url}).lineUrl,'',url);
  }
  for(const id of ['G-abc123','UA-1234','G-ABC','G-'+'A'.repeat(21),"G-ABCD';"]){
   assert.equal(getPublicSiteConfig({CRM_GA_MEASUREMENT_ID:id}).gaId,'',id);
+ }
+ for(const value of ['A'.repeat(15),'A'.repeat(129),gscVerification+'=',gscVerification+'<meta>',gscVerification+'\nX']){
+  assert.equal(getPublicSiteConfig({CRM_GSC_VERIFICATION:value}).gscVerification,'',value);
  }
  assert.deepEqual(getPublicSiteConfig({CRM_SUPPORT_EMAIL:'two words@example.invalid'}),defaults);
 });

@@ -1,6 +1,6 @@
 import { getDatabase, type Statement } from './database';
 import {currentAccount,accountStatus,requestEmailCode,verifyEmailCode,confirmEmailVerification,logoutAccount,authSettings,saveAuthSettings,startGoogle,finishGoogle,recordGoogleFailure,type AuthEnv} from './account-auth';
-import {submitApplication,applicationList,updateApplication} from './recruitment-server';
+import {submitApplication,applicationList,updateApplication,recordFunnelEvent} from './recruitment-server';
 import {receiveLine,lineSettings,lineMessages} from './line-service';
 import type {IntakeItem} from './intake-shared';
 import {handleIntake,publicIntake} from './intake-server';
@@ -155,6 +155,7 @@ export async function handle(r:Request,path:string){try{
  if(path==='mail/webhook'&&r.method==='POST')return json(await receiveMailWebhook(db(),bindings,r));
  if(path==='health'&&r.method==='GET'){await db().prepare('SELECT id FROM crm_workspaces LIMIT 1').first();return json({ok:true,database:'libSQL'});}
  secureWrite(r);
+ if(path==='recruit/events'&&r.method==='POST')return json(await recordFunnelEvent(db(),await input(r,2048)));
  if(path==='recruit/applications'&&r.method==='POST'){
   const database=db();
   const result=await submitApplication(database,r,await input(r,12000),bindings.CRM_MAIL_SETTINGS_KEY||'');

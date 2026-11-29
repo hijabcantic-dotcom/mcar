@@ -3,6 +3,7 @@
 import {useState} from 'react';
 import {dealerCopy} from '../lib/dealer-copy';
 import {mobileCopy} from '../lib/mobile-copy';
+import {translate} from '../lib/i18n';
 import type {Lead,Locale} from '../lib/types';
 
 export function StatusFollowUpFields({lead,lang,draft}:{lead:Lead;lang:Locale;draft?:Record<string,unknown>}){
@@ -17,7 +18,7 @@ export function StatusFollowUpFields({lead,lang,draft}:{lead:Lead;lang:Locale;dr
    <option value="complete">{d.complete}</option><option value="update">{d.update}</option>
   </select></label>
   {choice==='update'&&<>
-   <label className="field"><span>{d.followChoice}</span><input name="next" maxLength={200} required defaultValue={String(draft?.next??lead.nextTask)}/></label>
+   <label className="field"><span>{translate(lang,'next')}</span><input name="next" maxLength={200} required defaultValue={String(draft?.next??lead.nextTask)}/></label>
    <label className="field"><span>{mobileCopy[lang].nextDate}</span><input type="datetime-local" name="nextAt" defaultValue={at}/></label>
   </>}
  </>;

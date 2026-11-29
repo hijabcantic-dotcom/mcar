@@ -13,4 +13,14 @@
 .history-link { appearance: none; border: 0; background: none; color: inherit; text-decoration: underline; cursor: pointer; padding: 5px 6px; text-align: start; }
 .activity:focus { outline: 2px solid currentColor; outline-offset: 3px; }
 .workbench-stats { grid-template-columns: repeat(3,minmax(0,1fr)); }
-@media(max-width: 600px) { .workbench-stats { grid-template-columns: repeat(2,minmax(0,1fr)); } }
+.layout.mvp-layout td { font-size: 13px; line-height: 1.55; }
+.mvp-layout .breadcrumb-page { font-size: 13px; }
+.auth-config-form .auth-callback { display: grid; grid-template-columns: minmax(0,1fr) auto; align-items: end; gap: 8px; }
+@media(width > 900px) { .mvp-layout .topbar .breadcrumb .brand-identity { display: none; } }
+@media(max-width: 900px) { .mvp-layout .breadcrumb-page { display: none; } }
+@media(max-width: 600px) {
+ .workbench-stats { grid-template-columns: repeat(2,minmax(0,1fr)); }
+ .mvp-layout .audit-row { grid-template-columns: minmax(58px,1fr) minmax(0,3fr); row-gap: 4px; }
+ .mvp-layout .audit-row > div:nth-child(2) { display: block; grid-column: 1; overflow-wrap: anywhere; }
+ .mvp-layout .audit-row > div:nth-child(3) { grid-column: 2; grid-row: 1 / span 2; }
+}

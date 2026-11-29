@@ -15,6 +15,24 @@
 .workbench-stats { grid-template-columns: repeat(3,minmax(0,1fr)); }
 .layout.mvp-layout td { font-size: 13px; line-height: 1.55; }
 .mvp-layout .breadcrumb-page { font-size: 13px; }
+.mvp-layout .topbar { position: sticky; top: 0; z-index: 25; background: #fff; }
+.sidebar-bottom .profile > div { min-width: 0; }
+.sidebar-bottom .profile-email { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.manager-lead-table .customer-open { border: 0; padding: 0; background: none; font: inherit; text-align: start; }
+.manager-lead-table .customer-open:hover b { color: var(--blue); text-decoration: underline; }
+.search-input input { padding-inline-end: 40px; }
+.search-input .search-clear { position: absolute; inset-inline-end: 4px; top: 50%; transform: translateY(-50%); }
+.search-clear { display: grid; place-items: center; flex-shrink: 0; width: 32px; height: 32px; padding: 0; border: 0; border-radius: 6px; background: none; color: var(--muted); }
+.search-clear:hover { background: var(--blue-light); color: var(--blue); }
+.sales-search input::-webkit-search-cancel-button { appearance: none; }
+@media(width > 600px) {
+ .mvp-layout .sidebar { position: sticky; top: 0; height: 100dvh; min-height: 0; overflow-y: auto; }
+ .mvp-layout .topbar .btn.text span { display: inline; }
+}
+@media(600px < width <= 900px) {
+ .mvp-layout .nav-count { display: inline; position: absolute; inset-block-start: 3px; inset-inline-end: 3px; }
+ .mvp-layout .nav button { position: relative; }
+}
 .auth-config-form .auth-callback { display: grid; grid-template-columns: minmax(0,1fr) auto; align-items: end; gap: 8px; }
 @media(width > 900px) { .mvp-layout .topbar .breadcrumb .brand-identity { display: none; } }
 @media(max-width: 900px) { .mvp-layout .breadcrumb-page { display: none; } }

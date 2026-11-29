@@ -62,6 +62,13 @@ const en={
  "cancel": "Cancel",
  "close": "Close",
  "monthExport": "Export selected month",
+ "refreshed": "Refreshed",
+ "error.refreshFailed": "Could not refresh. Try again.",
+ "exitedPreview": "Returned to manager view",
+ "exported": "Export downloaded",
+ "error.copyFailed": "Could not copy",
+ "clearSearch": "Clear search",
+ "resetFilters": "Reset filters",
  "correctionAvailable": "The manager can correct the most recent status change."
 };
 export const workspaceCopy:Record<Locale,typeof en>={en,zh:{
@@ -127,6 +134,13 @@ export const workspaceCopy:Record<Locale,typeof en>={en,zh:{
  "cancel": "取消",
  "close": "关闭",
  "monthExport": "导出所选月份",
+ "refreshed": "已刷新",
+ "error.refreshFailed": "刷新失败，请重试。",
+ "exitedPreview": "已返回店长视角",
+ "exported": "已导出文件",
+ "error.copyFailed": "复制失败",
+ "clearSearch": "清除搜索",
+ "resetFilters": "重置筛选",
  "correctionAvailable": "最近一次状态变更可由店长更正。"
 },th:{
  "settings": "ตั้งค่าระบบ",
@@ -191,5 +205,12 @@ export const workspaceCopy:Record<Locale,typeof en>={en,zh:{
  "cancel": "ยกเลิก",
  "close": "ปิด",
  "monthExport": "ส่งออกรายละเอียดเดือนที่เลือก",
+ "refreshed": "รีเฟรชแล้ว",
+ "error.refreshFailed": "รีเฟรชไม่สำเร็จ กรุณาลองอีกครั้ง",
+ "exitedPreview": "กลับสู่มุมมองผู้จัดการ",
+ "exported": "ส่งออกไฟล์แล้ว",
+ "error.copyFailed": "คัดลอกไม่สำเร็จ",
+ "clearSearch": "ล้างการค้นหา",
+ "resetFilters": "รีเซ็ตตัวกรอง",
  "correctionAvailable": "ผู้จัดการแก้ไขการเปลี่ยนสถานะล่าสุดได้"
 }};

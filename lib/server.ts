@@ -25,7 +25,7 @@ async function identity(r:Request){const account=await currentAccount(db(),r);if
 async function memberFor(u:Identity,r:Request,bootstrap=true){let m=await db().prepare('SELECT * FROM crm_members WHERE user_id=?').bind(u.userId).first<Member>();
  if(!m&&bootstrap){const host=new URL(r.url).hostname;const owner=(bindings.CRM_OWNER_EMAIL||(process.env.NODE_ENV==='development'&&['127.0.0.1','localhost'].includes(host)?'seedy@sites.test':'')).toLowerCase();if(owner&&u.email.toLowerCase()===owner){const now=Date.now();await db().batch([
  db().prepare('INSERT INTO crm_workspaces(id,name,owner_user_id,revision,data,created_at,updated_at) VALUES(?,?,?,?,?,?,?) ON CONFLICT(id) DO NOTHING').bind('primary','MCar Lead',u.userId,0,JSON.stringify(emptyState()),now,now),
- db().prepare("INSERT INTO crm_members(user_id,workspace_id,role,employee_id,name,email,locale,active,created_at) SELECT ?,'primary','manager',NULL,?,?,'zh',1,? FROM crm_workspaces WHERE id='primary' AND owner_user_id=? ON CONFLICT(user_id) DO NOTHING").bind(u.userId,u.displayName,u.email,now,u.userId)]);m=await db().prepare('SELECT * FROM crm_members WHERE user_id=?').bind(u.userId).first<Member>();}}
+ db().prepare("INSERT INTO crm_members(user_id,workspace_id,role,employee_id,name,email,locale,active,created_at) SELECT ?,'primary','manager',NULL,?,?,'th',1,? FROM crm_workspaces WHERE id='primary' AND owner_user_id=? ON CONFLICT(user_id) DO NOTHING").bind(u.userId,u.displayName,u.email,now,u.userId)]);m=await db().prepare('SELECT * FROM crm_members WHERE user_id=?').bind(u.userId).first<Member>();}}
  if(!m)fail('NOT_A_MEMBER',403);if(!m!.active)fail('MEMBER_DISABLED',403);return m!;}
 async function context(r:Request){const u=await identity(r),m=await memberFor(u,r);let actor:Actor={userId:u.userId,name:m.name,role:m.role,employeeId:m.employee_id,realRole:m.role,isTest:false};if(m.role==='manager'&&cookie(r)){const v=await db().prepare('SELECT employee_id FROM crm_trial_views WHERE token_hash=? AND user_id=? AND expires_at>?').bind(await sha(cookie(r)),u.userId,Date.now()).first<{employee_id:string}>();if(v){const w=await workspace(m.workspace_id);const e=(JSON.parse(w.data) as BusinessState).employees.find(e=>e.id===v.employee_id&&e.active);if(e)actor={...actor,name:e.name,role:'sales',employeeId:e.id,isTest:true};}}
  return {u,m,actor};}
@@ -65,7 +65,7 @@ function invitationResult(inv:Invitation,r:Request){
 async function createInvitation(ctx:Awaited<ReturnType<typeof context>>,r:Request,p:Record<string,unknown>){
  const email=typeof p.email==='string'?p.email.trim().toLowerCase():'';
  const requestedName=typeof p.name==='string'?p.name.trim():'';
- const locale=(p.locale||'en') as Locale;
+ const locale=(p.locale||'th') as Locale;
  const requestId=p.requestId===undefined?crypto.randomUUID():p.requestId;
  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)||email.length>254||requestedName.length>80||!['en','zh','th'].includes(locale)||typeof requestId!=='string'||!/^[-\w]{8,80}$/.test(requestId))fail('BAD_INPUT');
  const prior=await db().prepare('SELECT * FROM crm_invites WHERE workspace_id=? AND request_id=?').bind(ctx.m.workspace_id,requestId).first<Invitation>();

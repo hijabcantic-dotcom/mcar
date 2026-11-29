@@ -11,7 +11,7 @@ type Account = {id:string;email:string;name:string;member_user_id:string|null};
 export type AuthEnv = MailEnv & {GOOGLE_CLIENT_ID?:string;GOOGLE_CLIENT_SECRET?:string};
 type GoogleConfig = {clientId:string;secret:string;enabled:boolean};
 const random = () => Array.from(crypto.getRandomValues(new Uint8Array(32)),b=>b.toString(16).padStart(2,'0')).join('');
-const language = (v:unknown):Locale => v==='zh'||v==='th'?v:'en';
+const language = (v:unknown):Locale => v==='zh'||v==='en'?v:'th';
 const emailAddress = (v:unknown) => typeof v==='string'?v.trim().toLowerCase():'';
 const validEmail = (v:string) => v.length<=254&&/^[^\s<>@]+@[^\s<>@]+\.[^\s<>@]+$/.test(v);
 const cookieName='mcar_session';

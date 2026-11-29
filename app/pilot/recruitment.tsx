@@ -11,7 +11,7 @@ import {
 import Brand from '../brand';
 import {ProductPhone, ProductScreen} from '../product-preview';
 import {Language, useSiteLanguage} from '../site-shared';
-import {captureAttribution, trackEvent} from '../../lib/analytics';
+import {captureAttribution, readAttribution, trackEvent} from '../../lib/analytics';
 import {applicationError, recruitmentCopy, type RecruitmentCopy} from '../../lib/recruitment-copy';
 import {ApiError, request} from '../../lib/mutation-client';
 import {tabStorage, readFormDraft, writeFormDraft, clearFormDraft} from '../../lib/form-draft';
@@ -26,7 +26,10 @@ const empty = {
   dealership: '', city: '', contactName: '', phone: '', email: '',
   kind: '', teamSize: '', enquiries: 'unknown', tools: '', goal: '', feedback: false, privacy: false,
 };
-type Submission = typeof empty & {requestId: string; locale: Locale; website: string};
+type Submission = typeof empty & {
+  requestId: string; locale: Locale; website: string;
+  utmSource?: string; utmMedium?: string; utmCampaign?: string;
+};
 type Fields = typeof empty & {selectedTools: Tool[]};
 type Draft = {fields: Partial<Fields>; submission?: Submission};
 type Field = keyof typeof empty;
@@ -141,7 +144,7 @@ function PilotPreview({c, site}: {c: RecruitmentCopy; site: SiteCopy}) {
   );
 }
 
-export default function PilotRecruitment({initialLang}: {initialLang: Locale}) {
+export default function PilotRecruitment({initialLang, lineUrl}: {initialLang: Locale; lineUrl: string}) {
   const {lang, change, c: site} = useSiteLanguage(initialLang, {syncMetadata: true});
   const c = recruitmentCopy[lang];
   const [fields, setFields] = useState<Fields>({...empty, selectedTools: []});
@@ -252,9 +255,11 @@ export default function PilotRecruitment({initialLang}: {initialLang: Locale}) {
         return;
       }
       const {selectedTools: _selectedTools, ...values} = fields;
+      const utm = readAttribution();
       submission = {
         ...values, tools: composeTools(fields, c), requestId: crypto.randomUUID(), locale: lang,
         website: String(new FormData(event.currentTarget).get('website') || ''),
+        utmSource: utm.utm_source || '', utmMedium: utm.utm_medium || '', utmCampaign: utm.utm_campaign || '',
       };
     }
     if (!writeFormDraft(tabStorage(), draftKey, {fields, submission}, true)) {
@@ -367,9 +372,15 @@ export default function PilotRecruitment({initialLang}: {initialLang: Locale}) {
               <h1>{c.title}</h1>
               <p className="recruit-intro">{c.intro}</p>
               {!received && (
-                <a className="site-button" href="#application" onClick={event => jumpToApplication(event, 'hero')}>
-                  {c.apply}<ArrowRight size={18} aria-hidden="true"/>
-                </a>
+                <div className="recruit-hero-actions">
+                  <a className="site-button" href="#application" onClick={event => jumpToApplication(event, 'hero')}>
+                    {c.apply}<ArrowRight size={18} aria-hidden="true"/>
+                  </a>
+                  {lineUrl && (
+                    <a className="recruit-line-link" href={lineUrl} target="_blank" rel="noopener noreferrer"
+                      onClick={() => trackEvent('pilot_line_click', {lang, source: 'hero'})}>{c.lineHero}</a>
+                  )}
+                </div>
               )}
               <ul className="recruit-trust">
                 {c.trust.map(text => <li key={text}><Check size={15} aria-hidden="true"/>{text}</li>)}
@@ -429,6 +440,10 @@ export default function PilotRecruitment({initialLang}: {initialLang: Locale}) {
                   </ol>
                   <div className="recruit-success-actions">
                     <a className="site-button" href={'/guide?lang=' + lang}>{c.guide}<ArrowRight size={16} aria-hidden="true"/></a>
+                    {lineUrl && (
+                      <a className="recruit-line-link" href={lineUrl} target="_blank" rel="noopener noreferrer"
+                        onClick={() => trackEvent('pilot_line_click', {lang, source: 'success'})}>{c.lineSuccess}</a>
+                    )}
                     <a className="site-text-link" href={'/?lang=' + lang}>{c.home}</a>
                   </div>
                 </div>
@@ -555,6 +570,7 @@ export default function PilotRecruitment({initialLang}: {initialLang: Locale}) {
             <a href={'/guide?lang=' + lang}>{c.guide}</a>
             <a href={'/login?lang=' + lang}>{c.signIn}</a>
             <a href={'/privacy?lang=' + lang}>{c.privacyLink}</a>
+            {lineUrl && <a href={lineUrl} target="_blank" rel="noopener noreferrer">LINE</a>}
           </div>
           <span>© {new Date().getUTCFullYear()} MCar Lead</span>
         </div>

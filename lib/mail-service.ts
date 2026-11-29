@@ -1,9 +1,14 @@
 import type { Database } from './database';
 import {fail} from './business';
 import {encryptSetting,decryptSetting,fingerprint,verifyMailWebhook} from './mail-crypto';
-import {renderInvitation,type MailPayload} from './mail-template';
+import {renderInvitation,renderNotification,type MailPayload} from './mail-template';
+import type {PilotApplication} from './recruitment-server';
+import {getPublicSiteConfig,isEmailAddress} from './site-config';
 import type {Locale} from './types';
-export interface MailEnv {RESEND_API_KEY?:string;CRM_EMAIL_FROM?:string;RESEND_WEBHOOK_SECRET?:string;CRM_MAIL_SETTINGS_KEY?:string;CRM_PUBLIC_ORIGIN?:string;}
+export interface MailEnv {
+ RESEND_API_KEY?:string;CRM_EMAIL_FROM?:string;RESEND_WEBHOOK_SECRET?:string;CRM_MAIL_SETTINGS_KEY?:string;CRM_PUBLIC_ORIGIN?:string;
+ CRM_OWNER_EMAIL?:string;CRM_PILOT_NOTIFY_EMAIL?:string;CRM_SUPPORT_LINE_URL?:string;CRM_SUPPORT_EMAIL?:string;
+}
 export interface MailInvite {id:string;workspace_id:string;email:string;name:string;locale:Locale;expires_at:number;revoked:number;used_by:string|null;}
 interface Settings {workspace_id:string;from_address:string;key_cipher:string|null;webhook_cipher:string|null;}
 export interface MailJob {id:string;workspace_id:string;invitation_id:string|null;status:string;payload:string|null;config_hash:string|null;provider_id:string|null;attempts:number;lease_until:number;next_attempt_at:number;first_attempt_at:number|null;last_code:string|null;event_at:number;created_at:number;updated_at:number;}
@@ -45,6 +50,128 @@ export async function sendAccountMail(db:Database,env:MailEnv,p:{email:string;co
  if(!response!.ok)fail(response!.status===429?'AUTH_RATE_LIMIT':'AUTH_MAIL_FAILED',response!.status===429?429:503);
  const result=await response!.json().catch(()=>null) as {id?:string}|null;if(!result?.id)fail('AUTH_MAIL_FAILED',503);
 }
+
+async function sendNotification(
+ c:Config,idempotencyKey:string,payload:Omit<MailPayload,'tags'>,fetcher:typeof fetch,deadline?:AbortSignal
+){
+ const timeout=AbortSignal.timeout(10000);
+ const response=await fetcher('https://api.resend.com/emails',{
+  method:'POST',redirect:'manual',
+  headers:{Authorization:'Bearer '+c.key,'Content-Type':'application/json','Idempotency-Key':idempotencyKey},
+  body:JSON.stringify(payload),
+  signal:deadline?AbortSignal.any([timeout,deadline]):timeout,
+ });
+ return response.ok;
+}
+
+const pilotConfirmation={
+ th:{
+  title:'ได้รับใบสมัครทดลองใช้แล้ว',reference:'หมายเลขใบสมัคร',guide:'คู่มือใช้งาน',
+  received:'เราได้รับใบสมัครทดลองใช้ MCar Lead ฟรี 30 วันของคุณแล้ว',
+  next:'เราจะติดต่อคุณเพื่อนัดสาธิต 15 นาที การทดลองใช้ไม่ต้องใช้บัตรเครดิตและไม่มีการเรียกเก็บเงินอัตโนมัติ',
+  line:'แอด LINE ส่งหมายเลขใบสมัครเพื่อนัดสาธิตเร็วขึ้น',
+ },
+ en:{
+  title:'We received your pilot application',reference:'Reference code',guide:'Getting started',
+  received:'We received your application for the free 30-day MCar Lead pilot.',
+  next:'We’ll reach out to arrange a 15-minute demo. The pilot requires no credit card and there’s no automatic charge.',
+  line:'Add LINE to schedule your demo faster',
+ },
+ zh:{
+  title:'已收到体验申请',reference:'申请编号',guide:'使用指引',
+  received:'我们已收到你的 MCar Lead 30 天免费体验申请。',
+  next:'我们会联系你安排 15 分钟演示。体验无需提供信用卡，也不会自动扣费。',
+  line:'添加 LINE 发送编号，更快安排演示',
+ },
+};
+
+async function sendPilotAdminMail(db:Database,env:MailEnv,c:Config,app:PilotApplication,reference:string,fetcher:typeof fetch){
+ let email=env.CRM_PILOT_NOTIFY_EMAIL?.trim() || env.CRM_OWNER_EMAIL?.trim() || '';
+ if(!isEmailAddress(email)){
+  const manager=await db.prepare("SELECT email FROM crm_members WHERE workspace_id='primary' AND role='manager' AND active=1 LIMIT 1").first<{email:string}>();
+  email=manager?.email.trim() ?? '';
+ }
+ if(!isEmailAddress(email))return false;
+ const fields:[string,string][]=[
+  ['Reference',reference],['Dealership',app.dealership],['City',app.city],['Contact Name',app.contactName],
+  ['Phone / LINE ID',app.phone],['Business Email',app.email],['Dealership Type',app.kind],
+  ['Team Size',app.teamSize],['Monthly Enquiries',app.enquiries],['Current Tools',app.tools],
+  ['Goal',app.goal],['Locale',app.locale],
+ ];
+ if(app.utmSource || app.utmMedium || app.utmCampaign){
+  fields.push(['UTM (source / medium / campaign)',[app.utmSource,app.utmMedium,app.utmCampaign].map(value=>value||'–').join(' / ')]);
+ }
+ const title='新体验店申请';
+ const payload=renderNotification({
+  from:c.from,email,origin:c.origin,locale:'zh',title,fields,
+  subject:`[MCar Lead] ${title} · ${app.dealership} (${app.city})`.replace(/[\r\n]+/g,' '),
+  links:[{label:'打开 MCar Lead',url:c.origin+'/app'}],
+ });
+ return sendNotification(c,'mcar-pilot-admin/'+app.requestId,payload,fetcher,AbortSignal.timeout(6000));
+}
+
+async function sendPilotApplicantMail(env:MailEnv,c:Config,app:PilotApplication,reference:string,fetcher:typeof fetch){
+ const copy=pilotConfirmation[app.locale],{lineUrl}=getPublicSiteConfig(env);
+ const links=[{label:copy.guide,url:`${c.origin}/guide?lang=${app.locale}`},
+  ...(lineUrl?[{label:copy.line,url:lineUrl,line:true}]:[])];
+ const payload=renderNotification({
+  from:c.from,email:app.email,origin:c.origin,locale:app.locale,title:copy.title,
+  subject:'MCar Lead · '+copy.title,paragraphs:[copy.received,copy.next],fields:[[copy.reference,reference]],links,
+ });
+ return sendNotification(c,'mcar-pilot-applicant/'+app.requestId,payload,fetcher,AbortSignal.timeout(6000));
+}
+
+export async function sendPilotApplicationMails(db:Database,env:MailEnv,app:PilotApplication,fetcher:typeof fetch=fetch){
+ const c=await config(db,env,'primary').catch(()=>null);
+ if(!c?.ready)return {adminSent:false,applicantSent:false};
+ const reference=app.requestId.slice(0,8).toUpperCase();
+ const [admin,applicant]=await Promise.allSettled([
+  sendPilotAdminMail(db,env,c,app,reference,fetcher),
+  sendPilotApplicantMail(env,c,app,reference,fetcher),
+ ]);
+ return {
+  adminSent:admin.status==='fulfilled'&&admin.value,
+  applicantSent:applicant.status==='fulfilled'&&applicant.value,
+ };
+}
+
+const leadAssigned={
+ th:{
+  title:'คุณได้รับมอบหมายลูกค้ารายใหม่',greet:(name:string)=>`สวัสดี ${name}`,
+  next:'เปิด MCar Lead เพื่อรับงานและติดต่อลูกค้า',button:'เปิดลีดใน MCar Lead',
+  fields:['ลูกค้า','รุ่นรถ','รหัสลีด','มอบหมายโดย'],
+ },
+ en:{
+  title:'You have a new assigned lead',greet:(name:string)=>`Hi ${name},`,
+  next:'Open MCar Lead to accept the lead and follow up.',button:'Open lead workspace',
+  fields:['Customer','Vehicle model','Lead ID','Assigned by'],
+ },
+ zh:{
+  title:'你收到一条新分配的线索',greet:(name:string)=>`你好，${name}：`,
+  next:'打开 MCar Lead 接单并跟进客户。',button:'打开线索工作区',
+  fields:['客户','意向车型','线索编号','分配人'],
+ },
+};
+
+export async function sendLeadAssignedMail(db:Database,env:MailEnv,p:{
+ workspaceId:string;toEmail:string;salesName:string;locale:Locale;leadId:string;customerName:string;
+ model:string;source:string;assignedBy:string;requestId:string;
+},fetcher:typeof fetch=fetch){
+ try{
+  const c=await config(db,env,p.workspaceId);
+  const email=p.toEmail.trim();
+  if(!c.ready||!isEmailAddress(email))return false;
+  const locale=p.locale==='zh'||p.locale==='en'?p.locale:'th',copy=leadAssigned[locale];
+  const values=[p.customerName,p.model,p.leadId,p.assignedBy];
+  const payload=renderNotification({
+   from:c.from,email,origin:c.origin,locale,title:copy.title,subject:'MCar Lead · '+copy.title,
+   paragraphs:[copy.greet(p.salesName),copy.next],fields:copy.fields.map((label,i)=>[label,values[i]]),
+   links:[{label:copy.button,url:`${c.origin}/app?lang=${locale}`}],
+  });
+  return await sendNotification(c,'mcar-lead-assign/'+p.requestId,payload,fetcher);
+ }catch{return false;}
+}
+
 export function insertInvitationMail(db:Database,invitationId:string,workspaceId:string,mutation:string,now:number){return db.prepare("INSERT INTO crm_mail_jobs(id,workspace_id,invitation_id,status,created_at,updated_at) SELECT id,workspace_id,id,'pending',?,? FROM crm_invites WHERE id=? AND workspace_id=? AND EXISTS(SELECT 1 FROM crm_workspaces WHERE id=? AND last_mutation=?)").bind(now,now,invitationId,workspaceId,workspaceId,mutation);}
 export function cancelInvitationMail(db:Database,workspaceId:string,email:string,mutation:string){return db.prepare("UPDATE crm_mail_jobs SET status='cancelled',updated_at=? WHERE invitation_id IN(SELECT id FROM crm_invites WHERE workspace_id=? AND lower(email)=? AND used_by IS NULL) AND status IN('pending','unconfigured','sending','failed','retry','unknown','review') AND EXISTS(SELECT 1 FROM crm_workspaces WHERE id=? AND last_mutation=?)").bind(Date.now(),workspaceId,email,workspaceId,mutation);}
 async function jobById(db:Database,id:string){return db.prepare('SELECT * FROM crm_mail_jobs WHERE id=?').bind(id).first<MailJob>();}

@@ -6,6 +6,37 @@ export const mailCopy={
 };
 export interface MailPayload {from:string;to:string[];subject:string;html:string;text:string;tags:{name:string;value:string}[];}
 const escape=(s:string)=>s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]!));
+
+export function renderNotification(p: {
+ from: string;
+ email: string;
+ origin: string;
+ locale: Locale;
+ subject: string;
+ title: string;
+ paragraphs?: string[];
+ fields: [string, string][];
+ links: {label: string; url: string; line?: boolean}[];
+}): Omit<MailPayload,'tags'> {
+ const paragraphs=p.paragraphs ?? [];
+ const text=[p.title,...paragraphs,p.fields.map(([label,value])=>`${label}: ${value}`).join('\n'),
+  ...p.links.map(({label,url})=>`${label}: ${url}`)].join('\n\n');
+ const details=p.fields.map(([label,value])=>
+  `<tr><th scope="row" style="padding:5px 12px 5px 0;text-align:left;vertical-align:top">${escape(label)}</th><td style="padding:5px 0;white-space:pre-wrap;overflow-wrap:anywhere">${escape(value)}</td></tr>`).join('');
+ const links=p.links.map(({label,url,line})=>
+  `<p style="margin:16px 0"><a href="${escape(url)}" style="display:inline-block;padding:14px 20px;border-radius:24px;background:${line?'#087b3b':'#0071e3'};color:#fff;text-decoration:none">${escape(label)}</a></p>`).join('');
+ const html=`<!doctype html><html lang="${p.locale}"><head><meta name="viewport" content="width=device-width,initial-scale=1"><meta charset="utf-8"></head>
+ <body style="margin:0;background:#f5f5f7;font-family:Arial,sans-serif;color:#1d1d1f">
+ <table role="presentation" width="100%" cellspacing="0" cellpadding="0"><tr><td align="center" style="padding:32px 16px">
+ <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:520px;background:#fff;border-radius:24px"><tr><td style="padding:28px">
+ <img src="${escape(p.origin)}/brand/mcar-email-logo.png" width="195" height="45" alt="MCar Lead" style="display:block;max-width:100%;height:auto">
+ <h1 style="font-size:24px;margin:28px 0 16px">${escape(p.title)}</h1>
+ ${paragraphs.map(value=>`<p style="line-height:1.65">${escape(value)}</p>`).join('')}
+ <table cellspacing="0" cellpadding="0" style="width:100%;margin:20px 0;font-size:15px;line-height:1.5">${details}</table>
+ ${links}</td></tr></table></td></tr></table></body></html>`;
+ return {from:p.from,to:[p.email],subject:p.subject,html,text};
+}
+
 export function renderInvitation(p:{from:string;email:string;name:string;locale:Locale;expires:number;origin:string;jobId:string;test?:boolean}):MailPayload{
  const c=mailCopy[p.locale];const url=new URL('/',p.origin);url.searchParams.set('join','1');url.searchParams.set('lang',p.locale);
  const date=new Intl.DateTimeFormat(p.locale==='zh'?'zh-CN':p.locale==='th'?'th-TH':'en-GB',{timeZone:'Asia/Bangkok',year:'numeric',month:'short',day:'numeric',hour:'2-digit',minute:'2-digit',hour12:false}).format(p.expires);

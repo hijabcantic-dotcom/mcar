@@ -72,6 +72,9 @@ test('self-hosted SQLite (WAL) + CRM_TRUST_PROXY + X-Real-IP + online backup ver
       CRM_PUBLIC_ORIGIN: publicOrigin,
       CRM_OWNER_EMAIL: 'manager@example.invalid',
       CRM_MAIL_SETTINGS_KEY: mailKey,
+      CRM_SUPPORT_LINE_URL: '',
+      CRM_GA_MEASUREMENT_ID: '',
+      RESEND_API_KEY: '',
     },
     stdio: ['ignore', 'pipe', 'pipe'],
   });
@@ -93,6 +96,10 @@ test('self-hosted SQLite (WAL) + CRM_TRUST_PROXY + X-Real-IP + online backup ver
       await new Promise(r => setTimeout(r, 250));
     }
     assert.ok(ready, `Next.js server failed to start: ${logs}`);
+
+    const pilot = await rawHttp(port, 'GET', '/pilot', { Host: publicHost });
+    assert.equal(pilot.status, 200);
+    assert.doesNotMatch(pilot.body, /googletagmanager\.com\/gtag|mcar-ga4|recruit-line-link/);
 
     // 1. Wrong Host header is rejected with 421 ORIGIN_REJECTED when CRM_TRUST_PROXY=1.
     const badHost = await rawHttp(port, 'GET', '/api/health', { Host: 'wrong.example' });

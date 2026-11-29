@@ -3,7 +3,7 @@ import { readFile } from 'node:fs/promises';
 import { DatabaseSync } from 'node:sqlite';
 
 /**
- * All 24 tables in siam-lead-crm / mcar-lead-vercel (migrations 0000..0008),
+ * All 24 tables in siam-lead-crm / mcar-lead-vercel,
  * ordered topologically so foreign-key parents are always inserted before children.
  */
 export const TABLES = [
@@ -142,7 +142,8 @@ export const TABLES = [
   {
     name: 'crm_pilot_applications',
     pk: 'id',
-    columns: ['id', 'payload_hash', 'dealership', 'contact_name', 'email', 'phone', 'city', 'kind', 'team_size', 'enquiries', 'tools', 'goal', 'locale', 'terms_version', 'ip_hash', 'status', 'version', 'created_at', 'updated_at'],
+    columns: ['id', 'payload_hash', 'dealership', 'contact_name', 'email', 'phone', 'city', 'kind', 'team_size', 'enquiries', 'tools', 'goal', 'locale', 'terms_version', 'ip_hash', 'status', 'version', 'created_at', 'updated_at', 'utm_source', 'utm_medium', 'utm_campaign'],
+    defaults: { utm_source: '', utm_medium: '', utm_campaign: '' },
     secret: false,
   },
   {
@@ -163,7 +164,7 @@ export function normalizeRow(tableDef, raw) {
   }
   const out = {};
   for (const col of tableDef.columns) {
-    out[col] = raw[col] === undefined ? null : raw[col];
+    out[col] = raw[col] ?? tableDef.defaults?.[col] ?? null;
   }
   return out;
 }
@@ -213,7 +214,12 @@ export async function loadSourceTables({ sourceJson, sourceSqlite }) {
       if (!existing.has(def.name)) {
         throw new Error(`Source SQLite is missing table ${def.name}`);
       }
-      const cols = def.columns.map(c => `\`${c}\``).join(', ');
+      let columns = def.columns;
+      if (def.defaults) {
+        const available = new Set(sqlite.prepare(`PRAGMA table_info(\`${def.name}\`)`).all().map(row => row.name));
+        columns = columns.filter(col => available.has(col) || !Object.hasOwn(def.defaults, col));
+      }
+      const cols = columns.map(c => `\`${c}\``).join(', ');
       const rows = sqlite.prepare(`SELECT ${cols} FROM \`${def.name}\``).all();
       tables[def.name] = rows.map(r => normalizeRow(def, r));
     }
@@ -234,11 +240,7 @@ export async function loadLibsqlTables(client) {
   for (const def of TABLES) {
     const cols = def.columns.map(c => `\`${c}\``).join(', ');
     const result = await client.execute(`SELECT ${cols} FROM \`${def.name}\``);
-    tables[def.name] = result.rows.map(row => {
-      const obj = {};
-      for (const col of def.columns) obj[col] = row[col] === undefined ? null : row[col];
-      return obj;
-    });
+    tables[def.name] = result.rows.map(row => normalizeRow(def, row));
   }
   return tables;
 }

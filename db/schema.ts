@@ -97,6 +97,7 @@ export const pilotApplications=sqliteTable('crm_pilot_applications',{
  tools:text('tools').notNull(),goal:text('goal').notNull().default(''),locale:text('locale').notNull(),
  termsVersion:text('terms_version').notNull(),ipHash:text('ip_hash').notNull(),status:text('status').notNull().default('new'),
  version:integer('version').notNull().default(1),createdAt:integer('created_at').notNull(),updatedAt:integer('updated_at').notNull(),
+ utmSource:text('utm_source').default(''),utmMedium:text('utm_medium').default(''),utmCampaign:text('utm_campaign').default(''),
 },t=>[index('crm_pilot_application_created').on(t.createdAt),index('crm_pilot_application_email').on(t.email,t.createdAt),index('crm_pilot_application_ip').on(t.ipHash,t.createdAt)]);
 export const authEvents=sqliteTable('crm_auth_events',{
  id:text('id').primaryKey(),stage:text('stage').notNull(),reason:text('reason').notNull(),providerStatus:integer('provider_status'),

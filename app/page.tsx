@@ -1,6 +1,7 @@
 import { redirect } from 'next/navigation';
 import JsonLd from '../components/json-ld';
 import { buildPageMetadata, homeJsonLd, resolveLang, type LocalizedPageProps } from '../lib/seo';
+import { getPublicSiteConfig } from '../lib/site-config';
 import Landing from './landing';
 
 export const dynamic = 'force-dynamic';
@@ -23,7 +24,7 @@ export default async function Page({ searchParams }: LocalizedPageProps) {
   return (
     <>
       <JsonLd data={homeJsonLd(lang)} />
-      <Landing initialLang={lang} />
+      <Landing initialLang={lang} lineUrl={getPublicSiteConfig().lineUrl} />
     </>
   );
 }

@@ -43,6 +43,9 @@ test('isolated Next.js + libSQL E2E: pages, www redirect, no dead legacy link, T
   const mailKey = Buffer.alloc(32, 9).toString('base64');
   const port = await findFreePort();
   const origin = `http://127.0.0.1:${port}`;
+  const lineUrl = 'https://lin.ee/pilot-test-fixture';
+  const supportEmail = 'pilot-support@example.invalid';
+  const gaId = 'G-TEST1234';
 
   const { snapshot, tokens } = buildSyntheticSnapshot(Date.now());
   fs.writeFileSync(snapshotPath, JSON.stringify(snapshot, null, 2));
@@ -74,6 +77,10 @@ test('isolated Next.js + libSQL E2E: pages, www redirect, no dead legacy link, T
       CRM_PUBLIC_ORIGIN: 'https://mechanichead.com',
       CRM_OWNER_EMAIL: 'manager@example.invalid',
       CRM_MAIL_SETTINGS_KEY: mailKey,
+      CRM_SUPPORT_LINE_URL: lineUrl,
+      CRM_SUPPORT_EMAIL: supportEmail,
+      CRM_GA_MEASUREMENT_ID: gaId,
+      RESEND_API_KEY: '',
     },
     stdio: ['ignore', 'pipe', 'pipe'],
   });
@@ -98,11 +105,34 @@ test('isolated Next.js + libSQL E2E: pages, www redirect, no dead legacy link, T
     assert.ok(ready, `Next.js server failed to start: ${logs}`);
 
     // 1. Public & app routes return 200 and no /signin-with-chatgpt dead link exists in app HTML/chunks.
-    for (const p of ['/', '/?lang=th', '/pilot?lang=th', '/guide?lang=th', '/login?lang=th', '/app?lang=th']) {
+    for (const p of ['/', '/?lang=th', '/pilot?lang=th', '/guide?lang=th', '/login?lang=th', '/app?lang=th', '/privacy?lang=th']) {
       const r = await fetch(origin + p);
       assert.equal(r.status, 200, `Expected 200 for ${p}, got ${r.status}`);
       const html = await r.text();
       assert.ok(!html.includes('/signin-with-chatgpt'), `Dead ChatGPT login link found on ${p}`);
+      if (p === '/') {
+        assert.match(html, /<html lang="th"/);
+        assert.ok(html.includes(`https://www.googletagmanager.com/gtag/js?id=${gaId}`));
+        assert.ok(html.includes(`window.gtag('config', '${gaId}')`));
+        assert.ok(html.includes(`href="${lineUrl}" target="_blank" rel="noopener noreferrer">LINE</a>`));
+      }
+      if (p.startsWith('/pilot')) {
+        assert.ok(html.includes(`href="${lineUrl}" target="_blank" rel="noopener noreferrer">แชทสอบถามผ่าน LINE</a>`));
+        assert.ok(html.includes(`href="${lineUrl}" target="_blank" rel="noopener noreferrer">LINE</a>`));
+        const structuredData = [...html.matchAll(/<script type="application\/ld\+json">([^<]+)<\/script>/g)].map(match => JSON.parse(match[1]));
+        const nodes = structuredData.flatMap(data => data['@graph'] ?? [data]);
+        const faq = nodes.find(node => node['@type'] === 'FAQPage');
+        assert.match(faq.mainEntity[0].acceptedAnswer.text, /30 วันแรก.*ไม่มีการเรียกเก็บเงินอัตโนมัติ/);
+        assert.match(faq.mainEntity[3].acceptedAnswer.text, /รายเดือนต่อร้าน.*15 นาที.*ส่งออกข้อมูลได้ทุกเมื่อ/);
+        assert.ok(html.includes(faq.mainEntity[3].acceptedAnswer.text));
+      }
+      if (p.startsWith('/privacy')) {
+        assert.ok(html.includes(`href="mailto:${supportEmail}"`));
+        assert.ok(html.includes(`href="${lineUrl}" target="_blank" rel="noopener noreferrer">LINE</a>`));
+        const content = html.match(/<main class="site-privacy">.*?<\/main>/s)[0];
+        assert.equal(content.split(supportEmail).length - 1, 4);
+        assert.doesNotMatch(content, /\{supportEmail\}/);
+      }
     }
 
     // Also verify built client chunks under .next/static do not contain /signin-with-chatgpt.

@@ -274,6 +274,7 @@ test('migrate, import, and verify 24 tables with positive and negative reconcili
   const targetPath = path.join(dir, 'target.sqlite');
   const rekeyPath = path.join(dir, 'rekey.sqlite');
   const snapshotPath = path.join(dir, 'source.json');
+  const legacyPath = path.join(dir, 'legacy.sqlite');
   const targetUrl = 'file:' + targetPath;
   const rekeyUrl = 'file:' + rekeyPath;
 
@@ -301,6 +302,13 @@ test('migrate, import, and verify 24 tables with positive and negative reconcili
     const importReport = JSON.parse(res.stdout);
     assert.equal(importReport.ok, true);
     assert.equal(importReport.importedRows.crm_pilot_applications, 1);
+    const legacyDb = new DatabaseSync(targetPath, { readOnly: true });
+    try {
+      const attribution = legacyDb.prepare('SELECT utm_source, utm_medium, utm_campaign FROM crm_pilot_applications').get();
+      assert.deepEqual({ ...attribution }, { utm_source: '', utm_medium: '', utm_campaign: '' });
+    } finally {
+      legacyDb.close();
+    }
 
     res = runScript('scripts/import-vercel-db.mjs', ['--source-json', snapshotPath], { TURSO_DATABASE_URL: targetUrl });
     assert.notEqual(res.status, 0, 'non-empty target must refuse overwrite without --replace');
@@ -320,6 +328,25 @@ test('migrate, import, and verify 24 tables with positive and negative reconcili
     assert.equal(okReport.workspaces.primary.billing.periods['2026-11'].total, 5250);
     assert.ok(okReport.warnings.some(w => w.includes('Unexpired auth sessions')));
     assert.ok(okReport.warnings.some(w => w.includes('Non-terminal mail jobs')));
+
+    // A SQLite backup from before attribution was added also verifies against the migrated target.
+    const original = new DatabaseSync(targetPath);
+    try {
+      original.prepare('VACUUM INTO ?').run(legacyPath);
+    } finally {
+      original.close();
+    }
+    const legacySqlite = new DatabaseSync(legacyPath);
+    try {
+      for (const column of ['utm_source', 'utm_medium', 'utm_campaign']) {
+        legacySqlite.exec(`ALTER TABLE crm_pilot_applications DROP COLUMN ${column}`);
+      }
+    } finally {
+      legacySqlite.close();
+    }
+    res = runScript('scripts/verify-migration.mjs', ['--source-sqlite', legacyPath, '--json'], { TURSO_DATABASE_URL: targetUrl });
+    assert.equal(res.status, 0, res.stderr);
+    assert.equal(JSON.parse(res.stdout).ok, true);
 
     // 5. --rekey-clear-secrets imports non-secret tables and verifies cleanly with --rekey-cleared-secrets.
     res = runScript('scripts/migrate-vercel-db.mjs', [], { TURSO_DATABASE_URL: rekeyUrl });

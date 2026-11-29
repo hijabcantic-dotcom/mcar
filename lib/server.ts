@@ -6,8 +6,8 @@ import type {IntakeItem} from './intake-shared';
 import {handleIntake,publicIntake} from './intake-server';
 import {backupStatements,listBackups,readBackup,downloadBackup,restoreBusiness} from './pilot-backups';
 import { BusinessError, emptyState, fail, mutate, projectState } from './business';
-import {mailSettingsView,saveMailSettings,insertInvitationMail,cancelInvitationMail,prepareInvitationMail,prepareTestMail,dispatchMail,receiveMailWebhook,mailSummary,latestInvitationMail,type MailEnv} from './mail-service';
-import type { Actor,BusinessState,Locale,SessionState } from './types';
+import {mailSettingsView,saveMailSettings,insertInvitationMail,cancelInvitationMail,prepareInvitationMail,prepareTestMail,dispatchMail,receiveMailWebhook,mailSummary,latestInvitationMail,sendPilotApplicationMails,sendLeadAssignedMail,type MailEnv} from './mail-service';
+import type { Actor,BusinessState,Lead,Locale,SessionState } from './types';
 
 type Member={user_id:string;workspace_id:string;role:'manager'|'sales';employee_id:string|null;name:string;email:string;locale:Locale;active:number};
 type Workspace={id:string;name:string;owner_user_id:string;revision:number;data:string;last_mutation:string|null};
@@ -55,6 +55,20 @@ async function save(ctx:Awaited<ReturnType<typeof context>>,w:Workspace,data:Bus
  ...ex,
  db().prepare('INSERT INTO crm_mutation_receipts(id,user_id,revision,created_at) SELECT ?,?,revision,? FROM crm_workspaces WHERE id=? AND last_mutation=?').bind(req,ctx.u.userId,Date.now(),w.id,mutation)]);
  if(result[0].meta.changes!==1)fail('CONFLICT',409);
+}
+async function notifyLeadAssignment(ctx:Awaited<ReturnType<typeof context>>,lead:Lead,requestId:string){
+ try{
+  const database=db(),workspaceId=ctx.m.workspace_id;
+  const member=await database.prepare('SELECT user_id, name, email, locale FROM crm_members WHERE workspace_id=? AND employee_id=? AND active=1')
+   .bind(workspaceId,lead.owner).first<Pick<Member,'user_id'|'name'|'email'|'locale'>>();
+  if(!member?.email||member.user_id===ctx.u.userId)return;
+  await sendLeadAssignedMail(database,bindings,{
+   workspaceId,toEmail:member.email,salesName:member.name,locale:member.locale,leadId:lead.id,
+   customerName:lead.name,model:lead.model,source:lead.source,assignedBy:ctx.actor.name,requestId,
+  });
+ }catch{
+  // Assignment has already committed. Delivery is best-effort.
+ }
 }
 type Invitation={id:string;workspace_id:string;token_hash:string;email:string;name:string;employee_id:string;expires_at:number;used_by:string|null;revoked:number;locale:Locale;request_id:string|null};
 const activeEmployeeSql="EXISTS(SELECT 1 FROM crm_workspaces w,json_each(w.data,'$.employees') e WHERE w.id=crm_invites.workspace_id AND json_extract(e.value,'$.id')=crm_invites.employee_id AND json_extract(e.value,'$.active')=1)";
@@ -141,7 +155,12 @@ export async function handle(r:Request,path:string){try{
  if(path==='mail/webhook'&&r.method==='POST')return json(await receiveMailWebhook(db(),bindings,r));
  if(path==='health'&&r.method==='GET'){await db().prepare('SELECT id FROM crm_workspaces LIMIT 1').first();return json({ok:true,database:'libSQL'});}
  secureWrite(r);
- if(path==='recruit/applications'&&r.method==='POST')return json(await submitApplication(db(),r,await input(r,12000),bindings.CRM_MAIL_SETTINGS_KEY||''));
+ if(path==='recruit/applications'&&r.method==='POST'){
+  const database=db();
+  const result=await submitApplication(database,r,await input(r,12000),bindings.CRM_MAIL_SETTINGS_KEY||'');
+  if(result.created)await sendPilotApplicationMails(database,bindings,result.application).catch(()=>{});
+  return json({id:result.id,received:true});
+ }
  if(path.startsWith('intake/public/'))return json(await publicIntake(db(),r,path.slice(14),r.method==='POST'?await input(r):undefined));
  if(path==='auth/config'&&r.method==='GET')return json(await authSettings(db(),bindings,true));
  if(path==='auth/me'&&r.method==='GET')return json(await accountStatus(db(),r));
@@ -166,7 +185,11 @@ export async function handle(r:Request,path:string){try{
  if(path.startsWith('recruit/applications/')&&r.method==='PATCH'){manager(ctx);return json(await updateApplication(db(),path.slice('recruit/applications/'.length),await input(r)));}
  if(path==='line/settings'&&['GET','POST'].includes(r.method)){manager(ctx);return json(await lineSettings(db(),bindings,{actor:ctx.actor,workspaceId:ctx.m.workspace_id,userId:ctx.u.userId},r.method==='POST'?await input(r):undefined));}
  if(path.startsWith('line/messages/')&&r.method==='GET')return json(await lineMessages(db(),{actor:ctx.actor,workspaceId:ctx.m.workspace_id,userId:ctx.u.userId},r,path.slice(14)));
- if(path.startsWith('intake/'))return json(await handleIntake(db(),{actor:ctx.actor,workspaceId:ctx.m.workspace_id,userId:ctx.u.userId},r,path,['POST','PATCH'].includes(r.method)?await input(r,600000):{}));
+ if(path.startsWith('intake/'))return json(await handleIntake(
+  db(),{actor:ctx.actor,workspaceId:ctx.m.workspace_id,userId:ctx.u.userId},r,path,
+  ['POST','PATCH'].includes(r.method)?await input(r,600000):{},
+  (lead,requestId)=>notifyLeadAssignment(ctx,lead,requestId),
+ ));
  if(path==='auth/settings'&&r.method==='GET'){manager(ctx);return json(await authSettings(db(),bindings));}
  if(path==='auth/settings'&&r.method==='POST'){manager(ctx);return json(await saveAuthSettings(db(),bindings,await input(r)));}
  if(path==='pilot/backups'&&r.method==='GET'){manager(ctx);return json({backups:await listBackups(db(),ctx.m.workspace_id)});}
@@ -186,14 +209,20 @@ export async function handle(r:Request,path:string){try{
   if(await receipt())return json(await snapshot(ctx));
   try{
    const w=await workspace(ctx.m.workspace_id);if(w.revision!==p.revision)fail('CONFLICT',409);
+   const before=JSON.parse(w.data) as BusinessState;
+   const beforeOwner=p.action==='assign'?before.leads.find(lead=>lead.id===payload.id)?.owner:undefined;
    let next:BusinessState;
    if(p.action==='backup.restore'){
     manager(ctx);if(payload.confirmation!=='RESTORE'||typeof payload.backupId!=='string')fail('BAD_INPUT');
     const backup=await readBackup(db(),w.id,payload.backupId as string);
-    next=restoreBusiness(JSON.parse(w.data),backup,{name:ctx.actor.name,userId:ctx.u.userId});
-   }else next=mutate(JSON.parse(w.data),ctx.actor,p.action,payload,Date.now());
+    next=restoreBusiness(before,backup,{name:ctx.actor.name,userId:ctx.u.userId});
+   }else next=mutate(before,ctx.actor,p.action,payload,Date.now());
    const reason=p.action==='backup.restore'?'beforeRestore':['seed','invoice','pilot.start'].includes(p.action)?p.action:null;
    await save(ctx,w,next,requestId,mutation=>reason?backupStatements(db(),w,ctx.u.userId,reason,mutation).statements:[]);
+   if(p.action==='assign'&&!next.sampleMode){
+    const afterLead=next.leads.find(lead=>lead.id===payload.id);
+    if(afterLead?.owner&&afterLead.owner!==beforeOwner)await notifyLeadAssignment(ctx,afterLead,requestId);
+   }
   }catch(e){
    // A concurrent retry may commit between our first receipt read and CAS.
    if(!(e instanceof BusinessError)||e.code!=='CONFLICT'||!await receipt())throw e;

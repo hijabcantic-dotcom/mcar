@@ -1,6 +1,7 @@
 import type { Viewport } from 'next';
 import JsonLd from '../../components/json-ld';
 import { buildPageMetadata, pilotJsonLd, resolveLang, type LocalizedPageProps } from '../../lib/seo';
+import { getPublicSiteConfig } from '../../lib/site-config';
 import PilotRecruitment from './recruitment';
 import '../recruitment.css';
 
@@ -16,7 +17,7 @@ export default async function Page({ searchParams }: LocalizedPageProps) {
   return (
     <>
       <JsonLd data={pilotJsonLd(lang)} />
-      <PilotRecruitment initialLang={lang} />
+      <PilotRecruitment initialLang={lang} lineUrl={getPublicSiteConfig().lineUrl} />
     </>
   );
 }

@@ -48,7 +48,10 @@ export async function publicIntake(db:Database,r:Request,slug:string,p?:Record<s
  return {ok:true};
 }
 
-export async function handleIntake(db:Database,ctx:IntakeContext,r:Request,path:string,p:Record<string,unknown>={}){
+export async function handleIntake(
+ db:Database,ctx:IntakeContext,r:Request,path:string,p:Record<string,unknown>={},
+ onAssigned?:(lead:Lead,requestId:string)=>Promise<void>,
+){
  const w=await work(db,ctx.workspaceId),s=JSON.parse(w.data) as BusinessState,sample=mode(s),now=Date.now();
  if(path==='intake/entries'){
   owner(ctx);
@@ -112,7 +115,14 @@ export async function handleIntake(db:Database,ctx:IntakeContext,r:Request,path:
    const results=await db.batch([
     db.prepare("UPDATE crm_workspaces SET data=?,revision=revision+1,last_mutation=?,updated_at=? WHERE id=? AND revision=? AND EXISTS(SELECT 1 FROM crm_intake_items WHERE id=? AND workspace_id=? AND status='pending' AND version=?)").bind(body,mutation,now,w.id,w.revision,row!.id,w.id,row!.version),
     db.prepare("UPDATE crm_intake_items SET status='converted',lead_id=?,version=version+1,updated_at=? WHERE id=? AND workspace_id=? AND status='pending' AND EXISTS(SELECT 1 FROM crm_workspaces WHERE id=? AND last_mutation=?)").bind(lead.id,now,row!.id,w.id,w.id,mutation)
-   ]);if(results[0].meta.changes!==1){const prior=await db.prepare('SELECT status,lead_id FROM crm_intake_items WHERE id=? AND workspace_id=?').bind(row!.id,w.id).first<{status:string;lead_id:string}>();if(prior?.status==='converted')return {leadId:prior.lead_id};fail('CONFLICT',409);}return {leadId:lead.id};
+   ]);
+   if(results[0].meta.changes!==1){const prior=await db.prepare('SELECT status,lead_id FROM crm_intake_items WHERE id=? AND workspace_id=?').bind(row!.id,w.id).first<{status:string;lead_id:string}>();if(prior?.status==='converted')return {leadId:prior.lead_id};fail('CONFLICT',409);}
+   if(!sample&&employeeId&&results[1].meta.changes===1){
+    try{await onAssigned?.(lead,'intake-convert-'+row!.id);}catch{
+     // Conversion has already committed. Delivery is best-effort.
+    }
+   }
+   return {leadId:lead.id};
   }
  }
  return fail('NOT_FOUND',404);

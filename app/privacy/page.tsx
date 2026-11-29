@@ -1,5 +1,6 @@
 import JsonLd from '../../components/json-ld';
 import { buildPageMetadata, privacyJsonLd, resolveLang, type LocalizedPageProps } from '../../lib/seo';
+import { getPublicSiteConfig } from '../../lib/site-config';
 import PrivacyScreen from './privacy-screen';
 
 export const dynamic = 'force-dynamic';
@@ -10,10 +11,11 @@ export async function generateMetadata({ searchParams }: LocalizedPageProps) {
 
 export default async function Page({ searchParams }: LocalizedPageProps) {
   const lang = resolveLang((await searchParams).lang);
+  const { supportEmail, lineUrl } = getPublicSiteConfig();
   return (
     <>
       <JsonLd data={privacyJsonLd(lang)} />
-      <PrivacyScreen initialLang={lang} />
+      <PrivacyScreen initialLang={lang} supportEmail={supportEmail} lineUrl={lineUrl} />
     </>
   );
 }

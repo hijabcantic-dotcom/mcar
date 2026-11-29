@@ -78,6 +78,30 @@
   margin-block: 18px 22px;
 }
 
+.recruit-hero-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.recruit-line-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  min-height: 47px;
+  padding: 11px 19px;
+  border: 1px solid var(--apple-border);
+  border-radius: var(--r-pill);
+  background: var(--apple-bg);
+  color: var(--apple-ink);
+  font-size: 16px;
+  font-weight: 500;
+}
+.recruit-line-link:hover { background: var(--apple-bg-alt); }
+.recruit-line-link::before {
+  content: '';
+  flex: 0 0 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #06c755;
+}
+
 .recruit-trust,
 .recruit-offer ul,
 .recruit-timeline,

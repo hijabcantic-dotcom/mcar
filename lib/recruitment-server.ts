@@ -11,11 +11,13 @@ const clean=(v:unknown,max:number,required=true)=>{
  const s=(v as string).trim();if(required&&!s)fail('APPLICATION_INPUT',400);return s;
 };
 export function applicationInput(p:Record<string,unknown>){
- if(typeof p.requestId!=='string'||!/^[a-f0-9-]{36}$/i.test(p.requestId))fail('APPLICATION_INPUT',400);
+ if(typeof p.requestId!=='string'||!/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(p.requestId))fail('APPLICATION_INPUT',400);
  if(p.website!==undefined&&p.website!=='')fail('APPLICATION_INPUT',400);
  if(p.feedback!==true||p.privacy!==true)fail('APPLICATION_CONSENT',400);
- const values={dealership:clean(p.dealership,120),contactName:clean(p.contactName,80),email:clean(p.email,254).toLowerCase(),phone:clean(p.phone??'',40,false),city:clean(p.city,80),kind:clean(p.kind,10),teamSize:clean(p.teamSize,10),enquiries:clean(p.enquiries,15),tools:clean(p.tools,300),goal:clean(p.goal??'',700,false)};
- if(!/^[^\s<>@]+@[^\s<>@]+\.[^\s<>@]+$/.test(values.email)||values.phone&&!/^[+\d ()-]{6,40}$/.test(values.phone)||!choices.kind.includes(values.kind)||!choices.teamSize.includes(values.teamSize)||!choices.enquiries.includes(values.enquiries))fail('APPLICATION_INPUT',400);
+ const enquiriesRaw = p.enquiries === undefined || p.enquiries === '' ? 'unknown' : clean(p.enquiries, 15);
+ const values={dealership:clean(p.dealership,120),contactName:clean(p.contactName,80),email:clean(p.email,254).toLowerCase(),phone:clean(p.phone??'',40,false),city:clean(p.city,80),kind:clean(p.kind,10),teamSize:clean(p.teamSize,10),enquiries:enquiriesRaw,tools:clean(p.tools??'',300,false),goal:clean(p.goal??'',700,false)};
+ if(typeof p.phone==='string'&&/[^+\d ()@._a-zA-Z-]/.test(p.phone))fail('APPLICATION_INPUT',400);
+ if(!/^[^\s<>@]+@[^\s<>@]+\.[^\s<>@]+$/.test(values.email)||(values.phone&&values.phone.length<3)||!choices.kind.includes(values.kind)||!choices.teamSize.includes(values.teamSize)||!choices.enquiries.includes(values.enquiries))fail('APPLICATION_INPUT',400);
  const locale:Locale=p.locale==='zh'||p.locale==='th'?p.locale:'en';
  return {requestId:p.requestId as string,...values,locale};
 }

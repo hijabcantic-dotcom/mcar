@@ -1,8 +1,22 @@
-import type {Metadata} from 'next';
+import type { Viewport } from 'next';
+import JsonLd from '../../components/json-ld';
+import { buildPageMetadata, pilotJsonLd, resolveLang, type LocalizedPageProps } from '../../lib/seo';
 import PilotRecruitment from './recruitment';
 import '../recruitment.css';
-export const dynamic='force-dynamic';
-export const metadata:Metadata={title:'Dealer Pilot · MCar Lead',description:'A 45-day free pilot for car dealerships in Thailand. Apply to try enquiry assignment, mobile follow-up and test drive scheduling.'};
-export default async function Page({searchParams}:{searchParams:Promise<Record<string,string|string[]|undefined>>}){
- const q=await searchParams;return <PilotRecruitment initialLang={q.lang==='zh'||q.lang==='en'?q.lang:'th'}/>;
+
+export const dynamic = 'force-dynamic';
+export const viewport: Viewport = { viewportFit: 'cover' };
+
+export async function generateMetadata({ searchParams }: LocalizedPageProps) {
+  return buildPageMetadata('pilot', resolveLang((await searchParams).lang));
+}
+
+export default async function Page({ searchParams }: LocalizedPageProps) {
+  const lang = resolveLang((await searchParams).lang);
+  return (
+    <>
+      <JsonLd data={pilotJsonLd(lang)} />
+      <PilotRecruitment initialLang={lang} />
+    </>
+  );
 }

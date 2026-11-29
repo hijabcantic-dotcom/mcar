@@ -34,7 +34,7 @@ test('public applications are durable, replay-safe and isolated from dealership 
   };
   const owner=makeSession('manager','manager',null),sales=makeSession('sales','sales','s1'),outsider=makeSession('outside',null,null);
   const origin='https://mechanichead.com',route='recruit/applications';
-  const api=(method,body,cookie='',suffix='',requestOrigin=origin)=>handle(new Request(origin+'/api/'+route+suffix,{method,headers:{cookie,Origin:requestOrigin,'Content-Type':'application/json','x-vercel-forwarded-for':'192.0.2.10'},body:body===undefined?undefined:JSON.stringify(body)}),route+suffix);
+  const api=(method,body,cookie='',suffix='',requestOrigin=origin,ip='192.0.2.10')=>handle(new Request(origin+'/api/'+route+suffix,{method,headers:{cookie,Origin:requestOrigin,'Content-Type':'application/json','x-vercel-forwarded-for':ip},body:body===undefined?undefined:JSON.stringify(body)}),route+suffix);
   const application={requestId:randomUUID(),dealership:'โชว์รูมทดสอบ',city:'กรุงเทพฯ',contactName:'ทดสอบ',email:'Dealer@Example.invalid',phone:'+66 81 000 0000',kind:'used',teamSize:'2-3',enquiries:'30-100',tools:'表格和聊天',goal:'Record follow-ups',feedback:true,privacy:true,locale:'th',website:''};
   assert.equal((await api('POST',application,'','','https://other.example')).status,403);
   assert.equal((await api('POST',{...application,feedback:false})).status,400);
@@ -57,6 +57,21 @@ test('public applications are durable, replay-safe and isolated from dealership 
   assert.deepEqual({...sql.prepare('SELECT status,version FROM crm_pilot_applications').get()},{status:'contacted',version:2});
   for(let i=0;i<2;i++)assert.equal((await api('POST',{...application,requestId:randomUUID()})).status,200);
   assert.equal((await api('POST',{...application,requestId:randomUUID()})).status,429);
+  const optional = {...application, email:'optional@example.invalid', tools:''};
+  const submitOptional = body => api('POST', body, '', '', origin, '192.0.2.11');
+  const stored = sql.prepare('SELECT enquiries,tools,phone FROM crm_pilot_applications WHERE id=?');
+  for (const enquiries of [undefined, '']) {
+   const requestId = randomUUID();
+   const response = await submitOptional({...optional,requestId,enquiries});
+   assert.equal(response.status,200);
+   assert.deepEqual({...stored.get(requestId)},{enquiries:'unknown',tools:'',phone:application.phone});
+  }
+  const lineId = {...optional,requestId:randomUUID(),phone:'@siam_auto99'};
+  assert.equal((await submitOptional(lineId)).status,200);
+  assert.equal(stored.get(lineId.requestId).phone,lineId.phone);
+  for (const phone of ['<script>', '@siam_auto99\n', '"quoted"', 'a'.repeat(41)]) {
+   assert.equal((await submitOptional({...lineId,requestId:randomUUID(),phone})).status,400);
+  }
   assert.equal(sql.prepare('SELECT count(*) AS n FROM crm_auth_accounts').get().n,3);
   assert.deepEqual({...sql.prepare('SELECT revision,data FROM crm_workspaces').get()},{revision:42,data:baseline});
  }finally{if(previousMailKey===undefined)delete process.env.CRM_MAIL_SETTINGS_KEY;else process.env.CRM_MAIL_SETTINGS_KEY=previousMailKey;delete globalThis.__mcarRecruitmentTest;sql.close();fs.rmSync(out,{recursive:true,force:true});}

@@ -376,7 +376,7 @@ export default function PilotRecruitment({initialLang}: {initialLang: Locale}) {
               </ul>
             </div>
             <div className="recruit-offer">
-              <div className="recruit-days"><strong>45</strong><span>{c.days}</span></div>
+              <div className="recruit-days"><strong>30</strong><span>{c.days}</span></div>
               <p>{c.trialStarts}</p>
               <ul>
                 {c.offer.map(text => <li key={text}><Check size={17} aria-hidden="true"/>{text}</li>)}

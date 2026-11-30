@@ -124,16 +124,16 @@ test('isolated Next.js + libSQL E2E: pages, www redirect, no dead legacy link, T
         assert.ok(html.includes(`name="google-site-verification" content="${verification}"`));
       }
       if (p.startsWith('/pilot')) {
-        assert.ok(html.includes(`href="${lineUrl}" target="_blank" rel="noopener noreferrer">แชทสอบถามผ่าน LINE</a>`));
+        assert.ok(html.includes(`href="${lineUrl}" target="_blank" rel="noopener noreferrer">สอบถามผ่าน LINE</a>`));
         assert.ok(html.includes(`href="${lineUrl}" target="_blank" rel="noopener noreferrer">LINE</a>`));
         assert.ok(html.includes(`href="mailto:${supportEmail}"`));
-        assert.match(html, /ดูหน้าจอแยกตามขั้นตอน/);
+        assert.match(html, /สำรวจหน้าจอการทำงาน/);
         assert.match(html, /ดูวิดีโอแนะนำ 33 วินาที/);
         const structuredData = [...html.matchAll(/<script type="application\/ld\+json">([^<]+)<\/script>/g)].map(match => JSON.parse(match[1]));
         const nodes = structuredData.flatMap(data => data['@graph'] ?? [data]);
         const faq = nodes.find(node => node['@type'] === 'FAQPage');
-        assert.match(faq.mainEntity[0].acceptedAnswer.text, /30 วันแรก.*ไม่มีการเรียกเก็บเงินอัตโนมัติ/);
-        assert.match(faq.mainEntity[3].acceptedAnswer.text, /รายเดือนต่อร้าน.*15 นาที.*ส่งออกข้อมูลได้ทุกเมื่อ/);
+        assert.match(faq.mainEntity[0].acceptedAnswer.text, /ทดลองใช้ฟรี 30 วันนับจากวันที่เปิดพื้นที่ทำงาน.*ไม่ต้องใช้บัตรเครดิต.*ไม่มีการเรียกเก็บเงินอัตโนมัติ/);
+        assert.match(faq.mainEntity[3].acceptedAnswer.text, /รายเดือนต่อโชว์รูม.*15 นาที.*ส่งออกข้อมูลได้ทุกเมื่อ/);
         assert.ok(html.includes(faq.mainEntity[3].acceptedAnswer.text));
       }
       if (p.startsWith('/privacy')) {

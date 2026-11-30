@@ -11,7 +11,7 @@ export const THAI_HOME_DESCRIPTION =
 
 const SITE_NAME = 'MCar Lead';
 const SCHEMA_CONTEXT = 'https://schema.org';
-const paths = { home: '/', pilot: '/pilot', guide: '/guide', privacy: '/privacy' } as const;
+const paths = { home: '/', pilot: '/pilot', guide: '/guide', privacy: '/privacy', terms: '/terms' } as const;
 const ogLocales = { th: 'th_TH', en: 'en_US', zh: 'zh_CN' } as const;
 const languageTags = { th: 'th', en: 'en', zh: 'zh-Hans' } as const;
 const siteLanguages = Object.values(languageTags);
@@ -74,6 +74,20 @@ const pageCopy: Record<PublicPage, Record<Locale, { title: string; description: 
     zh: {
       title: '隐私政策',
       description: '了解 MCar Lead 如何收集、使用与保护您的账号、Google 登录授权与门店业务数据，以及如何申请查阅、更正或删除资料。',
+    },
+  },
+  terms: {
+    th: {
+      title: 'ข้อกำหนดการให้บริการ',
+      description: 'ข้อกำหนดการใช้งานระบบ MCar Lead เงื่อนไขโครงการทดลองใช้ฟรี 30 วัน สิทธิ์การเข้าถึงของโชว์รูม และกรรมสิทธิ์ข้อมูลลูกค้าภายใต้ PDPA',
+    },
+    en: {
+      title: 'Terms of Service',
+      description: 'Terms governing use of MCar Lead, 30-day free dealership pilot terms, account access responsibilities and customer data ownership.',
+    },
+    zh: {
+      title: '服务条款',
+      description: 'MCar Lead 服务使用条款，包含 30 天免费试用说明、门店账号与权限规范、客户数据归属及终止导出流程。',
     },
   },
 };
@@ -257,6 +271,24 @@ export function privacyJsonLd(lang: Locale) {
         name: title,
         description,
         url: pageUrl('privacy', lang),
+        inLanguage: languageTags[lang],
+      },
+    ],
+  };
+}
+
+export function termsJsonLd(lang: Locale) {
+  const { title, description } = pageCopy.terms[lang];
+
+  return {
+    '@context': SCHEMA_CONTEXT,
+    '@graph': [
+      breadcrumbs('terms', lang),
+      {
+        '@type': 'WebPage',
+        name: title,
+        description,
+        url: pageUrl('terms', lang),
         inLanguage: languageTags[lang],
       },
     ],

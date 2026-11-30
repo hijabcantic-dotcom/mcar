@@ -589,6 +589,7 @@ export default function PilotRecruitment({initialLang, lineUrl, supportEmail}: {
             <a href={'/guide?lang=' + lang}>{c.guide}</a>
             <a href={'/login?lang=' + lang}>{c.signIn}</a>
             <a href={'/privacy?lang=' + lang}>{c.privacyLink}</a>
+            <a href={'/terms?lang=' + lang}>{lang === 'zh' ? '服务条款' : lang === 'th' ? 'ข้อกำหนดการให้บริการ' : 'Terms'}</a>
           </div>
           <span>© {new Date().getUTCFullYear()} MCar Lead</span>
           <div className="site-operator">

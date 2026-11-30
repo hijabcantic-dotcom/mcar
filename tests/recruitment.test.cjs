@@ -199,20 +199,31 @@ test('public runtime settings only expose validated values',async t=>{
  assert.equal(defaults.lineUrl,'');
  assert.equal(defaults.gaId,'');
  assert.equal(defaults.gscVerification,'');
+ assert.equal(defaults.metaPixelId,'');
+ assert.equal(defaults.lineTagId,'');
  assert.match(defaults.supportEmail,/^[^\s@]+@[^\s@]+\.[^\s@]+$/);
  const gscVerification=Buffer.from('search-console fixture').toString('base64url');
+ const lineTagId='1234abcd-5678-90ef-abcd-1234567890ef';
  assert.deepEqual(getPublicSiteConfig({
   CRM_SUPPORT_LINE_URL:' '+lineUrl+' ',
   CRM_SUPPORT_EMAIL:' contact@example.invalid ',
   CRM_GA_MEASUREMENT_ID:' G-ABCD1234 ',
   CRM_GSC_VERIFICATION:' '+gscVerification+' ',
- }),{lineUrl,supportEmail:'contact@example.invalid',gaId:'G-ABCD1234',gscVerification});
+  CRM_META_PIXEL_ID:' 123456789012345 ',
+  CRM_LINE_TAG_ID:' '+lineTagId+' ',
+ }),{lineUrl,supportEmail:'contact@example.invalid',gaId:'G-ABCD1234',gscVerification,metaPixelId:'123456789012345',lineTagId});
  assert.equal(getPublicSiteConfig({CRM_SUPPORT_LINE_URL:'https://lin.ee/example-fixture'}).lineUrl,'https://lin.ee/example-fixture');
  for(const url of ['javascript:alert(1)','http://line.me/','https://example.invalid','https://line.me.example.invalid','https://line.me@evil.example','https:line.me','https:///line.me']){
   assert.equal(getPublicSiteConfig({CRM_SUPPORT_LINE_URL:url}).lineUrl,'',url);
  }
  for(const id of ['G-abc123','UA-1234','G-ABC','G-'+'A'.repeat(21),"G-ABCD';"]){
   assert.equal(getPublicSiteConfig({CRM_GA_MEASUREMENT_ID:id}).gaId,'',id);
+ }
+ for(const id of ['1234567','1'.repeat(21),'1234abcd',"12345678';"]){
+  assert.equal(getPublicSiteConfig({CRM_META_PIXEL_ID:id}).metaPixelId,'',id);
+ }
+ for(const id of ['short','g'.repeat(12),'a'.repeat(65),"12345678';"]){
+  assert.equal(getPublicSiteConfig({CRM_LINE_TAG_ID:id}).lineTagId,'',id);
  }
  for(const value of ['A'.repeat(15),'A'.repeat(129),gscVerification+'=',gscVerification+'<meta>',gscVerification+'\nX']){
   assert.equal(getPublicSiteConfig({CRM_GSC_VERIFICATION:value}).gscVerification,'',value);

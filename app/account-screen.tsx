@@ -27,5 +27,5 @@ export default function AccountScreen({mode,initialLang='th'}:{mode:'login'|'reg
  {error&&<div className="account-error" role="alert"><p>{message(error)}</p>{reference&&<p className="google-reference">{googleCopy[lang].reference}: <code>{reference}</code></p>}</div>}
  <a className="account-home-link" href={mode==='verify'?'/login?lang='+lang:'/?lang='+lang}><ArrowLeft size={15}/>{mode==='verify'?c.login:c.home}</a>
 
- </section></main><footer className="account-footer"><span>© {new Date().getUTCFullYear()} MCar Lead</span><a href={'/privacy?lang='+lang}>{c.privacy}</a></footer></div>;
+ </section></main><footer className="account-footer"><span>© {new Date().getUTCFullYear()} MCar Lead</span><a href={'/privacy?lang='+lang}>{c.privacy}</a><a href={'/terms?lang='+lang}>{lang==='zh'?'服务条款':lang==='th'?'ข้อกำหนดการให้บริการ':'Terms'}</a></footer></div>;
 }

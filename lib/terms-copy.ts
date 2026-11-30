@@ -1,0 +1,139 @@
+import type { Locale } from './types';
+
+type TermsCopy = {
+  title: string;
+  updated: string;
+  intro: string;
+  sections: [string, string][];
+  contact: string;
+  privacyLink: string;
+};
+
+export const termsCopy: Record<Locale, TermsCopy> = {
+  th: {
+    title: 'ข้อกำหนดการให้บริการของ MCar Lead',
+    updated: 'อัปเดต 30 พฤศจิกายน 2026',
+    intro:
+      'ข้อกำหนดฉบับนี้ใช้บังคับกับการเข้าใช้งานเว็บไซต์ mechanichead.com และการทดลองใช้หรือใช้งานระบบ MCar Lead โดยโชว์รูมรถยนต์ เต็นท์รถมือสอง ผู้จัดการ และพนักงานขาย หากมีข้อสงสัยโปรดติดต่อทีมงานที่ {supportEmail}',
+    contact: 'ติดต่อทีมงาน MCar Lead',
+    privacyLink: 'นโยบายความเป็นส่วนตัว',
+    sections: [
+      [
+        'ขอบเขตบริการ',
+        'MCar Lead เป็นระบบ CRM ผ่านเบราว์เซอร์สำหรับโชว์รูมและเต็นท์รถ เพื่อรับและจัดระเบียบลีด มอบหมายงานให้ฝ่ายขาย ติดตามนัดทดลองขับ และตรวจสอบรายการลีดประจำเดือน เราอาจปรับปรุงฟีเจอร์หรือส่วนแสดงผลเป็นระยะโดยไม่กระทบสิทธิ์การเข้าถึงข้อมูลเดิมของโชว์รูม',
+      ],
+      [
+        'เงื่อนไขโครงการทดลองใช้ฟรี 30 วัน',
+        'โชว์รูมที่ได้รับอนุมัติเข้าร่วมโครงการนำร่องจะได้รับพื้นที่ใช้งานแยกเฉพาะร้านฟรี 30 วัน พร้อมการแนะนำการใช้งานเบื้องต้น ไม่ต้องผูกบัตรเครดิต และไม่มีการตัดเงินอัตโนมัติเมื่อครบกำหนด หลังสิ้นสุดช่วงทดลองใช้ โชว์รูมสามารถเลือกสมัครใช้งานต่อตามเงื่อนไขที่ตกลงกัน หรือยุติการใช้งานได้ทันที',
+      ],
+      [
+        'บัญชีผู้ใช้และสิทธิ์การเข้าถึง',
+        'การเข้าใช้งานพื้นที่ของโชว์รูมต้องได้รับคำเชิญจากผู้จัดการร้าน ผู้จัดการมีหน้าที่ดูแลรายชื่อพนักงาน เปิดหรือปิดสิทธิ์เมื่อพนักงานลาออก และรักษาความปลอดภัยของบัญชีและอุปกรณ์ ผู้ใช้งานต้องไม่แบ่งปันบัญชีหรือพยายามเข้าถึงข้อมูลของโชว์รูมอื่นโดยไม่ได้รับอนุญาต',
+      ],
+      [
+        'กรรมสิทธิ์ข้อมูลและความรับผิดชอบด้าน PDPA',
+        'ข้อมูลลูกค้า รายการลีด บันทึกการติดตาม และรายการทดลองขับทั้งหมดที่นำเข้าสู่ระบบเป็นกรรมสิทธิ์ของโชว์รูม โชว์รูมรับรองว่าได้รับความยินยอมหรือมีฐานทางกฎหมายตาม พ.ร.บ. คุ้มครองข้อมูลส่วนบุคคล (PDPA) ในการเก็บ นำเข้า และติดต่อลูกค้าผ่านระบบ และไม่ใช้ระบบเพื่อส่งข้อความสแปมหรือกระทำการที่ขัดต่อกฎหมาย',
+      ],
+      [
+        'การเชื่อมต่อ LINE Official Account และบริการภายนอก',
+        'หากผู้จัดการเลือกเชื่อมต่อ LINE Official Account หรือบริการของบุคคลที่สาม โชว์รูมต้องเป็นผู้มีสิทธิ์ตามกฎหมายในบัญชีดังกล่าว และปฏิบัติตามข้อกำหนดของแพลตฟอร์มปลายทาง MCar Lead ไม่รับผิดชอบต่อการหยุดชะงักหรือการเปลี่ยนแปลงนโยบายจากผู้ให้บริการภายนอก',
+      ],
+      [
+        'ความพร้อมใช้งานของบริการและการสำรองข้อมูล',
+        'เราดูแลระบบให้ทำงานอย่างต่อเนื่องและมีระบบสำรองข้อมูลประจำวัน แต่ไม่รับประกันว่าระบบจะปราศจากเหตุขัดข้องทางเทคนิคหรือการบำรุงรักษาชั่วคราว ผู้จัดการสามารถส่งออกสำเนาข้อมูลของร้านเก็บไว้ได้ตามความเหมาะสม',
+      ],
+      [
+        'การยุติการใช้งานและการส่งออกข้อมูล',
+        'โชว์รูมสามารถแจ้งยุติการใช้งานได้ทุกเมื่อโดยติดต่อ {supportEmail} ก่อนปิดพื้นที่ใช้งาน ผู้จัดการสามารถขอส่งออกข้อมูลของร้านและแจ้งขอลบข้อมูลตามขั้นตอนที่ระบุไว้ในนโยบายความเป็นส่วนตัว เราขอสงวนสิทธิ์ระงับบัญชีหากพบการใช้งานผิดวัตถุประสงค์ การละเมิดความปลอดภัย หรือการกระทำที่ผิดกฎหมาย',
+      ],
+      [
+        'การเปลี่ยนแปลงข้อกำหนดและการติดต่อ',
+        'เราอาจปรับปรุงข้อกำหนดฉบับนี้ให้สอดคล้องกับการพัฒนาบริการและกฎหมายที่เกี่ยวข้อง โดยจะเผยแพร่วันที่อัปเดตล่าสุดไว้ที่หน้านี้ หากมีคำถามหรือข้อเสนอแนะ โปรดติดต่อ {supportEmail}',
+      ],
+    ],
+  },
+  en: {
+    title: 'MCar Lead Terms of Service',
+    updated: 'Updated 30 November 2026',
+    intro:
+      'These terms govern access to mechanichead.com and use of MCar Lead by car dealerships, managers and invited sales staff. For questions about these terms, contact {supportEmail}.',
+    contact: 'Contact MCar Lead',
+    privacyLink: 'Privacy Policy',
+    sections: [
+      [
+        'Service scope',
+        'MCar Lead provides a browser-based CRM for car dealerships to capture inquiries, assign leads to salespeople, track follow-ups and test drives, and reconcile monthly lead statements. We may improve features over time without reducing a dealership’s access to its existing records.',
+      ],
+      [
+        '30-day free pilot terms',
+        'Approved dealerships receive an isolated workspace for a free 30-day pilot with onboarding assistance. No credit card is required and no automatic charge occurs when the pilot ends. After 30 days, the dealership may choose a paid plan on mutually agreed terms or stop using the service.',
+      ],
+      [
+        'Accounts and workspace access',
+        'Access to a dealership workspace requires a manager invitation. Managers are responsible for maintaining their active staff roster, revoking access when staff leave, and safeguarding login credentials. Users must not share accounts or attempt unauthorized access to another dealership’s data.',
+      ],
+      [
+        'Data ownership and PDPA compliance',
+        'All customer records, leads, follow-up notes and test-drive entries belong to the dealership. The dealership is responsible for ensuring it has valid customer consent or another lawful basis under Thailand’s PDPA and applicable law before entering or contacting customers, and must not use the service for spam or unlawful activity.',
+      ],
+      [
+        'LINE Official Account and third-party services',
+        'Where a manager connects a LINE Official Account or other third-party service, the dealership represents that it is authorized to connect that account and will comply with the provider’s terms. MCar Lead is not responsible for third-party outages or policy changes.',
+      ],
+      [
+        'Availability and backups',
+        'We operate the service with routine daily backups and reasonable security practices, but do not guarantee uninterrupted or error-free availability during maintenance or external outages. Managers may export dealership records for their own archives.',
+      ],
+      [
+        'Termination and data export',
+        'A dealership may end use at any time by contacting {supportEmail}. Before workspace closure, managers may request an export and subsequent deletion of store data in line with our Privacy Policy. We may suspend access in cases of abuse, security threats or unlawful use.',
+      ],
+      [
+        'Updates and contact',
+        'We may update these terms as the service evolves and will post the effective date on this page. Questions about these terms can be sent to {supportEmail}.',
+      ],
+    ],
+  },
+  zh: {
+    title: 'MCar Lead 服务条款',
+    updated: '更新于 2026 年 11 月 30 日',
+    intro:
+      '本条款适用于汽车经销商、门店经理及受邀销售人员访问 mechanichead.com 以及试用或使用 MCar Lead 服务。如对本条款有疑问，请联系 {supportEmail}。',
+    contact: '联系 MCar Lead 团队',
+    privacyLink: '隐私政策',
+    sections: [
+      [
+        '服务范围',
+        'MCar Lead 为汽车经销商提供浏览器端线索管理 CRM，涵盖购车线索汇总、销售分配、手机端跟进、试驾预约管理与月度线索对账。我们可能持续优化产品功能，并保障门店对既有业务数据的正常访问。',
+      ],
+      [
+        '30 天免费试用说明',
+        '审核通过的经销商将获得独立门店空间，免费试用 30 天并包含基础上手协助。试用期间无需绑定信用卡，到期不自动扣费；30 天结束后，门店可按双方确认的方案继续使用，或随时停止使用。',
+      ],
+      [
+        '账号与权限管理',
+        '进入门店工作区须经店长邀请。店长负责管理本店成员名单、在人员离职时及时停用访问权限，并妥善保管账号登录安全。用户不得共享账号，亦不得尝试越权访问其他门店的数据。',
+      ],
+      [
+        '数据归属与合规责任',
+        '门店录入的客户资料、购车线索、跟进记录及试驾安排归该门店所有。门店须确保已依照泰国《个人数据保护法》（PDPA）及相关适用法律取得客户同意或合法依据后再录入及联系客户，不得将本系统用于垃圾营销或违法用途。',
+      ],
+      [
+        'LINE 官方账号与第三方服务',
+        '若店长选择接入 LINE Official Account 或其他第三方服务，门店须确认对该账号拥有合法管理权限，并遵守相应平台规则。MCar Lead 不对第三方平台的服务中断或政策变更承担责任。',
+      ],
+      [
+        '服务可用性与备份',
+        '我们提供日常运行维护与每日定时备份，但不保证服务在系统维护或外部网络故障期间完全不中断。店长可按需导出门店业务记录自行留存。',
+      ],
+      [
+        '终止服务与数据导出',
+        '门店可随时联系 {supportEmail} 申请终止使用。在关闭门店工作区前，店长可依隐私政策申请导出并删除门店数据。如存在恶意滥用、安全攻击或违法行为，我们保留暂停或终止访问权限的权利。',
+      ],
+      [
+        '条款更新与联系',
+        '我们可能随业务发展或法规要求更新本条款，并在本页标注最新更新日期。如有任何问题，请联系 {supportEmail}。',
+      ],
+    ],
+  },
+};

@@ -52,10 +52,35 @@ export function trackEvent(name: string, payload?: EventPayload) {
   }
   const properties = {...payload, ...attribution};
   window.dispatchEvent(new CustomEvent('mcar:analytics', {detail: {name, ...properties}}));
-  const analytics = window as Window & {gtag?: (action: 'event', name: string, properties: EventPayload) => void};
+  const analytics = window as Window & {
+    gtag?: (action: 'event', name: string, properties: EventPayload) => void;
+    fbq?: (action: 'track' | 'trackCustom', name: string, properties?: EventPayload) => void;
+    _lt?: (action: 'send', type: 'cv', payload: {type: string}, ids?: string[]) => void;
+    __mcarLineTagId?: string;
+  };
   try {
     if (typeof analytics.gtag === 'function') analytics.gtag('event', name, properties);
   } catch {
     // An existing integration must not interrupt the application flow.
+  }
+  try {
+    if (typeof analytics.fbq === 'function') {
+      if (name === 'pilot_submit_success') analytics.fbq('track', 'Lead', properties);
+      else if (name === 'pilot_line_click') analytics.fbq('track', 'Contact', properties);
+      else if (name === 'pilot_form_start' || name === 'pilot_video_play') {
+        analytics.fbq('trackCustom', name, properties);
+      }
+    }
+  } catch {
+    // Ignore third-party pixel errors.
+  }
+  try {
+    if (typeof analytics._lt === 'function') {
+      const ids = analytics.__mcarLineTagId ? [analytics.__mcarLineTagId] : undefined;
+      if (name === 'pilot_submit_success') analytics._lt('send', 'cv', {type: 'Lead'}, ids);
+      else if (name === 'pilot_line_click') analytics._lt('send', 'cv', {type: 'Contact'}, ids);
+    }
+  } catch {
+    // Ignore third-party tag errors.
   }
 }

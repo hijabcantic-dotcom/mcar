@@ -3,7 +3,7 @@ type GuideCopy={title:string;intro:string;open:string;privacy:string;print:strin
 export const guideCopy:Record<Locale,GuideCopy>={
   "zh": {
     "title": "单店上手指引",
-    "intro": "店长分配，销售跟进。先用合成客户练习，再由店长确认开启真实试用。",
+    "intro": "店长分配，销售跟进。先用示例数据练习，再由店长确认开启真实试用。",
     "open": "登录工作台",
     "privacy": "隐私与数据",
     "print": "打印 / 保存 PDF",
@@ -104,7 +104,7 @@ export const guideCopy:Record<Locale,GuideCopy>={
   },
   "en": {
     "title": "Single-store getting started",
-    "intro": "Managers assign. Sales follow up. Practise with synthetic customers before the manager starts a real pilot.",
+    "intro": "Managers assign and sales follow up. Practise with sample data before going live.",
     "open": "Sign in",
     "privacy": "Privacy & data",
     "print": "Print / Save PDF",
@@ -205,7 +205,7 @@ export const guideCopy:Record<Locale,GuideCopy>={
   },
   "th": {
     "title": "คู่มือเริ่มต้นสำหรับหนึ่งโชว์รูม",
-    "intro": "ผู้จัดการมอบหมาย ฝ่ายขายติดตาม ทดลองด้วยข้อมูลสังเคราะห์ก่อนให้ผู้จัดการเริ่มใช้งานจริง",
+    "intro": "ผู้จัดการมอบหมาย ฝ่ายขายติดตาม ทดลองใช้งานด้วยข้อมูลตัวอย่างก่อนเริ่มใช้งานจริง",
     "open": "เข้าสู่ระบบ",
     "privacy": "ความเป็นส่วนตัวและข้อมูล",
     "print": "พิมพ์ / บันทึก PDF",

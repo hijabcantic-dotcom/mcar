@@ -5,9 +5,9 @@ import { siteCopy } from './site-copy';
 import type { Locale } from './types';
 
 export const SITE_ORIGIN = 'https://mechanichead.com';
-export const THAI_HOME_TITLE = 'ระบบ CRM โชว์รูมรถยนต์และเต็นท์รถมือสอง | MCar Lead';
+export const THAI_HOME_TITLE = 'ระบบ CRM โชว์รูมรถยนต์และเต็นท์รถมือสอง · MCar Lead';
 export const THAI_HOME_DESCRIPTION =
-  'MCar Lead ระบบจัดการลีดรถยนต์สำหรับโชว์รูมและเต็นท์รถมือสอง มอบหมายงานฝ่ายขาย ติดตามลูกค้าผ่านมือถือ และนัดทดลองขับ ทดลองใช้ฟรี 30 วัน';
+  'MCar Lead ระบบจัดการลีดรถยนต์สำหรับโชว์รูมและเต็นท์รถ มอบหมายงานฝ่ายขาย ติดตามนัดทดลองขับผ่านมือถือ และสรุปยอดประจำเดือนในที่เดียว';
 
 const SITE_NAME = 'MCar Lead';
 const SCHEMA_CONTEXT = 'https://schema.org';
@@ -26,54 +26,54 @@ const pageCopy: Record<PublicPage, Record<Locale, { title: string; description: 
   home: {
     th: { title: THAI_HOME_TITLE, description: THAI_HOME_DESCRIPTION },
     en: {
-      title: 'Car Dealership CRM for Thailand | MCar Lead',
-      description: 'MCar Lead brings automotive lead management, mobile sales follow-up and test-drive scheduling into one CRM for new and used car dealerships in Thailand.',
+      title: 'Car Dealership CRM for Thailand · MCar Lead',
+      description: 'MCar Lead helps car dealerships in Thailand capture leads, assign salespeople and manage mobile follow-ups and test drives in one workspace.',
     },
     zh: {
-      title: '泰国汽车经销商 CRM 与线索管理系统 | MCar Lead',
-      description: 'MCar Lead 为泰国新车与二手车经销商提供线索管理系统，统一处理线索分配与跟进、试驾预约和月度对账。支持手机浏览器，开放 30 天免费试用。',
+      title: '泰国汽车经销商线索管理 CRM · MCar Lead',
+      description: 'MCar Lead 专注服务泰国新车与二手车经销商，集中归集购车线索、快速分配销售、手机跟进并预约试驾，支持泰英中三语协作。',
     },
   },
   pilot: {
     th: {
-      title: 'ทดลองใช้ระบบ CRM จัดการลีดรถยนต์ฟรี 30 วัน',
-      description: 'ทดลองใช้ฟรี 30 วันสำหรับโชว์รูมรถยนต์และเต็นท์รถมือสองในกรุงเทพฯ และปริมณฑล มอบหมายลีด ติดตามลูกค้าผ่านมือถือ และนัดทดลองขับโดยไม่ต้องดาวน์โหลดแอป',
+      title: 'ทดลองใช้ฟรี 30 วัน ระบบ CRM โชว์รูมรถ',
+      description: 'สมัครทดลองใช้ MCar Lead ฟรี 30 วัน สำหรับโชว์รูมและเต็นท์รถในกรุงเทพฯ และปริมณฑล พร้อมสาธิตระบบ 15 นาที ไม่ต้องใช้บัตรเครดิต',
     },
     en: {
       title: 'Free 30-Day Car Dealership CRM Pilot',
-      description: 'A free 30-day pilot for new and used car dealerships in Greater Bangkok. Assign leads, follow up on mobile and schedule test drives. No credit card required.',
+      description: 'Apply for a free 30-day MCar Lead pilot for dealerships in Greater Bangkok. Includes a 15-minute live demo and onboarding. No credit card required.',
     },
     zh: {
       title: '汽车经销商 CRM 免费试用 30 天',
-      description: '曼谷及周边的新车与二手车经销商可申请 30 天免费试用。使用 MCar Lead 分配购车线索，在手机浏览器跟进客户与预约试驾，无需信用卡。',
+      description: '曼谷及周边汽车经销商可申请 MCar Lead 30 天免费试用，包含 15 分钟产品演示与团队上手协助，无需信用卡，到期无自动扣费。',
     },
   },
   guide: {
     th: {
-      title: 'คู่มือเริ่มใช้ CRM สำหรับโชว์รูมรถ',
-      description: 'คู่มือ MCar Lead สำหรับผู้จัดการโชว์รูมและทีมขาย เรียนรู้การเข้าสู่ระบบ รับและมอบหมายลีดรถยนต์ ติดตามลูกค้า และนัดทดลองขับ',
+      title: 'คู่มือเริ่มต้นใช้งานสำหรับผู้จัดการและฝ่ายขาย',
+      description: 'คู่มือใช้งาน MCar Lead สำหรับโชว์รูมรถยนต์ ตั้งแต่การเข้าสู่ระบบ รับและมอบหมายลีด ติดตามลูกค้า ไปจนถึงการนัดทดลองขับ',
     },
     en: {
-      title: 'Dealership CRM Getting Started Guide',
-      description: 'Learn how to sign in, capture and assign leads, follow up with customers and manage test drives in MCar Lead. A practical guide for dealership managers and sales teams.',
+      title: 'Dealership CRM Quick-Start Guide',
+      description: 'Step-by-step guide for dealership managers and sales teams: sign in, capture and assign leads, log follow-ups and manage test drives.',
     },
     zh: {
       title: '汽车经销商 CRM 使用指南',
-      description: '面向门店经理和销售团队的 MCar Lead 上手指南，介绍如何登录、录入和分配购车线索、跟进客户及安排试驾。',
+      description: 'MCar Lead 单店上手指南：覆盖账号登录、录入与分配购车线索、销售手机端跟进客户及安排试驾全流程。',
     },
   },
   privacy: {
     th: {
       title: 'นโยบายความเป็นส่วนตัว',
-      description: 'ดูว่า MCar Lead รวบรวม ใช้ จัดเก็บ และเปิดเผยข้อมูลบัญชี ข้อมูลการเข้าสู่ระบบด้วย Google และข้อมูลโชว์รูมอย่างไร รวมถึงวิธีขอเข้าถึง แก้ไข หรือลบข้อมูล',
+      description: 'รายละเอียดการเก็บ ใช้ และปกป้องข้อมูลบัญชี การเข้าสู่ระบบด้วย Google และข้อมูลโชว์รูมของ MCar Lead พร้อมช่องทางติดต่อขอลบหรือแก้ไขข้อมูล',
     },
     en: {
       title: 'Privacy Policy',
-      description: 'Read how MCar Lead handles account, Google sign-in and dealership data, and how to request access, correction or deletion.',
+      description: 'How MCar Lead collects, uses and protects account, Google sign-in and dealership data, plus how to request data access or deletion.',
     },
     zh: {
       title: '隐私政策',
-      description: '了解 MCar Lead 如何收集、使用、保存和共享账户、Google 登录及门店资料，以及如何申请访问、更正或删除数据。',
+      description: '了解 MCar Lead 如何收集、使用与保护您的账号、Google 登录授权与门店业务数据，以及如何申请查阅、更正或删除资料。',
     },
   },
 };

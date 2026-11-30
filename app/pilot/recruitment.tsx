@@ -104,10 +104,10 @@ function PilotPreview({c, site, lang}: {c: RecruitmentCopy; site: SiteCopy; lang
           <h2 id="pilot-preview-title">{c.previewTitle}</h2>
           <p>{c.previewIntro}</p>
         </div>
-        <Tabs defaultValue="screens" activationMode="manual" className="recruit-preview-modes">
+        <Tabs defaultValue="video" activationMode="manual" className="recruit-preview-modes">
           <TabsList className="recruit-preview-mode-list" aria-labelledby="pilot-preview-title">
-            <TabsTrigger value="screens">{c.previewScreens}</TabsTrigger>
             <TabsTrigger value="video">{c.previewVideo}</TabsTrigger>
+            <TabsTrigger value="screens">{c.previewScreens}</TabsTrigger>
           </TabsList>
           <TabsContent value="screens">
             <div className="recruit-preview-tabs" role="tablist" aria-label={c.previewScreens}>
@@ -150,9 +150,9 @@ function PilotPreview({c, site, lang}: {c: RecruitmentCopy; site: SiteCopy; lang
           <TabsContent value="video">
             <figure className="recruit-preview-figure">
               <video className="recruit-preview-video" controls playsInline preload="metadata"
-                poster="/demo/mcar-walkthrough-poster.png" aria-label={c.previewVideo}
+                poster="/demo/mcar-walkthrough-poster.png?v=2" aria-label={c.previewVideo}
                 onPlay={() => trackEvent('pilot_video_play', {lang})}>
-                <source src="/demo/mcar-walkthrough-th.mp4" type="video/mp4"/>
+                <source src="/demo/mcar-walkthrough-th.mp4?v=2" type="video/mp4"/>
               </video>
               <figcaption>{c.previewVideoCaption}</figcaption>
             </figure>

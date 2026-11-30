@@ -150,9 +150,9 @@ function PilotPreview({c, site, lang}: {c: RecruitmentCopy; site: SiteCopy; lang
           <TabsContent value="video">
             <figure className="recruit-preview-figure">
               <video className="recruit-preview-video" controls playsInline preload="metadata"
-                poster="/demo/mcar-walkthrough-poster.png?v=5" aria-label={c.previewVideo}
+                poster="/demo/mcar-walkthrough-poster.png?v=6" aria-label={c.previewVideo}
                 onPlay={() => trackEvent('pilot_video_play', {lang})}>
-                <source src="/demo/mcar-walkthrough-th.mp4?v=5" type="video/mp4"/>
+                <source src="/demo/mcar-walkthrough-th.mp4?v=6" type="video/mp4"/>
               </video>
               <figcaption>{c.previewVideoCaption}</figcaption>
             </figure>

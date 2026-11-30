@@ -128,7 +128,7 @@ test('isolated Next.js + libSQL E2E: pages, www redirect, no dead legacy link, T
         assert.ok(html.includes(`href="${lineUrl}" target="_blank" rel="noopener noreferrer">LINE</a>`));
         assert.ok(html.includes(`href="mailto:${supportEmail}"`));
         assert.match(html, /ดูหน้าจอแยกตามขั้นตอน/);
-        assert.match(html, /วิดีโอสาธิต 32 วินาที/);
+        assert.match(html, /ดูวิดีโอแนะนำ 33 วินาที/);
         const structuredData = [...html.matchAll(/<script type="application\/ld\+json">([^<]+)<\/script>/g)].map(match => JSON.parse(match[1]));
         const nodes = structuredData.flatMap(data => data['@graph'] ?? [data]);
         const faq = nodes.find(node => node['@type'] === 'FAQPage');

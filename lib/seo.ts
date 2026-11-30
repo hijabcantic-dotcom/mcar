@@ -7,7 +7,7 @@ import type { Locale } from './types';
 export const SITE_ORIGIN = 'https://mechanichead.com';
 export const THAI_HOME_TITLE = 'MCar Lead — ระบบ CRM จัดการลีดสำหรับโชว์รูมรถและเต็นท์รถมือสอง';
 export const THAI_HOME_DESCRIPTION =
-  'ระบบ CRM สำหรับโชว์รูมรถและเต็นท์รถมือสองในไทย จัดการลีดรถยนต์ มอบหมายงาน ติดตามลูกค้า และนัดทดลองขับผ่านมือถือ สมัครทดลองใช้ฟรี 30 วัน';
+  'MCar Lead ระบบ CRM โชว์รูมรถและเต็นท์รถมือสอง รวมลูกค้าที่ทักมา แบ่งงานให้เซลส์ และนัดทดลองขับผ่านมือถือ ขอทดลองใช้ฟรี 30 วัน';
 
 const SITE_NAME = 'MCar Lead';
 const SCHEMA_CONTEXT = 'https://schema.org';
@@ -27,25 +27,25 @@ const pageCopy: Record<PublicPage, Record<Locale, { title: string; description: 
     th: { title: THAI_HOME_TITLE, description: THAI_HOME_DESCRIPTION },
     en: {
       title: 'MCar Lead — CRM for Car Dealerships in Thailand',
-      description: 'Assign automotive leads, follow up with customers and schedule test drives with MCar Lead, a web CRM for new and used car dealers in Thailand. Apply for a free 30-day pilot.',
+      description: 'Keep every enquiry moving with MCar Lead, the CRM for car dealers in Thailand. Follow up and book test drives from your phone. Apply for 30 days free.',
     },
     zh: {
       title: 'MCar Lead — 泰国汽车经销商线索管理 CRM',
-      description: '面向泰国新车经销商和二手车门店的网页 CRM。集中管理购车线索，分配给销售，在手机上跟进客户和预约试驾。可申请免费试用 30 天。',
+      description: 'MCar Lead 帮泰国新车和二手车门店把购车咨询收在一处，随手分给销售。手机上就能跟进客户、约试驾。申请免费试用 30 天。',
     },
   },
   pilot: {
     th: {
       title: 'โครงการทดลองใช้ CRM ฟรี 30 วัน',
-      description: 'สมัครทดลองใช้ฟรี 30 วันสำหรับโชว์รูมรถและเต็นท์รถมือสองในกรุงเทพฯ และปริมณฑล ลองจัดการลีดรถยนต์ มอบหมายงาน ติดตามลูกค้า และนัดทดลองขับผ่านมือถือ',
+      description: 'ขอทดลองใช้ฟรี 30 วันกับ MCar Lead ระบบ CRM โชว์รูมรถและเต็นท์รถมือสองในกรุงเทพฯ และปริมณฑล ตามลูกค้าและนัดทดลองขับผ่านมือถือได้เลย',
     },
     en: {
       title: 'Free 30-Day Dealership Pilot',
-      description: 'Apply for a free 30-day MCar Lead pilot for new and used car dealers in Greater Bangkok. Try lead assignment, mobile follow-up and test-drive scheduling.',
+      description: 'Run a new or used car dealership in Greater Bangkok? Try MCar Lead free for 30 days. Keep enquiries in one place and book test drives from your phone.',
     },
     zh: {
       title: '汽车经销商 30 天免费试用',
-      description: '面向曼谷及周边新车和二手车经销商的 30 天免费试用计划。申请体验线索分配、手机跟进和试驾预约。',
+      description: '在曼谷及周边经营新车或二手车门店？申请免费试用 MCar Lead 30 天。轻松分配购车咨询，手机上就能跟进客户、约试驾。',
     },
   },
   guide: {

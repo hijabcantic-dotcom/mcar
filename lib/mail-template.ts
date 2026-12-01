@@ -4,12 +4,13 @@ export const mailCopy={
  zh:{testBody:'这是一封邀请邮件服务测试信，没有创建新的门店邀请。',subject:'邀请你加入 MCar Lead',title:'加入销售团队',greeting:'你好，{name}：',body:'店长邀请你加入 MCar Lead。请使用以下邮箱对应的 MCar Lead 账号登录：',button:'登录 MCar Lead',expires:'邀请有效期至 {date}（泰国时间）。',help:'登录后即可查看分配给你的线索。如果当前登录的是其他账号，请退出并更换账号。',ignore:'如果你没有预期收到此邀请，可以忽略本邮件。',test:'MCar Lead · 发信测试'},
  th:{testBody:'นี่คือการทดสอบบริการอีเมลคำเชิญ โดยไม่มีการสร้างคำเชิญใหม่',subject:'คำเชิญเข้าร่วม MCar Lead',title:'เข้าร่วมทีมขายของคุณ',greeting:'สวัสดี {name}',body:'ผู้จัดการเชิญคุณเข้าร่วม MCar Lead โปรดเข้าสู่ระบบด้วยบัญชี MCar Lead ที่ใช้อีเมลนี้:',button:'เข้าสู่ระบบ MCar Lead',expires:'คำเชิญใช้ได้ถึง {date} (เวลาประเทศไทย)',help:'หลังเข้าสู่ระบบ คุณจะเห็นเฉพาะลูกค้าที่ได้รับมอบหมาย หากใช้บัญชีอื่นอยู่ โปรดออกจากระบบและเปลี่ยนบัญชี',ignore:'หากคุณไม่ได้คาดว่าจะได้รับคำเชิญนี้ สามารถละเว้นอีเมลนี้ได้',test:'MCar Lead · ทดสอบอีเมล'},
 };
-export interface MailPayload {from:string;to:string[];subject:string;html:string;text:string;tags:{name:string;value:string}[];}
+export interface MailPayload {from:string;to:string[];reply_to?:string;subject:string;html:string;text:string;tags:{name:string;value:string}[];}
 const escape=(s:string)=>s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]!));
 
 export function renderNotification(p: {
  from: string;
  email: string;
+ replyTo?: string;
  origin: string;
  locale: Locale;
  subject: string;
@@ -34,7 +35,7 @@ export function renderNotification(p: {
  ${paragraphs.map(value=>`<p style="line-height:1.65">${escape(value)}</p>`).join('')}
  <table cellspacing="0" cellpadding="0" style="width:100%;margin:20px 0;font-size:15px;line-height:1.5">${details}</table>
  ${links}</td></tr></table></td></tr></table></body></html>`;
- return {from:p.from,to:[p.email],subject:p.subject,html,text};
+ return {from:p.from,to:[p.email],...(p.replyTo?{reply_to:p.replyTo}:{}),subject:p.subject,html,text};
 }
 
 export function renderInvitation(p:{from:string;email:string;name:string;locale:Locale;expires:number;origin:string;jobId:string;test?:boolean}):MailPayload{

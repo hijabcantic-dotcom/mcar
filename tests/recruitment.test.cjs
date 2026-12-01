@@ -266,12 +266,13 @@ test('pilot email sends independent, escaped messages and quietly skips unconfig
  assert.deepEqual(await sendPilotApplicationMails(db,{CRM_PUBLIC_ORIGIN:sender.CRM_PUBLIC_ORIGIN},app,fetcher),{adminSent:false,applicantSent:false});
  assert.equal(calls.length,0);
 
- const env={...sender,CRM_OWNER_EMAIL:'owner@example.invalid',CRM_PILOT_NOTIFY_EMAIL:' pilot@example.invalid ',CRM_SUPPORT_LINE_URL:lineUrl};
+ const env={...sender,CRM_OWNER_EMAIL:'owner@example.invalid',CRM_PILOT_NOTIFY_EMAIL:' pilot@example.invalid ',CRM_SUPPORT_EMAIL:'hello@mechanichead.com',CRM_SUPPORT_LINE_URL:lineUrl};
  assert.deepEqual(await sendPilotApplicationMails(db,env,app,fetcher),{adminSent:true,applicantSent:true});
  verifyTransport(calls);
  const admin=calls.find(call=>call.key==='mcar-pilot-admin/'+app.requestId).payload;
  const applicant=calls.find(call=>call.key==='mcar-pilot-applicant/'+app.requestId).payload;
  assert.deepEqual(admin.to,['pilot@example.invalid']);
+ assert.equal(admin.reply_to,'dealer@example.invalid');
  assert.equal(admin.subject,`[MCar Lead] 新体验店申请 · ${app.dealership} (${app.city})`);
  for(const value of [reference,app.dealership,app.city,app.contactName,app.phone,app.email,app.kind,app.teamSize,app.enquiries,app.tools,app.goal,app.locale,'google / cpc / bkk_pilot',sender.CRM_PUBLIC_ORIGIN+'/app']){
   assert.ok(admin.text.includes(value),value);
@@ -280,6 +281,7 @@ test('pilot email sends independent, escaped messages and quietly skips unconfig
  assert.match(admin.html,/&quot;Pat&quot; &lt;test&gt;/);
  assert.match(admin.html,/Don&#39;t &lt;script&gt;/);
  assert.deepEqual(applicant.to,['dealer@example.invalid']);
+ assert.equal(applicant.reply_to,'hello@mechanichead.com');
  assert.match(applicant.html,/<html lang="th">/);
  assert.match(applicant.html,/mcar-email-logo\.png/);
  assert.ok(applicant.text.includes(reference));

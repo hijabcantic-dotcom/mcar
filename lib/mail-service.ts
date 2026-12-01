@@ -103,7 +103,7 @@ async function sendPilotAdminMail(db:Database,env:MailEnv,c:Config,app:PilotAppl
  }
  const title='新体验店申请';
  const payload=renderNotification({
-  from:c.from,email,origin:c.origin,locale:'zh',title,fields,
+  from:c.from,email,replyTo:app.email,origin:c.origin,locale:'zh',title,fields,
   subject:`[MCar Lead] ${title} · ${app.dealership} (${app.city})`.replace(/[\r\n]+/g,' '),
   links:[{label:'打开 MCar Lead',url:c.origin+'/app'}],
  });
@@ -111,11 +111,11 @@ async function sendPilotAdminMail(db:Database,env:MailEnv,c:Config,app:PilotAppl
 }
 
 async function sendPilotApplicantMail(env:MailEnv,c:Config,app:PilotApplication,reference:string,fetcher:typeof fetch){
- const copy=pilotConfirmation[app.locale],{lineUrl}=getPublicSiteConfig(env);
+ const copy=pilotConfirmation[app.locale],{lineUrl,supportEmail}=getPublicSiteConfig(env);
  const links=[{label:copy.guide,url:`${c.origin}/guide?lang=${app.locale}`},
   ...(lineUrl?[{label:copy.line,url:lineUrl,line:true}]:[])];
  const payload=renderNotification({
-  from:c.from,email:app.email,origin:c.origin,locale:app.locale,title:copy.title,
+  from:c.from,email:app.email,replyTo:supportEmail,origin:c.origin,locale:app.locale,title:copy.title,
   subject:'MCar Lead · '+copy.title,paragraphs:[copy.received,copy.next],fields:[[copy.reference,reference]],links,
  });
  return sendNotification(c,'mcar-pilot-applicant/'+app.requestId,payload,fetcher,AbortSignal.timeout(6000));

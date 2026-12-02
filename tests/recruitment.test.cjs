@@ -1,10 +1,18 @@
 const assert=require('node:assert/strict');
 const fs=require('node:fs');
+const {tmpdir}=require('node:os');
 const path=require('node:path');
 const {DatabaseSync}=require('node:sqlite');
 const {createHash,randomUUID}=require('node:crypto');
 const ts=require('typescript');
 const {test}=require('node:test');
+
+function transpileLib(out, files) {
+ for(const file of files){
+  const js=ts.transpileModule(fs.readFileSync('lib/'+file+'.ts','utf8'),{compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.ES2022}}).outputText;
+  fs.writeFileSync(path.join(out,file+'.js'),js.replace(/from '(\.\/[^']+)'/g,"from '$1.js'").replace("from './database.js'","from './fixtures.js'"));
+ }
+}
 
 async function fixture(t){
  fs.mkdirSync('work',{recursive:true});
@@ -48,10 +56,7 @@ async function fixture(t){
  process.env.CRM_PUBLIC_ORIGIN='https://mechanichead.com';
  fs.writeFileSync(path.join(out,'package.json'),'{"type":"module"}');
  fs.writeFileSync(path.join(out,'fixtures.js'),'export const getDatabase=()=>globalThis.__mcarRecruitmentTest.DB;');
- for(const file of ['server','client-network','account-auth','recruitment-server','pilot-funnel','analytics','business','dealer-workflow','form-draft','customer-edit','intake-shared','intake-server','line-service','mail-service','mail-crypto','mail-template','pilot-backups','site-config']){
-  const js=ts.transpileModule(fs.readFileSync('lib/'+file+'.ts','utf8'),{compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.ES2022}}).outputText;
-  fs.writeFileSync(path.join(out,file+'.js'),js.replace(/from '(\.\/[^']+)'/g,"from '$1.js'").replace("from './database.js'","from './fixtures.js'"));
- }
+ transpileLib(out,['server','client-network','account-auth','recruitment-server','pilot-funnel','analytics','business','dealer-workflow','form-draft','customer-edit','intake-shared','intake-server','line-service','mail-service','mail-crypto','mail-template','pilot-backups','site-config']);
  globalThis.__mcarRecruitmentTest={DB:db};
  const {handle}=await import(path.join(out,'server.js'));
  const now=Date.now(),baseline=JSON.stringify({employees:[{id:'s1',name:'Sales',active:true}],leads:[{id:'original-lead'}],invoices:[{id:'original-invoice'}]});
@@ -70,6 +75,40 @@ async function fixture(t){
  const application={requestId:randomUUID(),dealership:'โชว์รูมทดสอบ',city:'กรุงเทพฯ',contactName:'ทดสอบ',email:'Dealer@Example.invalid',phone:'+66 81 000 0000',kind:'used',teamSize:'2-3',enquiries:'30-100',tools:'表格和聊天',goal:'Record follow-ups',feedback:true,privacy:true,locale:'th',website:''};
  return {api,request,sql,db,out,application,owner,sales,outsider,baseline};
 }
+
+test('pilot dealer names are sanitized and limited to 80 characters', async t => {
+ const out=fs.mkdtempSync(path.join(tmpdir(),'pilot-dealer-'));
+ t.after(()=>fs.rmSync(out,{recursive:true,force:true}));
+ fs.writeFileSync(path.join(out,'package.json'),'{"type":"module"}');
+ transpileLib(out,['seo','guide-copy','recruitment-copy','site-copy']);
+ const {resolvePilotDealer}=await import(path.join(out,'seo.js'));
+
+ assert.equal(resolvePilotDealer('โชว์รูมกรุงเทพ'), 'โชว์รูมกรุงเทพ');
+ assert.equal(resolvePilotDealer('Bangkok Auto'), 'Bangkok Auto');
+ assert.equal(resolvePilotDealer(['First Dealer', 'Second Dealer']), 'First Dealer');
+ assert.equal(resolvePilotDealer([undefined, 'First String']), 'First String');
+ assert.equal(resolvePilotDealer('  Bangkok \u00A0  Auto  '), 'Bangkok Auto');
+ assert.equal(resolvePilotDealer('\u0000<Ban\t\ngkok> \u001FAuto\u007F'), 'Bangkok Auto');
+ assert.equal(resolvePilotDealer('A'.repeat(81)), 'A'.repeat(80));
+ assert.equal(resolvePilotDealer('A'.repeat(79)+' Auto'), 'A'.repeat(79));
+ assert.equal(resolvePilotDealer(' <\u0000> '), '');
+ assert.equal(resolvePilotDealer(''), '');
+ assert.equal(resolvePilotDealer([]), '');
+ assert.equal(resolvePilotDealer(), '');
+});
+
+test('pilot invite copy includes a dealer placeholder in all three locales', async t => {
+ const out=fs.mkdtempSync(path.join(tmpdir(),'pilot-copy-'));
+ t.after(()=>fs.rmSync(out,{recursive:true,force:true}));
+ fs.writeFileSync(path.join(out,'package.json'),'{"type":"module"}');
+ transpileLib(out,['recruitment-copy']);
+ const {recruitmentCopy}=await import(path.join(out,'recruitment-copy.js'));
+
+ for(const lang of ['zh', 'en', 'th']){
+  assert.match(recruitmentCopy[lang].personalBadge, /\{dealer\}/);
+  assert.match(recruitmentCopy[lang].personalNote, /\{dealer\}/);
+ }
+});
 
 test('public applications are durable, replay-safe and isolated from dealership records',async t=>{
   const {api,sql,application,owner,sales,outsider,baseline}=await fixture(t);

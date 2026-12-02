@@ -163,10 +163,15 @@ function PilotPreview({c, site, lang}: {c: RecruitmentCopy; site: SiteCopy; lang
   );
 }
 
-export default function PilotRecruitment({initialLang, lineUrl, supportEmail}: {initialLang: Locale; lineUrl: string; supportEmail: string}) {
+export default function PilotRecruitment({initialLang, lineUrl, supportEmail, invitedDealer = ''}: {
+  initialLang: Locale;
+  lineUrl: string;
+  supportEmail: string;
+  invitedDealer?: string;
+}) {
   const {lang, change, c: site} = useSiteLanguage(initialLang, {syncMetadata: true});
   const c = recruitmentCopy[lang];
-  const [fields, setFields] = useState<Fields>({...empty, selectedTools: []});
+  const [fields, setFields] = useState<Fields>({...empty, dealership: invitedDealer, selectedTools: []});
   const [pending, setPending] = useState<Submission | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
@@ -185,13 +190,16 @@ export default function PilotRecruitment({initialLang, lineUrl, supportEmail}: {
     const saved = readFormDraft<Draft>(tabStorage(), draftKey);
     if (saved?.value.fields) {
       const {fields: draft} = saved.value;
-      setFields({...empty, ...draft, selectedTools: draft.selectedTools ?? [], enquiries: draft.enquiries || 'unknown'});
+      setFields({
+        ...empty, ...draft, dealership: draft.dealership || invitedDealer,
+        selectedTools: draft.selectedTools ?? [], enquiries: draft.enquiries || 'unknown',
+      });
     }
     if (saved?.pending && saved.value.submission) {
       setPending(saved.value.submission);
       setError('NETWORK');
     }
-  }, []);
+  }, [invitedDealer]);
 
   useEffect(() => {
     if (viewed.current) return;
@@ -387,9 +395,14 @@ export default function PilotRecruitment({initialLang, lineUrl, supportEmail}: {
         <section className="recruit-band">
           <div className="recruit-shell recruit-hero">
             <div>
-              <p className="site-eyebrow">{c.program}</p>
+              {invitedDealer ? (
+                <p className="recruit-personal-badge"><span>{c.personalBadge.replace('{dealer}', () => invitedDealer)}</span></p>
+              ) : (
+                <p className="site-eyebrow">{c.program}</p>
+              )}
               <h1>{c.title}</h1>
               <p className="recruit-intro">{c.intro}</p>
+              {invitedDealer && <p className="recruit-personal-note">{c.personalNote.replace('{dealer}', () => invitedDealer)}</p>}
               {!received && (
                 <div className="recruit-hero-actions">
                   <a className="site-button" href="#application" onClick={event => jumpToApplication(event, 'hero')}>

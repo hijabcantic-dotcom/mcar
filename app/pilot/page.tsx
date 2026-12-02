@@ -1,6 +1,6 @@
 import type { Viewport } from 'next';
 import JsonLd from '../../components/json-ld';
-import { buildPageMetadata, pilotJsonLd, resolveLang, type LocalizedPageProps } from '../../lib/seo';
+import { buildPageMetadata, pilotJsonLd, resolveLang, resolvePilotDealer, type LocalizedPageProps } from '../../lib/seo';
 import { getPublicSiteConfig } from '../../lib/site-config';
 import PilotRecruitment from './recruitment';
 import '../recruitment.css';
@@ -13,12 +13,14 @@ export async function generateMetadata({ searchParams }: LocalizedPageProps) {
 }
 
 export default async function Page({ searchParams }: LocalizedPageProps) {
-  const lang = resolveLang((await searchParams).lang);
+  const params = await searchParams;
+  const lang = resolveLang(params.lang);
+  const invitedDealer = resolvePilotDealer(params.dealer);
   const { lineUrl, supportEmail } = getPublicSiteConfig();
   return (
     <>
       <JsonLd data={pilotJsonLd(lang)} />
-      <PilotRecruitment initialLang={lang} lineUrl={lineUrl} supportEmail={supportEmail} />
+      <PilotRecruitment initialLang={lang} lineUrl={lineUrl} supportEmail={supportEmail} invitedDealer={invitedDealer} />
     </>
   );
 }

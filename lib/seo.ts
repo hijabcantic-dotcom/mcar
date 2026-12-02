@@ -96,6 +96,13 @@ export function resolveLang(value: unknown): Locale {
   return value === 'en' || value === 'zh' ? value : 'th';
 }
 
+export function resolvePilotDealer(value?: string | string[]): string {
+  const dealer = Array.isArray(value) ? value.find((entry) => typeof entry === 'string') : value;
+  if (typeof dealer !== 'string') return '';
+
+  return dealer.replace(/[\u0000-\u001F\u007F<>]/g, '').replace(/\s+/g, ' ').trim().slice(0, 80).trim();
+}
+
 function pagePath(page: PublicPage, lang: Locale) {
   const path = paths[page];
   return lang === 'th' ? path : `${path}?lang=${lang}`;

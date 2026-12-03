@@ -1,4 +1,5 @@
 'use client';
+import {calculatorCopy} from '../lib/calculator-copy';
 import {useEffect,useState} from 'react';
 import {ArrowRight,ContactRound,LayoutDashboard,ShieldCheck,ChevronRight} from 'lucide-react';
 import Brand from './brand';
@@ -18,5 +19,5 @@ export default function Landing({initialLang='th',lineUrl,supportEmail}:{initial
     <a href={'mailto:'+supportEmail}>{supportEmail}</a>
     {lineUrl&&<a href={lineUrl} target="_blank" rel="noopener noreferrer">LINE</a>}
    </div>
-  </div><div><a href={'/app?lang='+lang}>{c.console}</a><a href={'/guide?lang='+lang}>{lang==='zh'?'使用指引':lang==='th'?'คู่มือใช้งาน':'Getting started'}</a><a href={'/privacy?lang='+lang}>{c.privacy}</a><a href={'/terms?lang='+lang}>{lang==='zh'?'服务条款':lang==='th'?'ข้อกำหนดการให้บริการ':'Terms'}</a><a href={`/pilot?lang=${lang}`}>{recruit.nav}</a><span>© {new Date().getUTCFullYear()} MCar Lead</span></div></footer></div>;
+  </div><div><a href={'/app?lang='+lang}>{c.console}</a><a href={'/guide?lang='+lang}>{lang==='zh'?'使用指引':lang==='th'?'คู่มือใช้งาน':'Getting started'}</a><a href={lang === 'th' ? '/calculator' : `/calculator?lang=${lang}`}>{calculatorCopy[lang].navLabel}</a><a href={'/privacy?lang='+lang}>{c.privacy}</a><a href={'/terms?lang='+lang}>{lang==='zh'?'服务条款':lang==='th'?'ข้อกำหนดการให้บริการ':'Terms'}</a><a href={`/pilot?lang=${lang}`}>{recruit.nav}</a><span>© {new Date().getUTCFullYear()} MCar Lead</span></div></footer></div>;
 }

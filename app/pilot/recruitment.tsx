@@ -1,5 +1,6 @@
 'use client';
 
+import {calculatorCopy} from '../../lib/calculator-copy';
 import {
   useEffect, useRef, useState,
   type FocusEvent, type FormEvent, type KeyboardEvent, type MouseEvent,
@@ -601,6 +602,7 @@ export default function PilotRecruitment({initialLang, lineUrl, supportEmail, in
             <a href={'/?lang=' + lang}>{c.home}</a>
             <a href={'/guide?lang=' + lang}>{c.guide}</a>
             <a href={'/login?lang=' + lang}>{c.signIn}</a>
+            <a href={lang === 'th' ? '/calculator' : `/calculator?lang=${lang}`}>{calculatorCopy[lang].navLabel}</a>
             <a href={'/privacy?lang=' + lang}>{c.privacyLink}</a>
             <a href={'/terms?lang=' + lang}>{lang === 'zh' ? '服务条款' : lang === 'th' ? 'ข้อกำหนดการให้บริการ' : 'Terms'}</a>
           </div>

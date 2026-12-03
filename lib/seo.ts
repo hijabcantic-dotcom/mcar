@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { calculatorCopy } from './calculator-copy';
 import { guideCopy } from './guide-copy';
 import { recruitmentCopy } from './recruitment-copy';
 import { siteCopy } from './site-copy';
@@ -11,7 +12,7 @@ export const THAI_HOME_DESCRIPTION =
 
 const SITE_NAME = 'MCar Lead';
 const SCHEMA_CONTEXT = 'https://schema.org';
-const paths = { home: '/', pilot: '/pilot', guide: '/guide', privacy: '/privacy', terms: '/terms' } as const;
+const paths = { home: '/', pilot: '/pilot', guide: '/guide', calculator: '/calculator', privacy: '/privacy', terms: '/terms' } as const;
 const ogLocales = { th: 'th_TH', en: 'en_US', zh: 'zh_CN' } as const;
 const languageTags = { th: 'th', en: 'en', zh: 'zh-Hans' } as const;
 const siteLanguages = Object.values(languageTags);
@@ -60,6 +61,20 @@ const pageCopy: Record<PublicPage, Record<Locale, { title: string; description: 
     zh: {
       title: '汽车经销商 CRM 使用指南',
       description: 'MCar Lead 单店上手指南：覆盖账号登录、录入与分配购车线索、销售手机端跟进客户及安排试驾全流程。',
+    },
+  },
+  calculator: {
+    th: {
+      title: 'คำนวณลีดตกหล่นและแจกฟรีตาราง Excel เต็นท์รถ',
+      description: 'เครื่องมือฟรีคำนวณยอดขายที่หายไปจากลีดตกหล่น พร้อมดาวน์โหลดตาราง Excel ติดตามลูกค้าและนัดทดลองขับสำหรับโชว์รูมและเต็นท์รถมือสองในไทย',
+    },
+    en: {
+      title: 'Dealership Lead-Loss Calculator & Free Excel Template',
+      description: 'Free interactive calculator for car showrooms in Thailand to estimate missed-lead revenue loss, plus a downloadable Excel lead and test-drive tracker template.',
+    },
+    zh: {
+      title: '车行漏单损失计算器与免费客户跟进 Excel 模板',
+      description: '免费测算泰国二手车行与新能源展厅因漏跟进造成的月度毛利损失，并一键下载无乱码中泰英客户跟进与试驾预约 Excel 模板。',
     },
   },
   privacy: {
@@ -262,6 +277,30 @@ export function guideJsonLd(lang: Locale) {
           })),
         })),
       },
+    ],
+  };
+}
+
+export function calculatorJsonLd(lang: Locale) {
+  const { title, description } = pageCopy.calculator[lang];
+  const { faqQ, faqA } = calculatorCopy[lang];
+  const url = pageUrl('calculator', lang);
+
+  return {
+    '@context': SCHEMA_CONTEXT,
+    '@graph': [
+      {
+        '@type': 'WebApplication',
+        name: title,
+        description,
+        url,
+        inLanguage: languageTags[lang],
+        applicationCategory: 'BusinessApplication',
+        operatingSystem: 'Web browser',
+        offers: { '@type': 'Offer', price: '0', priceCurrency: 'THB' },
+      },
+      faqPage(faqQ.map((question, index) => ({ question, answer: faqA[index] })), lang),
+      breadcrumbs('calculator', lang),
     ],
   };
 }

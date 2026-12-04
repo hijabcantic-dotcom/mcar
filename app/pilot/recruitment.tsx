@@ -1,6 +1,6 @@
 'use client';
 
-import {calculatorCopy} from '../../lib/calculator-copy';
+import SeoToolLinks from '../seo-tool-links';
 import {
   useEffect, useRef, useState,
   type FocusEvent, type FormEvent, type KeyboardEvent, type MouseEvent,
@@ -105,10 +105,10 @@ function PilotPreview({c, site, lang}: {c: RecruitmentCopy; site: SiteCopy; lang
           <h2 id="pilot-preview-title">{c.previewTitle}</h2>
           <p>{c.previewIntro}</p>
         </div>
-        <Tabs defaultValue="video" activationMode="manual" className="recruit-preview-modes">
+        <Tabs defaultValue="screens" activationMode="manual" className="recruit-preview-modes">
           <TabsList className="recruit-preview-mode-list" aria-labelledby="pilot-preview-title">
-            <TabsTrigger value="video">{c.previewVideo}</TabsTrigger>
             <TabsTrigger value="screens">{c.previewScreens}</TabsTrigger>
+            <TabsTrigger value="video">{c.previewVideo}</TabsTrigger>
           </TabsList>
           <TabsContent value="screens">
             <div className="recruit-preview-tabs" role="tablist" aria-label={c.previewScreens}>
@@ -602,7 +602,7 @@ export default function PilotRecruitment({initialLang, lineUrl, supportEmail, in
             <a href={'/?lang=' + lang}>{c.home}</a>
             <a href={'/guide?lang=' + lang}>{c.guide}</a>
             <a href={'/login?lang=' + lang}>{c.signIn}</a>
-            <a href={lang === 'th' ? '/calculator' : `/calculator?lang=${lang}`}>{calculatorCopy[lang].navLabel}</a>
+            <SeoToolLinks lang={lang} />
             <a href={'/privacy?lang=' + lang}>{c.privacyLink}</a>
             <a href={'/terms?lang=' + lang}>{lang === 'zh' ? '服务条款' : lang === 'th' ? 'ข้อกำหนดการให้บริการ' : 'Terms'}</a>
           </div>

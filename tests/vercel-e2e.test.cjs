@@ -110,7 +110,7 @@ test('isolated Next.js + libSQL E2E: pages, www redirect, no dead legacy link, T
     assert.ok(ready, `Next.js server failed to start: ${logs}`);
 
     // 1. Public & app routes return 200 and no /signin-with-chatgpt dead link exists in app HTML/chunks.
-    for (const p of ['/', '/?lang=th', '/pilot?lang=th', '/guide?lang=th', '/login?lang=th', '/app?lang=th', '/privacy?lang=th']) {
+    for (const p of ['/', '/?lang=th', '/pilot?lang=th', '/guide?lang=th', '/calculator', '/login?lang=th', '/app?lang=th', '/privacy?lang=th']) {
       const r = await fetch(origin + p);
       assert.equal(r.status, 200, `Expected 200 for ${p}, got ${r.status}`);
       const html = await r.text();
@@ -123,12 +123,22 @@ test('isolated Next.js + libSQL E2E: pages, www redirect, no dead legacy link, T
         assert.ok(html.includes(`href="mailto:${supportEmail}"`));
         assert.ok(html.includes(`name="google-site-verification" content="${verification}"`));
       }
+      if (['/', '/pilot?lang=th', '/guide?lang=th', '/calculator'].includes(p)) {
+        const footer = html.match(/<footer[^>]*>.*?<\/footer>/s)?.[0];
+        assert.ok(footer?.includes('href="/loan-calculator"'), p);
+        assert.ok(footer?.includes('href="/pdpa-template"'), p);
+      }
       if (p.startsWith('/pilot')) {
         assert.ok(html.includes(`href="${lineUrl}" target="_blank" rel="noopener noreferrer">สอบถามผ่าน LINE</a>`));
         assert.ok(html.includes(`href="${lineUrl}" target="_blank" rel="noopener noreferrer">LINE</a>`));
         assert.ok(html.includes(`href="mailto:${supportEmail}"`));
         assert.match(html, /สำรวจหน้าจอการทำงาน/);
         assert.match(html, /ดูวิดีโอแนะนำ 33 วินาที/);
+        const modes = [...html.matchAll(/<button(?=[^>]*data-slot="tabs-trigger")[^>]*>([^<]*)<\/button>/g)];
+        assert.equal(modes[0]?.[1], 'สำรวจหน้าจอการทำงาน');
+        assert.match(modes[0][0], /aria-selected="true"/);
+        assert.match(modes[1]?.[1], /ดูวิดีโอแนะนำ 33 วินาที/);
+        assert.match(modes[1][0], /aria-selected="false"/);
         const structuredData = [...html.matchAll(/<script type="application\/ld\+json">([^<]+)<\/script>/g)].map(match => JSON.parse(match[1]));
         const nodes = structuredData.flatMap(data => data['@graph'] ?? [data]);
         const faq = nodes.find(node => node['@type'] === 'FAQPage');
@@ -143,6 +153,35 @@ test('isolated Next.js + libSQL E2E: pages, www redirect, no dead legacy link, T
         assert.equal(content.split(supportEmail).length - 1, 4);
         assert.doesNotMatch(content, /\{supportEmail\}/);
         assert.match(content, /เซิร์ฟเวอร์คลาวด์เฉพาะพร้อมการเข้ารหัส HTTPS/);
+      }
+    }
+
+    const toolRoutes = [
+      ['/loan-calculator', 'seo_loan_calc', 'Thailand Used-Car Installment Calculator', /9,029/],
+      ['/pdpa-template', 'seo_pdpa', 'Free Thailand PDPA Customer Consent Form Generator', /Customer and test-drive privacy notice and consent/],
+    ];
+    for (const [route, source, title, initialResult] of toolRoutes) {
+      const response = await fetch(origin + route + '?lang=en');
+      assert.equal(response.status, 200, route);
+      const html = await response.text();
+      assert.match(html, /<html lang="en"/);
+      assert.ok(html.includes(`href="https://mechanichead.com${route}?lang=en"`));
+      assert.ok(html.includes(title));
+      assert.match(html, initialResult);
+      assert.ok(html.includes(`href="/pilot?utm_source=${source}&amp;utm_medium=tool&amp;utm_campaign=organic_seo&amp;lang=en"`));
+      assert.ok(html.includes('href="/calculator?lang=en"'));
+    }
+
+    const sitemapResponse = await fetch(origin + '/sitemap.xml');
+    assert.equal(sitemapResponse.status, 200);
+    const sitemap = await sitemapResponse.text();
+    for (const [route] of toolRoutes) {
+      const entry = sitemap.split('</url>').find(item => item.includes(`<loc>https://mechanichead.com${route}</loc>`));
+      assert.ok(entry?.includes('<lastmod>2026-12-04</lastmod>'));
+      assert.ok(entry.includes('<changefreq>monthly</changefreq>'));
+      assert.ok(entry.includes('<priority>0.85</priority>'));
+      for (const locale of ['en', 'zh']) {
+        assert.ok(entry.includes(`href="https://mechanichead.com${route}?lang=${locale}"`));
       }
     }
 

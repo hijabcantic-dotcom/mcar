@@ -80,7 +80,7 @@ test('pilot dealer names are sanitized and limited to 80 characters', async t =>
  const out=fs.mkdtempSync(path.join(tmpdir(),'pilot-dealer-'));
  t.after(()=>fs.rmSync(out,{recursive:true,force:true}));
  fs.writeFileSync(path.join(out,'package.json'),'{"type":"module"}');
- transpileLib(out,['seo','calculator-copy','guide-copy','recruitment-copy','site-copy']);
+ transpileLib(out,['seo','calculator-copy','loan-calculator-copy','pdpa-template-copy','guide-copy','recruitment-copy','site-copy']);
  const {resolvePilotDealer}=await import(path.join(out,'seo.js'));
 
  assert.equal(resolvePilotDealer('โชว์รูมกรุงเทพ'), 'โชว์รูมกรุงเทพ');

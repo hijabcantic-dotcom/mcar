@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { ArrowRight, ChevronDown, Download, FileSpreadsheet, LockKeyhole, Smartphone, UsersRound } from 'lucide-react';
 import Brand from '../brand';
+import SeoToolLinks from '../seo-tool-links';
 import { Language, useSiteLanguage } from '../site-shared';
 import { calculatorCopy } from '../../lib/calculator-copy';
 import { buildLeadTrackerCsv, calculateLeadLoss, CALCULATOR_LIMITS, DEFAULT_CALCULATOR_INPUT, type CalculatorInput } from '../../lib/calculator-math';
@@ -210,6 +211,7 @@ export default function CalculatorScreen({ initialLang }: { initialLang: Locale 
           <nav aria-label={copy.navLabel}>
             <a href={`/${localeQuery}`}>{copy.home}</a>
             <a href={`/guide${localeQuery}`}>{copy.guide}</a>
+            <SeoToolLinks lang={lang} omitLeadLoss />
             <a href={pilotUrl}>{copy.pilot}</a>
             <a href={`/privacy${localeQuery}`}>{copy.privacy}</a>
             <a href={`/terms${localeQuery}`}>{copy.terms}</a>

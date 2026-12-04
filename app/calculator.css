@@ -362,3 +362,50 @@
     gap: 12px;
   }
 }
+
+.seo-tool-cta {
+  margin-top: clamp(28px, 5vw, 56px);
+  padding: clamp(24px, 4vw, 42px);
+  border-radius: var(--r-panel);
+  background: var(--apple-blue-soft);
+}
+
+.seo-tool-cta > p {
+  max-width: 720px;
+  margin-inline: auto;
+}
+
+.seo-tool-cta > .site-button {
+  margin-top: 16px;
+}
+
+.seo-tool-copy {
+  margin-top: 22px;
+}
+
+.seo-tool-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.seo-tool-actions button {
+  cursor: pointer;
+  text-align: center;
+}
+
+.seo-tool-copy .seo-tool-copy-status {
+  min-height: 1.55em;
+  margin-top: 7px;
+  font-size: 14px;
+}
+
+.seo-tool-copy textarea {
+  width: 100%;
+  padding: 10px;
+  border: 1px solid var(--apple-border-strong);
+  border-radius: var(--r-control);
+  background: var(--apple-bg);
+  color: var(--apple-ink);
+  font: inherit;
+}

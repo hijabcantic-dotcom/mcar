@@ -1,0 +1,156 @@
+'use client';
+
+import { useState } from 'react';
+import { loanCalculatorCopy } from '../../lib/loan-calculator-copy';
+import { buildLoanQuoteText, calculateThaiCarLoan, DEFAULT_LOAN_INPUT, LOAN_LIMITS } from '../../lib/loan-calculator-math';
+import type { Locale } from '../../lib/types';
+import { SeoToolCopyAction, SeoToolScreen } from '../seo-tool-screen';
+import { useSiteLanguage } from '../site-shared';
+import '../loan-calculator.css';
+
+const fields = [
+  { field: 'carPriceThb', label: 'priceLabel', step: 1000 },
+  { field: 'downPaymentPct', label: 'downLabel', step: 0.1 },
+  { field: 'termMonths', label: 'termLabel', step: 1 },
+  { field: 'annualFlatRatePct', label: 'rateLabel', step: 0.01 },
+] as const;
+
+const termPresets = [48, 60, 72, 84];
+
+function LoanControl({ field, label, step, value, onChange }: {
+  field: keyof typeof LOAN_LIMITS;
+  label: string;
+  step: number;
+  value: number;
+  onChange: (value: number) => void;
+}) {
+  const [draft, setDraft] = useState<string | null>(null);
+  const id = `loan-${field}`;
+  const labelId = `${id}-label`;
+  const { min, max } = LOAN_LIMITS[field];
+
+  return (
+    <div className="calculator-field">
+      <label id={labelId} htmlFor={id}>{label}</label>
+      <input
+        id={id}
+        className="calculator-number"
+        type="number"
+        inputMode={field === 'termMonths' ? 'numeric' : 'decimal'}
+        min={min}
+        max={max}
+        step={field === 'termMonths' ? 1 : 'any'}
+        value={draft ?? value}
+        onChange={(event) => {
+          setDraft(event.currentTarget.value);
+          onChange(event.currentTarget.valueAsNumber);
+        }}
+        onBlur={() => setDraft(null)}
+        onKeyDown={(event) => {
+          if (event.key === 'Enter') event.currentTarget.blur();
+        }}
+      />
+      <input
+        className="calculator-range"
+        type="range"
+        aria-labelledby={labelId}
+        min={min}
+        max={max}
+        step={step}
+        value={value}
+        onChange={(event) => {
+          setDraft(null);
+          onChange(event.currentTarget.valueAsNumber);
+        }}
+      />
+      {field === 'termMonths' && (
+        <div className="loan-presets" role="group" aria-labelledby={labelId}>
+          {termPresets.map((term) => (
+            <button key={term} type="button" aria-pressed={value === term} onClick={() => {
+              setDraft(null);
+              onChange(term);
+            }}>{term}</button>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
+export default function LoanCalculatorScreen({ initialLang }: { initialLang: Locale }) {
+  const { lang, change } = useSiteLanguage(initialLang, { syncMetadata: true });
+  const copy = loanCalculatorCopy[lang];
+  const [input, setInput] = useState(DEFAULT_LOAN_INPUT);
+  const result = calculateThaiCarLoan(input);
+  const numbers = new Intl.NumberFormat(lang);
+  const currency = new Intl.NumberFormat(lang, {
+    style: 'currency',
+    currency: 'THB',
+    minimumFractionDigits: 0,
+    maximumFractionDigits: 2,
+  });
+
+  return (
+    <SeoToolScreen
+      id="loan-calculator"
+      lang={lang}
+      onLanguageChange={change}
+      copy={copy}
+      utmSource="seo_loan_calc"
+      links={[['/calculator', copy.calculator], ['/pdpa-template', copy.pdpa]]}
+    >
+      <section className="calculator-inputs" aria-labelledby="loan-inputs-title">
+        <h2 id="loan-inputs-title">{copy.inputsTitle}</h2>
+        <div className="calculator-fields">
+          {fields.map(({ field, label, step }) => (
+            <LoanControl
+              key={field}
+              field={field}
+              label={copy[label]}
+              step={step}
+              value={result.input[field]}
+              onChange={(value) => setInput((previous) => ({ ...previous, [field]: value }))}
+            />
+          ))}
+        </div>
+        <label className="loan-vat">
+          <input
+            type="checkbox"
+            checked={input.includeVat7}
+            onChange={(event) => {
+              const includeVat7 = event.currentTarget.checked;
+              setInput((previous) => ({ ...previous, includeVat7 }));
+            }}
+          />
+          {copy.vatLabel}
+        </label>
+      </section>
+      <section className="calculator-results" aria-labelledby="loan-results-title">
+        <h2 id="loan-results-title">{copy.resultsTitle}</h2>
+        <dl className="calculator-metrics" aria-live="polite">
+          <div className="calculator-annual">
+            <dt>{copy.monthlyLabel}</dt>
+            <dd>{numbers.format(result.monthlyInstallmentThb)} <span>{copy.monthlyUnit}</span></dd>
+          </div>
+          <div>
+            <dt>{copy.downAmountLabel}</dt>
+            <dd>{currency.format(result.downPaymentThb)}</dd>
+          </div>
+          <div>
+            <dt>{copy.principalLabel}</dt>
+            <dd>{currency.format(result.principalThb)}</dd>
+          </div>
+          <div>
+            <dt>{copy.interestLabel}</dt>
+            <dd>{currency.format(result.totalInterestThb)}</dd>
+          </div>
+          <div>
+            <dt>{copy.vatPerMonthLabel}</dt>
+            <dd>{currency.format(result.monthlyVatThb)}</dd>
+          </div>
+        </dl>
+        <SeoToolCopyAction text={buildLoanQuoteText(lang, result)} label={copy.copyBtn} success={copy.copiedMsg} />
+      </section>
+    </SeoToolScreen>
+  );
+}

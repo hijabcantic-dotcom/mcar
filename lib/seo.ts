@@ -1,6 +1,8 @@
 import type { Metadata } from 'next';
 import { calculatorCopy } from './calculator-copy';
 import { guideCopy } from './guide-copy';
+import { loanCalculatorCopy } from './loan-calculator-copy';
+import { pdpaCopy } from './pdpa-template-copy';
 import { recruitmentCopy } from './recruitment-copy';
 import { siteCopy } from './site-copy';
 import type { Locale } from './types';
@@ -12,7 +14,16 @@ export const THAI_HOME_DESCRIPTION =
 
 const SITE_NAME = 'MCar Lead';
 const SCHEMA_CONTEXT = 'https://schema.org';
-const paths = { home: '/', pilot: '/pilot', guide: '/guide', calculator: '/calculator', privacy: '/privacy', terms: '/terms' } as const;
+const paths = {
+  home: '/',
+  pilot: '/pilot',
+  guide: '/guide',
+  calculator: '/calculator',
+  loanCalculator: '/loan-calculator',
+  pdpaTemplate: '/pdpa-template',
+  privacy: '/privacy',
+  terms: '/terms',
+} as const;
 const ogLocales = { th: 'th_TH', en: 'en_US', zh: 'zh_CN' } as const;
 const languageTags = { th: 'th', en: 'en', zh: 'zh-Hans' } as const;
 const siteLanguages = Object.values(languageTags);
@@ -22,6 +33,11 @@ export type LocalizedPageProps = {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 };
 type FaqItem = { question: string; answer: string };
+
+function toolPageCopy(copy: Record<Locale, { title: string; intro: string }>) {
+  const metadata = ({ title, intro }: { title: string; intro: string }) => ({ title, description: intro });
+  return { th: metadata(copy.th), en: metadata(copy.en), zh: metadata(copy.zh) };
+}
 
 const pageCopy: Record<PublicPage, Record<Locale, { title: string; description: string }>> = {
   home: {
@@ -77,6 +93,8 @@ const pageCopy: Record<PublicPage, Record<Locale, { title: string; description: 
       description: '免费测算泰国二手车行与新能源展厅因漏跟进造成的月度毛利损失，并一键下载无乱码中泰英客户跟进与试驾预约 Excel 模板。',
     },
   },
+  loanCalculator: toolPageCopy(loanCalculatorCopy),
+  pdpaTemplate: toolPageCopy(pdpaCopy),
   privacy: {
     th: {
       title: 'นโยบายความเป็นส่วนตัว',
@@ -281,10 +299,13 @@ export function guideJsonLd(lang: Locale) {
   };
 }
 
-export function calculatorJsonLd(lang: Locale) {
-  const { title, description } = pageCopy.calculator[lang];
-  const { faqQ, faqA } = calculatorCopy[lang];
-  const url = pageUrl('calculator', lang);
+function toolJsonLd(
+  page: 'calculator' | 'loanCalculator' | 'pdpaTemplate',
+  lang: Locale,
+  { faqQ, faqA }: { faqQ: readonly string[]; faqA: readonly string[] },
+) {
+  const { title, description } = pageCopy[page][lang];
+  const url = pageUrl(page, lang);
 
   return {
     '@context': SCHEMA_CONTEXT,
@@ -300,9 +321,21 @@ export function calculatorJsonLd(lang: Locale) {
         offers: { '@type': 'Offer', price: '0', priceCurrency: 'THB' },
       },
       faqPage(faqQ.map((question, index) => ({ question, answer: faqA[index] })), lang),
-      breadcrumbs('calculator', lang),
+      breadcrumbs(page, lang),
     ],
   };
+}
+
+export function calculatorJsonLd(lang: Locale) {
+  return toolJsonLd('calculator', lang, calculatorCopy[lang]);
+}
+
+export function loanCalculatorJsonLd(lang: Locale) {
+  return toolJsonLd('loanCalculator', lang, loanCalculatorCopy[lang]);
+}
+
+export function pdpaTemplateJsonLd(lang: Locale) {
+  return toolJsonLd('pdpaTemplate', lang, pdpaCopy[lang]);
 }
 
 export function privacyJsonLd(lang: Locale) {

@@ -1,0 +1,61 @@
+.loan-presets {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.loan-presets button {
+  min-height: 40px;
+  border: 1px solid var(--apple-border-strong);
+  border-radius: var(--r-control);
+  background: var(--apple-bg-alt);
+  color: var(--apple-ink);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.loan-presets button[aria-pressed="true"] {
+  border-color: var(--apple-blue);
+  background: var(--apple-blue-soft);
+  color: var(--apple-blue);
+}
+
+.loan-vat {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin-top: 16px;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.loan-vat input {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  margin: 3px 0 0;
+  accent-color: var(--apple-blue);
+}
+
+.loan-calculator .calculator-results {
+  display: flex;
+  flex-direction: column;
+}
+
+.loan-calculator .calculator-metrics {
+  margin-bottom: 22px;
+}
+
+.loan-calculator .seo-tool-copy {
+  margin-top: auto;
+}
+
+.loan-calculator .seo-tool-copy-status {
+  color: #c8c8cd;
+}
+
+.loan-calculator :is(button, textarea):focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
+}

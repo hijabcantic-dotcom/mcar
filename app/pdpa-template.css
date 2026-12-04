@@ -1,0 +1,125 @@
+.pdpa-template .calculator-workspace {
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  align-items: start;
+}
+
+.pdpa-fields {
+  display: grid;
+  gap: 16px;
+  margin-top: 18px;
+}
+
+.pdpa-fields label {
+  display: grid;
+  gap: 6px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.pdpa-fields :is(input, select) {
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  padding: 8px 10px;
+  border: 1px solid var(--apple-border-strong);
+  border-radius: var(--r-control);
+  background: var(--apple-bg-alt);
+  color: var(--apple-ink);
+  font-size: 16px;
+  font-weight: 400;
+}
+
+.pdpa-sheet {
+  display: grid;
+  gap: 12px;
+  margin-top: 18px;
+  padding: clamp(16px, 2.5vw, 24px);
+  border: 1px solid var(--apple-border);
+  border-radius: var(--r-card);
+  background: var(--apple-bg-alt);
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+.pdpa-sheet h3 {
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.pdpa-sheet .pdpa-disclaimer {
+  border-top: 1px solid var(--apple-border-strong);
+  padding-top: 12px;
+  color: var(--apple-ink-secondary);
+  font-size: 14px;
+}
+
+.pdpa-template .pdpa-print-button {
+  border: 1px solid var(--apple-blue);
+  background: transparent;
+  color: var(--apple-blue) !important;
+}
+
+.pdpa-template .pdpa-print-button:hover {
+  background: var(--apple-blue-soft);
+}
+
+@media (max-width: 730px) {
+  .pdpa-template .calculator-workspace {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media print {
+  @page pdpa {
+    size: A4;
+    margin: 16mm;
+  }
+
+  .pdpa-template {
+    page: pdpa;
+    background: white;
+    color: black;
+  }
+
+  .pdpa-template > :not(main),
+  .pdpa-template main > :not(.calculator-workspace),
+  .pdpa-template .calculator-workspace > :not(.pdpa-preview),
+  .pdpa-template .pdpa-preview > :not(.pdpa-sheet) {
+    display: none !important;
+  }
+
+  .pdpa-template .calculator-shell,
+  .pdpa-template .calculator-workspace,
+  .pdpa-template .pdpa-preview,
+  .pdpa-template .pdpa-sheet {
+    display: block;
+    width: 100%;
+    max-width: none;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: white;
+    box-shadow: none;
+  }
+
+  .pdpa-template .pdpa-sheet {
+    font-size: 11pt;
+    line-height: 1.45;
+  }
+
+  .pdpa-sheet h3 {
+    break-after: avoid;
+    font-size: 15pt;
+  }
+
+  .pdpa-template .pdpa-sheet p {
+    margin-top: 2.5mm;
+    break-inside: avoid;
+  }
+
+  .pdpa-sheet .pdpa-disclaimer {
+    color: black;
+    font-size: 9pt;
+  }
+}

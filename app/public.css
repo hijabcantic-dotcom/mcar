@@ -101,7 +101,7 @@
 .site-tools h2 { font-size: clamp(28px, 4vw, 44px); line-height: 1.2; font-weight: 650; letter-spacing: -.025em; }
 .site-tools-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 16px;
   margin-top: 24px;
 }
@@ -117,4 +117,12 @@
 @media (max-width: 760px) {
   .site-nav-inner:has(.site-nav-demo-mobile) { display: grid; grid-template-columns: 1fr auto; row-gap: 0; padding-block: 10px 5px; }
   .mcar-site .site-nav-demo-mobile { display: block; grid-column: 1 / -1; width: fit-content; padding-block: 7px; color: #0059b4; font-size: 13px; }
+}
+
+@media (max-width: 900px) {
+  .site-tools-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 540px) {
+  .site-tools-grid { grid-template-columns: minmax(0, 1fr); }
 }

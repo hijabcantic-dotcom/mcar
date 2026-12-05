@@ -216,7 +216,7 @@ export default function CalculatorScreen({ initialLang }: { initialLang: Locale 
           <nav aria-label={copy.navLabel}>
             <a href={`/${localeQuery}`}>{copy.home}</a>
             <a href={`/guide${localeQuery}`}>{copy.guide}</a>
-            <SeoToolLinks lang={lang} omitLeadLoss />
+            <SeoToolLinks lang={lang} currentPath="/calculator" />
             <a href={pilotUrl}>{copy.pilot}</a>
             <a href={`/privacy${localeQuery}`}>{copy.privacy}</a>
             <a href={`/terms${localeQuery}`}>{copy.terms}</a>

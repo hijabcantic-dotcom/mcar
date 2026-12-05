@@ -2,6 +2,11 @@ import type { Metadata } from 'next';
 import { calculatorCopy } from './calculator-copy';
 import { guideCopy } from './guide-copy';
 import { loanCalculatorCopy } from './loan-calculator-copy';
+import { getLoanModelCopy } from './loan-model-copy';
+import { marginCalculatorCopy } from './margin-calculator-copy';
+import { scriptTemplatesCopy } from './script-templates-copy';
+import type { ThaiCarModel } from './thai-car-models';
+import { transferFeeCopy } from './transfer-fee-copy';
 import { pdpaCopy } from './pdpa-template-copy';
 import { recruitmentCopy } from './recruitment-copy';
 import { publicGrowthCopy, siteCopy } from './site-copy';
@@ -22,6 +27,9 @@ const paths = {
   calculator: '/calculator',
   loanCalculator: '/loan-calculator',
   pdpaTemplate: '/pdpa-template',
+  marginCalculator: '/margin-calculator',
+  transferFeeCalculator: '/transfer-fee-calculator',
+  scriptTemplates: '/script-templates',
   privacy: '/privacy',
   terms: '/terms',
 } as const;
@@ -97,6 +105,9 @@ const pageCopy: Record<PublicPage, Record<Locale, { title: string; description: 
   demo: toolPageCopy(publicGrowthCopy),
   loanCalculator: toolPageCopy(loanCalculatorCopy),
   pdpaTemplate: toolPageCopy(pdpaCopy),
+  marginCalculator: toolPageCopy(marginCalculatorCopy),
+  transferFeeCalculator: toolPageCopy(transferFeeCopy),
+  scriptTemplates: toolPageCopy(scriptTemplatesCopy),
   privacy: {
     th: {
       title: 'นโยบายความเป็นส่วนตัว',
@@ -138,33 +149,36 @@ export function resolvePilotDealer(value?: string | string[]): string {
   return dealer.replace(/[\u0000-\u001F\u007F<>]/g, '').replace(/\s+/g, ' ').trim().slice(0, 80).trim();
 }
 
-function pagePath(page: PublicPage, lang: Locale) {
-  const path = paths[page];
+function localizedPath(path: string, lang: Locale) {
   return lang === 'th' ? path : `${path}?lang=${lang}`;
 }
 
 function pageUrl(page: PublicPage, lang: Locale) {
-  return new URL(pagePath(page, lang), SITE_ORIGIN).href;
+  return new URL(localizedPath(paths[page], lang), SITE_ORIGIN).href;
 }
 
 export function buildPageMetadata(page: PublicPage, lang: Locale): Metadata {
-  const { title, description } = pageCopy[page][lang];
-  const socialTitle = page === 'home' ? title : `${title} · ${SITE_NAME}`;
-  const canonical = pagePath(page, lang);
-  const imagePage = page === 'pilot' ? 'pilot' : 'home';
+  return pageMetadata(paths[page], lang, pageCopy[page][lang]);
+}
+
+function pageMetadata(path: string, lang: Locale, { title, description }: { title: string; description: string }): Metadata {
+  const isHome = path === paths.home;
+  const socialTitle = isHome ? title : `${title} · ${SITE_NAME}`;
+  const canonical = localizedPath(path, lang);
+  const imagePage = path === paths.pilot ? 'pilot' : 'home';
   const ogImagePath = `/og/${imagePage}-${lang}.png`;
   const locale = ogLocales[lang];
 
   return {
-    title: page === 'home' ? { absolute: title } : title,
+    title: isHome ? { absolute: title } : title,
     description,
     alternates: {
       canonical,
       languages: {
-        th: pagePath(page, 'th'),
-        en: pagePath(page, 'en'),
-        'zh-Hans': pagePath(page, 'zh'),
-        'x-default': paths[page],
+        th: localizedPath(path, 'th'),
+        en: localizedPath(path, 'en'),
+        'zh-Hans': localizedPath(path, 'zh'),
+        'x-default': path,
       },
     },
     openGraph: {
@@ -301,15 +315,17 @@ export function guideJsonLd(lang: Locale) {
   };
 }
 
+type ToolPage = 'calculator' | 'loanCalculator' | 'pdpaTemplate' | 'marginCalculator' | 'transferFeeCalculator' | 'scriptTemplates';
+
 function toolJsonLd(
-  page: 'calculator' | 'loanCalculator' | 'pdpaTemplate',
+  page: ToolPage,
   lang: Locale,
   { faqQ, faqA }: { faqQ: readonly string[]; faqA: readonly string[] },
 ) {
   return {
     '@context': SCHEMA_CONTEXT,
     '@graph': [
-      webApplication(page, lang),
+      webApplication(pageCopy[page][lang], pageUrl(page, lang), lang),
       faqPage(faqQ.map((question, index) => ({ question, answer: faqA[index] })), lang),
       breadcrumbs(page, lang),
     ],
@@ -364,13 +380,12 @@ export function termsJsonLd(lang: Locale) {
   };
 }
 
-function webApplication(page: 'demo' | 'calculator' | 'loanCalculator' | 'pdpaTemplate', lang: Locale) {
-  const { title, description } = pageCopy[page][lang];
+function webApplication({ title, description }: { title: string; description: string }, url: string, lang: Locale) {
   return {
     '@type': 'WebApplication',
     name: title,
     description,
-    url: pageUrl(page, lang),
+    url,
     inLanguage: languageTags[lang],
     applicationCategory: 'BusinessApplication',
     operatingSystem: 'Web browser',
@@ -381,6 +396,40 @@ function webApplication(page: 'demo' | 'calculator' | 'loanCalculator' | 'pdpaTe
 export function demoJsonLd(lang: Locale) {
   return {
     '@context': SCHEMA_CONTEXT,
-    '@graph': [webApplication('demo', lang), breadcrumbs('demo', lang)],
+    '@graph': [webApplication(pageCopy.demo[lang], pageUrl('demo', lang), lang), breadcrumbs('demo', lang)],
+  };
+}
+
+export function marginCalculatorJsonLd(lang: Locale) {
+  return toolJsonLd('marginCalculator', lang, marginCalculatorCopy[lang]);
+}
+
+export function transferFeeCalculatorJsonLd(lang: Locale) {
+  return toolJsonLd('transferFeeCalculator', lang, transferFeeCopy[lang]);
+}
+
+export function scriptTemplatesJsonLd(lang: Locale) {
+  return toolJsonLd('scriptTemplates', lang, scriptTemplatesCopy[lang]);
+}
+
+export function buildLoanModelMetadata(model: ThaiCarModel, lang: Locale): Metadata {
+  const { title, intro } = getLoanModelCopy(model, lang);
+  return pageMetadata(`${paths.loanCalculator}/${model.slug}`, lang, { title, description: intro });
+}
+
+export function loanModelJsonLd(model: ThaiCarModel, lang: Locale) {
+  const { title, intro, faqQ, faqA } = getLoanModelCopy(model, lang);
+  const path = localizedPath(`${paths.loanCalculator}/${model.slug}`, lang);
+  const url = new URL(path, SITE_ORIGIN).href;
+  const trail = breadcrumbs('loanCalculator', lang);
+  trail.itemListElement.push({ '@type': 'ListItem', position: 3, name: model.name, item: url });
+
+  return {
+    '@context': SCHEMA_CONTEXT,
+    '@graph': [
+      webApplication({ title, description: intro }, url, lang),
+      faqPage(faqQ.map((question, index) => ({ question, answer: faqA[index] })), lang),
+      trail,
+    ],
   };
 }

@@ -1,15 +1,12 @@
 'use client';
-import SeoToolLinks from './seo-tool-links';
+import SeoToolLinks, { seoToolLinks } from './seo-tool-links';
 import QuickInquiryWidget from './quick-inquiry-widget';
 import {useEffect,useState} from 'react';
-import {ArrowRight,ContactRound,LayoutDashboard,ShieldCheck,Calculator,FileSpreadsheet,FileCheck,ChevronRight} from 'lucide-react';
+import {ArrowRight,ContactRound,LayoutDashboard,ShieldCheck,ChevronRight} from 'lucide-react';
 import Brand from './brand';
 import {SiteHeader,useSiteLanguage} from './site-shared';
 import {recruitmentCopy} from '../lib/recruitment-copy';
 import { publicGrowthCopy } from '../lib/site-copy';
-import { loanCalculatorCopy } from '../lib/loan-calculator-copy';
-import { calculatorCopy } from '../lib/calculator-copy';
-import { pdpaCopy } from '../lib/pdpa-template-copy';
 import {captureAttribution} from '../lib/analytics';
 import type {Locale} from '../lib/types';
 import './public.css';
@@ -17,20 +14,16 @@ import './public.css';
 import {ProductPhone,ProductScreen} from './product-preview';
 function FreeTools({ lang }: { lang: Locale }) {
   const copy = publicGrowthCopy[lang];
-  const tools = [
-    { path: '/loan-calculator', title: loanCalculatorCopy[lang].navLabel, Icon: Calculator },
-    { path: '/calculator', title: calculatorCopy[lang].navLabel, Icon: FileSpreadsheet },
-    { path: '/pdpa-template', title: pdpaCopy[lang].navLabel, Icon: FileCheck },
-  ];
+  const query = lang === 'th' ? '' : `?lang=${lang}`;
   return (
     <section className="site-section site-tools" aria-labelledby="site-tools-title">
       <h2 id="site-tools-title">{copy.tools}</h2>
       <div className="site-tools-grid">
-        {tools.map(({ path, title, Icon }, index) => (
-          <a key={path} className="site-tool-card" href={`${path}?lang=${lang}`}>
+        {seoToolLinks(lang).map(({ path, title, description, Icon }) => (
+          <a key={path} className="site-tool-card" href={path + query}>
             <Icon size={24} aria-hidden="true" />
             <h3>{title}<ArrowRight size={17} aria-hidden="true" /></h3>
-            <p>{copy.toolDescriptions[index]}</p>
+            <p>{description}</p>
           </a>
         ))}
       </div>

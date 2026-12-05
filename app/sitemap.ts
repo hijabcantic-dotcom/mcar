@@ -9,13 +9,14 @@ const lastModified = '2026-12-05';
 
 export default function sitemap(): MetadataRoute.Sitemap {
   return pages.map(({ path, changeFrequency, priority }) => {
-    const url = `${SITE_ORIGIN}${path}`;
+    const url = new URL(path, SITE_ORIGIN).href;
+    const alternates = { th: url, en: `${url}?lang=en`, 'zh-Hans': `${url}?lang=zh` };
     return {
       url,
       lastModified,
       changeFrequency: changeFrequencies[changeFrequency as keyof typeof changeFrequencies],
       priority,
-      alternates: { languages: { th: url, en: `${url}?lang=en`, 'zh-Hans': `${url}?lang=zh` } },
+      alternates: { languages: alternates },
     };
   });
 }

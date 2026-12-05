@@ -5,6 +5,7 @@ import { ArrowRight, ChevronDown, Copy } from 'lucide-react';
 import { publicGrowthCopy } from '../lib/site-copy';
 import QuickInquiryWidget from './quick-inquiry-widget';
 import Brand from './brand';
+import SeoToolLinks from './seo-tool-links';
 import { Language } from './site-shared';
 import type { Locale } from '../lib/types';
 import './public.css';
@@ -29,13 +30,14 @@ type ToolCopy = {
   terms: string;
 };
 
-export function SeoToolScreen({ id, lang, onLanguageChange, copy, utmSource, links, children }: {
+export function SeoToolScreen({ id, lang, onLanguageChange, copy, utmSource, currentPath, afterWorkspace, children }: {
   id: string;
   lang: Locale;
   onLanguageChange: (lang: Locale) => void;
   copy: ToolCopy;
   utmSource: string;
-  links: readonly (readonly [path: string, label: string])[];
+  currentPath?: string;
+  afterWorkspace?: ReactNode;
   children: ReactNode;
 }) {
   const query = lang === 'th' ? '' : `?lang=${lang}`;
@@ -62,6 +64,7 @@ export function SeoToolScreen({ id, lang, onLanguageChange, copy, utmSource, lin
           <p>{copy.intro}</p>
         </header>
         <div className="calculator-workspace">{children}</div>
+        {afterWorkspace}
         <section className="calculator-trial seo-tool-cta" aria-labelledby={`${id}-cta`}>
           <h2 id={`${id}-cta`}>{copy.ctaTitle}</h2>
           <p>{copy.ctaBody}</p>
@@ -89,7 +92,7 @@ export function SeoToolScreen({ id, lang, onLanguageChange, copy, utmSource, lin
           <nav aria-label={copy.navLabel}>
             <a href={`/${query}`}>{copy.home}</a>
             <a href={`/guide${query}`}>{copy.guide}</a>
-            {links.map(([path, label]) => <a key={path} href={path + query}>{label}</a>)}
+            <SeoToolLinks lang={lang} currentPath={currentPath ?? `/${id}`} />
             <a href={pilotUrl}>{copy.pilot}</a>
             <a href={`/privacy${query}`}>{copy.privacy}</a>
             <a href={`/terms${query}`}>{copy.terms}</a>

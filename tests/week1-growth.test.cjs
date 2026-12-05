@@ -9,6 +9,7 @@ const ready = (async () => {
   for (const file of [
     'demo-state', 'demo-copy', 'intake-shared', 'inquiry-notify', 'loan-quote-card', 'loan-calculator-math', 'loan-calculator-copy',
     'seo', 'calculator-copy', 'pdpa-template-copy', 'guide-copy', 'recruitment-copy', 'site-copy',
+    'loan-model-copy', 'margin-calculator-copy', 'transfer-fee-copy', 'script-templates-copy',
   ]) {
     const source = fs.readFileSync(path.join(__dirname, '..', 'lib', file + '.ts'), 'utf8');
     const { outputText } = ts.transpileModule(source, {

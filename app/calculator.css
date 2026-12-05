@@ -411,3 +411,25 @@
 }
 
 .calculator-trial .site-cta-row { margin-top: 16px; gap: 12px; }
+
+.seo-tool-checkbox {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  min-height: 32px;
+  padding-block: 5px;
+  cursor: pointer;
+}
+
+.seo-tool-checkbox input {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  margin-top: 3px;
+  accent-color: var(--apple-blue);
+}
+
+.seo-tool-documents { margin-top: 16px; }
+.seo-tool-documents ul { margin: 12px 0 16px; padding-inline-start: 22px; list-style: disc; }
+.seo-tool-documents li + li { margin-top: 6px; }
+.seo-tool-documents > div { display: flex; flex-wrap: wrap; gap: 8px 20px; }

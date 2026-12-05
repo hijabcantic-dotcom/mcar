@@ -11,6 +11,7 @@ after(() => fs.rmSync(out, { recursive: true, force: true }));
 for (const file of [
   'loan-calculator-math', 'loan-calculator-copy', 'pdpa-template-copy',
   'seo', 'calculator-copy', 'guide-copy', 'recruitment-copy', 'site-copy',
+  'loan-model-copy', 'margin-calculator-copy', 'transfer-fee-copy', 'script-templates-copy',
 ]) {
   const source = fs.readFileSync(path.join(__dirname, '..', 'lib', file + '.ts'), 'utf8');
   const { outputText } = ts.transpileModule(source, {

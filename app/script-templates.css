@@ -1,0 +1,91 @@
+.script-templates .calculator-workspace {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 28px;
+}
+
+.script-fields,
+.script-grid {
+  display: grid;
+  gap: 12px;
+}
+
+.script-fields {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin-top: 16px;
+}
+
+.script-fields label {
+  display: grid;
+  align-content: start;
+  gap: 6px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.script-fields input {
+  width: 100%;
+  min-height: 44px;
+  padding: 9px 12px;
+  border: 1px solid var(--apple-border-strong);
+  border-radius: var(--r-control);
+  background: var(--apple-bg);
+  font-size: 16px;
+  font-weight: 400;
+}
+
+.script-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 12px 0 18px;
+}
+
+.script-filters button {
+  min-height: 44px;
+  padding: 8px 14px;
+  border: 1px solid var(--apple-border-strong);
+  border-radius: 999px;
+  background: var(--apple-bg);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.script-filters button[aria-pressed="true"] {
+  border-color: var(--apple-blue);
+  background: var(--apple-blue-soft);
+  color: var(--apple-blue);
+}
+
+.script-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.script-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: clamp(16px, 3vw, 24px);
+  border: 1px solid var(--apple-border);
+  border-radius: var(--r-card);
+  background: var(--apple-bg);
+}
+
+.script-card h3 { font-size: 18px; font-weight: 650; }
+
+.script-card > p {
+  flex: 1;
+  color: var(--apple-ink-secondary);
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+.script-card .seo-tool-copy { margin-top: 0; }
+
+@media (max-width: 900px) {
+  .script-fields { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 580px) {
+  .script-fields, .script-grid { grid-template-columns: minmax(0, 1fr); }
+}

@@ -5,6 +5,8 @@ import { Download } from 'lucide-react';
 import { buildLoanQuoteCardData, buildLoanQuoteCardFilename, renderLoanQuoteCardPng } from '../../lib/loan-quote-card';
 import { loanCalculatorCopy } from '../../lib/loan-calculator-copy';
 import { buildLoanQuoteText, calculateThaiCarLoan, DEFAULT_LOAN_INPUT, LOAN_LIMITS } from '../../lib/loan-calculator-math';
+import { getLoanModelCopy, loanInputForModel, loanModelDirectoryCopy } from '../../lib/loan-model-copy';
+import { relatedThaiCarModels, thaiCarModels, type ThaiCarModel } from '../../lib/thai-car-models';
 import type { Locale } from '../../lib/types';
 import { SeoToolCopyAction, SeoToolScreen } from '../seo-tool-screen';
 import { useSiteLanguage } from '../site-shared';
@@ -79,11 +81,12 @@ function LoanControl({ field, label, step, value, onChange }: {
   );
 }
 
-export default function LoanCalculatorScreen({ initialLang }: { initialLang: Locale }) {
+export default function LoanCalculatorScreen({ initialLang, model }: { initialLang: Locale; model?: ThaiCarModel }) {
   const { lang, change } = useSiteLanguage(initialLang, { syncMetadata: true });
-  const copy = loanCalculatorCopy[lang];
-  const [input, setInput] = useState(DEFAULT_LOAN_INPUT);
-  const [meta, setMeta] = useState({ dealerName: '', modelName: '' });
+  const baseCopy = loanCalculatorCopy[lang];
+  const copy = model ? { ...baseCopy, ...getLoanModelCopy(model, lang) } : baseCopy;
+  const [input, setInput] = useState(() => model ? loanInputForModel(model) : DEFAULT_LOAN_INPUT);
+  const [meta, setMeta] = useState({ dealerName: '', modelName: model?.name ?? '' });
   const [download, setDownload] = useState<{ quote: string; ok: boolean } | null>(null);
   const result = calculateThaiCarLoan(input);
   const quote = buildLoanQuoteText(lang, result, meta);
@@ -117,10 +120,12 @@ export default function LoanCalculatorScreen({ initialLang }: { initialLang: Loc
       onLanguageChange={change}
       copy={copy}
       utmSource="seo_loan_calc"
-      links={[['/calculator', copy.calculator], ['/pdpa-template', copy.pdpa]]}
+      currentPath={model ? `/loan-calculator/${model.slug}` : '/loan-calculator'}
+      afterWorkspace={<LoanModelDirectory lang={lang} model={model} />}
     >
       <section className="calculator-inputs" aria-labelledby="loan-inputs-title">
         <h2 id="loan-inputs-title">{copy.inputsTitle}</h2>
+        {model && <p className="loan-model-note">{model.note[lang]}</p>}
         <div className="calculator-fields">
           {fields.map(({ field, label, step }) => (
             <LoanControl
@@ -189,5 +194,31 @@ export default function LoanCalculatorScreen({ initialLang }: { initialLang: Loc
         </p>
       </section>
     </SeoToolScreen>
+  );
+}
+
+function LoanModelDirectory({ lang, model }: { lang: Locale; model?: ThaiCarModel }) {
+  const copy = loanModelDirectoryCopy[lang];
+  const models = model ? relatedThaiCarModels(model.slug) : thaiCarModels;
+  const query = lang === 'th' ? '' : `?lang=${lang}`;
+  const money = new Intl.NumberFormat(lang, {
+    style: 'currency', currency: 'THB', maximumFractionDigits: 0,
+  });
+
+  return (
+    <section className="loan-model-directory" aria-labelledby="loan-model-directory-title">
+      <h2 id="loan-model-directory-title">{model ? copy.related : copy.popular}</h2>
+      <ul className="site-tools-grid">
+        {models.map(({ slug, name, priceThb }) => (
+          <li key={slug}>
+            <a className="loan-model-link" href={`/loan-calculator/${slug}${query}`}>
+              <span>{name}</span>
+              <span>{money.format(priceThb)}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+      {model && <a className="site-text-link" href={`/loan-calculator${query}`}>{copy.back}</a>}
+    </section>
   );
 }

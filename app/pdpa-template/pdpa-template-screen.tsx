@@ -27,7 +27,6 @@ export default function PdpaTemplateScreen({ initialLang }: { initialLang: Local
       onLanguageChange={change}
       copy={copy}
       utmSource="seo_pdpa"
-      links={[['/calculator', copy.calculator], ['/loan-calculator', copy.loan]]}
     >
       <section className="calculator-inputs pdpa-fields-panel" aria-labelledby="pdpa-form-title">
         <h2 id="pdpa-form-title">{copy.formTitle}</h2>

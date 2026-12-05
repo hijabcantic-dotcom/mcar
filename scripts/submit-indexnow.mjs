@@ -1,7 +1,13 @@
 import pages from '../lib/sitemap-pages.json' with { type: 'json' };
 
 const origin = new URL('https://mechanichead.com');
-const urlList = pages.flatMap(({ path }) => ['', '?lang=en', '?lang=zh'].map((query) => new URL(path + query, origin).href));
+const locales = ['th', 'en', 'zh'];
+// Use the sitemap registry so model landing pages are included alongside the tools.
+const urlList = pages.flatMap(({ path }) => locales.map((lang) => {
+  const url = new URL(path, origin);
+  if (lang !== 'th') url.searchParams.set('lang', lang);
+  return url.href;
+}));
 
 if (process.argv.includes('--dry-run')) {
   console.log(JSON.stringify({ host: origin.hostname, urlList }, null, 2));

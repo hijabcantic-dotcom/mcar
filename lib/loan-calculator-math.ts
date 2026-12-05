@@ -52,13 +52,15 @@ export function calculateThaiCarLoan(input: LoanInput) {
   return { input: clamped, downPaymentThb, principalThb, totalInterestThb, monthlyBeforeVatThb, monthlyVatThb, monthlyInstallmentThb, totalPaymentWithVatThb };
 }
 
-const vatStatus = {
+export const vatStatus = {
   th: { included: 'รวม VAT 7%', excluded: 'ไม่รวม VAT 7%' },
   zh: { included: '含 7% VAT', excluded: '不含 7% VAT' },
   en: { included: 'including 7% VAT', excluded: 'excluding 7% VAT' },
 };
 
-export function buildLoanQuoteText(lang: Locale, result: ReturnType<typeof calculateThaiCarLoan>): string {
+export type LoanQuoteMeta = { dealerName?: string; modelName?: string };
+
+export function buildLoanQuoteText(lang: Locale, result: ReturnType<typeof calculateThaiCarLoan>, meta?: LoanQuoteMeta): string {
   const copy = loanCalculatorCopy[lang];
   const { carPriceThb, downPaymentPct, termMonths, annualFlatRatePct, includeVat7 } = result.input;
   const number = new Intl.NumberFormat(lang, { maximumFractionDigits: 20 });
@@ -66,6 +68,7 @@ export function buildLoanQuoteText(lang: Locale, result: ReturnType<typeof calcu
   const status = includeVat7 ? vatStatus[lang].included : vatStatus[lang].excluded;
 
   return [
+    ...[meta?.dealerName?.trim(), meta?.modelName?.trim()].filter(Boolean),
     copy.resultsTitle,
     `${copy.priceLabel}: ${number.format(carPriceThb)}`,
     `${copy.downAmountLabel}: ${money.format(result.downPaymentThb)} (${number.format(downPaymentPct)}%)`,

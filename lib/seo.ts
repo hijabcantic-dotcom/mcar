@@ -4,7 +4,7 @@ import { guideCopy } from './guide-copy';
 import { loanCalculatorCopy } from './loan-calculator-copy';
 import { pdpaCopy } from './pdpa-template-copy';
 import { recruitmentCopy } from './recruitment-copy';
-import { siteCopy } from './site-copy';
+import { publicGrowthCopy, siteCopy } from './site-copy';
 import type { Locale } from './types';
 
 export const SITE_ORIGIN = 'https://mechanichead.com';
@@ -17,6 +17,7 @@ const SCHEMA_CONTEXT = 'https://schema.org';
 const paths = {
   home: '/',
   pilot: '/pilot',
+  demo: '/demo',
   guide: '/guide',
   calculator: '/calculator',
   loanCalculator: '/loan-calculator',
@@ -93,6 +94,7 @@ const pageCopy: Record<PublicPage, Record<Locale, { title: string; description: 
       description: '免费测算泰国二手车行与新能源展厅因漏跟进造成的月度毛利损失，并一键下载无乱码中泰英客户跟进与试驾预约 Excel 模板。',
     },
   },
+  demo: toolPageCopy(publicGrowthCopy),
   loanCalculator: toolPageCopy(loanCalculatorCopy),
   pdpaTemplate: toolPageCopy(pdpaCopy),
   privacy: {
@@ -304,22 +306,10 @@ function toolJsonLd(
   lang: Locale,
   { faqQ, faqA }: { faqQ: readonly string[]; faqA: readonly string[] },
 ) {
-  const { title, description } = pageCopy[page][lang];
-  const url = pageUrl(page, lang);
-
   return {
     '@context': SCHEMA_CONTEXT,
     '@graph': [
-      {
-        '@type': 'WebApplication',
-        name: title,
-        description,
-        url,
-        inLanguage: languageTags[lang],
-        applicationCategory: 'BusinessApplication',
-        operatingSystem: 'Web browser',
-        offers: { '@type': 'Offer', price: '0', priceCurrency: 'THB' },
-      },
+      webApplication(page, lang),
       faqPage(faqQ.map((question, index) => ({ question, answer: faqA[index] })), lang),
       breadcrumbs(page, lang),
     ],
@@ -371,5 +361,26 @@ export function termsJsonLd(lang: Locale) {
         inLanguage: languageTags[lang],
       },
     ],
+  };
+}
+
+function webApplication(page: 'demo' | 'calculator' | 'loanCalculator' | 'pdpaTemplate', lang: Locale) {
+  const { title, description } = pageCopy[page][lang];
+  return {
+    '@type': 'WebApplication',
+    name: title,
+    description,
+    url: pageUrl(page, lang),
+    inLanguage: languageTags[lang],
+    applicationCategory: 'BusinessApplication',
+    operatingSystem: 'Web browser',
+    offers: { '@type': 'Offer', price: '0', priceCurrency: 'THB' },
+  };
+}
+
+export function demoJsonLd(lang: Locale) {
+  return {
+    '@context': SCHEMA_CONTEXT,
+    '@graph': [webApplication('demo', lang), breadcrumbs('demo', lang)],
   };
 }

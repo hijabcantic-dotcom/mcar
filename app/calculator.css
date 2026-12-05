@@ -409,3 +409,5 @@
   color: var(--apple-ink);
   font: inherit;
 }
+
+.calculator-trial .site-cta-row { margin-top: 16px; gap: 12px; }

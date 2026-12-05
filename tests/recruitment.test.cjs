@@ -19,7 +19,7 @@ async function fixture(t){
  const out=fs.mkdtempSync(path.resolve('work/recruitment-qa-'));
  const sql=new DatabaseSync(':memory:');
  const envKeys=['CRM_MAIL_SETTINGS_KEY','CRM_PUBLIC_ORIGIN','RESEND_API_KEY','CRM_EMAIL_FROM',
-  'CRM_OWNER_EMAIL','CRM_PILOT_NOTIFY_EMAIL','CRM_SUPPORT_LINE_URL','CRM_SUPPORT_EMAIL','CRM_GA_MEASUREMENT_ID','CRM_GSC_VERIFICATION'];
+  'CRM_OWNER_EMAIL','CRM_PILOT_NOTIFY_EMAIL','CRM_NOTIFY_WEBHOOK_URL','CRM_SUPPORT_LINE_URL','CRM_SUPPORT_EMAIL','CRM_GA_MEASUREMENT_ID','CRM_GSC_VERIFICATION'];
  const previousEnv=Object.fromEntries(envKeys.map(key=>[key,process.env[key]]));
  t.after(()=>{
   for(const key of envKeys){
@@ -56,7 +56,7 @@ async function fixture(t){
  process.env.CRM_PUBLIC_ORIGIN='https://mechanichead.com';
  fs.writeFileSync(path.join(out,'package.json'),'{"type":"module"}');
  fs.writeFileSync(path.join(out,'fixtures.js'),'export const getDatabase=()=>globalThis.__mcarRecruitmentTest.DB;');
- transpileLib(out,['server','client-network','account-auth','recruitment-server','pilot-funnel','analytics','business','dealer-workflow','form-draft','customer-edit','intake-shared','intake-server','line-service','mail-service','mail-crypto','mail-template','pilot-backups','site-config']);
+ transpileLib(out,['server','client-network','account-auth','recruitment-server','inquiry-notify','pilot-funnel','analytics','business','dealer-workflow','form-draft','customer-edit','intake-shared','intake-server','line-service','mail-service','mail-crypto','mail-template','pilot-backups','site-config']);
  globalThis.__mcarRecruitmentTest={DB:db};
  const {handle}=await import(path.join(out,'server.js'));
  const now=Date.now(),baseline=JSON.stringify({employees:[{id:'s1',name:'Sales',active:true}],leads:[{id:'original-lead'}],invoices:[{id:'original-invoice'}]});
@@ -70,7 +70,7 @@ async function fixture(t){
  };
  const owner=makeSession('manager','manager',null),sales=makeSession('sales','sales','s1'),outsider=makeSession('outside',null,null);
  const origin='https://mechanichead.com',route='recruit/applications';
- const request=(target,method,body,cookie='',requestOrigin=origin,ip='192.0.2.10')=>handle(new Request(origin+'/api/'+target,{method,headers:{cookie,Origin:requestOrigin,'Content-Type':'application/json','x-vercel-forwarded-for':ip},body:body===undefined?undefined:JSON.stringify(body)}),target);
+ const request=(target,method,body,cookie='',requestOrigin=origin,ip='192.0.2.10',afterResponse)=>handle(new Request(origin+'/api/'+target,{method,headers:{cookie,Origin:requestOrigin,'Content-Type':'application/json','x-vercel-forwarded-for':ip},body:body===undefined?undefined:JSON.stringify(body)}),target,afterResponse);
  const api=(method,body,cookie='',suffix='',requestOrigin=origin,ip='192.0.2.10')=>request(route+suffix,method,body,cookie,requestOrigin,ip);
  const application={requestId:randomUUID(),dealership:'โชว์รูมทดสอบ',city:'กรุงเทพฯ',contactName:'ทดสอบ',email:'Dealer@Example.invalid',phone:'+66 81 000 0000',kind:'used',teamSize:'2-3',enquiries:'30-100',tools:'表格和聊天',goal:'Record follow-ups',feedback:true,privacy:true,locale:'th',website:''};
  return {api,request,sql,db,out,application,owner,sales,outsider,baseline};
@@ -155,6 +155,34 @@ test('public applications are durable, replay-safe and isolated from dealership 
   }
   assert.equal(sql.prepare('SELECT count(*) AS n FROM crm_auth_accounts').get().n,3);
   assert.deepEqual({...sql.prepare('SELECT revision,data FROM crm_workspaces').get()},{revision:42,data:baseline});
+});
+
+test('quick inquiry reuses the pilot inbox, consent checks and idempotent receipt', async t => {
+ const {request,sql,baseline}=await fixture(t);
+ process.env.CRM_NOTIFY_WEBHOOK_URL='https://open.feishu.cn/hook';
+ const queued=[];
+ const webhook=t.mock.method(globalThis,'fetch',async()=>new Response(null,{status:204}));
+ const inquiry={requestId:randomUUID(),name:'Mali',email:'Mali@example.invalid',phone:'@mali',
+  message:'Can you call me on LINE?',locale:'en',pagePath:'/demo',website:'',privacy:true};
+ const send=(body,origin)=>request('recruit/inquiry','POST',body,'',origin,undefined,task=>queued.push(task));
+ assert.equal((await send(inquiry,'https://other.example')).status,403);
+ for(const fields of [{privacy:false},{website:'bot'},{locale:'ja'},{pagePath:'//other.example'},{message:' '}]){
+  assert.equal((await send({...inquiry,...fields})).status,400);
+ }
+ for(let i=0;i<2;i++){
+  const response=await send(inquiry);
+  assert.equal(response.status,200);
+  assert.deepEqual(await response.json(),{id:inquiry.requestId,received:true});
+ }
+ const result=sql.prepare('SELECT dealership,city,tools,goal,email,phone,utm_source,utm_medium,utm_campaign FROM crm_pilot_applications').all();
+ assert.deepEqual(result.map(row=>({...row})),[{dealership:'Quick Web Inquiry',city:'Web Inquiry',tools:'web_widget',
+  goal:inquiry.message,email:'mali@example.invalid',phone:'@mali',utm_source:'web_widget',utm_medium:'quick_inquiry',utm_campaign:'/demo'}]);
+ assert.equal((await send({...inquiry,message:'Changed request'})).status,409);
+ assert.equal(queued.length,1);
+ assert.equal(webhook.mock.callCount(),0);
+ assert.equal(await queued[0](),true);
+ assert.match(JSON.parse(webhook.mock.calls[0].arguments[1].body).content.text,/New web inquiry/);
+ assert.deepEqual({...sql.prepare('SELECT revision,data FROM crm_workspaces').get()},{revision:42,data:baseline});
 });
 
 test('public funnel records Bangkok daily counts and returns only 30 days to managers',async t=>{

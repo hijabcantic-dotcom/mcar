@@ -28,6 +28,21 @@ export function applicationInput(p:Record<string,unknown>){
 }
 export type PilotApplication=ReturnType<typeof applicationInput>;
 
+export function inquiryApplicationInput(p: Record<string, unknown>) {
+ const dealership = clean(p.dealership === undefined ? '' : p.dealership, 120, false);
+ const phone = clean(p.phone === undefined ? '' : p.phone, 40, false);
+ const pagePath = clean(p.pagePath === undefined ? '' : p.pagePath, 100, false);
+ if (!['th', 'en', 'zh'].some(locale => locale === p.locale)
+   || (pagePath && !/^\/(?!\/)[a-zA-Z0-9/_-]*$/.test(pagePath))) fail('APPLICATION_INPUT', 400);
+ return {
+  requestId: p.requestId, contactName: p.name, email: p.email, phone, locale: p.locale,
+  website: p.website, privacy: p.privacy, dealership: dealership || 'Quick Web Inquiry',
+  city: 'Web Inquiry', kind: 'both', teamSize: '2-3', enquiries: 'unknown', tools: 'web_widget',
+  goal: clean(p.message, 700), feedback: true, utmSource: attribution(p.utmSource) || 'web_widget',
+  utmMedium: 'quick_inquiry', utmCampaign: pagePath || 'sitewide',
+ };
+}
+
 export async function submitApplication(db:Database,r:Request,p:Record<string,unknown>,secret:string){
  const application=applicationInput(p),now=Date.now();
  const {requestId,locale,utmSource,utmMedium,utmCampaign,...v}=application;

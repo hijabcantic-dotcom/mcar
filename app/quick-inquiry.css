@@ -1,0 +1,53 @@
+.mcar-site .inquiry-trigger {
+  position: fixed;
+  z-index: 26;
+  right: max(16px, env(safe-area-inset-right));
+  bottom: max(16px, env(safe-area-inset-bottom));
+  min-height: 44px;
+  padding: 10px 16px;
+  font-size: 14px;
+  box-shadow: 0 5px 18px #00397038;
+}
+
+.mcar-site.inquiry-dialog {
+  position: fixed;
+  overflow: auto;
+  overscroll-behavior: contain;
+  max-height: calc(100dvh - 24px);
+  max-width: min(480px, calc(100% - 24px));
+  border: 1px solid var(--apple-border);
+  border-radius: var(--r-card);
+  box-shadow: var(--shadow-device);
+  padding: clamp(17px, 4vw, 26px);
+  gap: 10px;
+}
+
+.inquiry-dialog h2 { padding-right: 42px; font-size: 22px; font-weight: 650; line-height: 1.3; }
+.inquiry-dialog h2 + p { color: var(--apple-ink-secondary); font-size: 14px; }
+.inquiry-dialog .inquiry-close {
+  position: absolute; top: 12px; right: 12px; display: grid; place-items: center;
+  min-width: 40px; min-height: 40px; border-radius: 50%; background: var(--apple-bg-alt); cursor: pointer;
+}
+.inquiry-form fieldset { display: grid; gap: 10px; min-width: 0; }
+.inquiry-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.inquiry-form label:not([hidden]) { display: grid; gap: 4px; align-content: start; font-size: 14px; font-weight: 600; }
+.inquiry-form :is(input:not([type=checkbox]), textarea) {
+  width: 100%; min-width: 0; min-height: 42px; padding: 8px 10px;
+  border: 1px solid var(--apple-border-strong); border-radius: var(--r-control);
+  background: var(--apple-bg); font: inherit; font-size: 16px; font-weight: 400;
+}
+.inquiry-form textarea { resize: vertical; }
+.inquiry-form .inquiry-consent { grid-template-columns: auto 1fr; gap: 8px; font-weight: 400; }
+.inquiry-consent input { width: 18px; height: 18px; margin-top: 2px; accent-color: var(--apple-blue); }
+.inquiry-consent a { color: #0059b4; text-decoration: underline; }
+.inquiry-form .site-button { min-height: 44px; font-size: 14px; padding: 9px 16px; width: fit-content; }
+.inquiry-status:empty { display: none; }
+.inquiry-status { font-size: 14px; }
+.inquiry-status[data-status=sent] { color: var(--apple-green); }
+.inquiry-status:is([data-status=error], [data-status=limited]) { color: var(--apple-danger); }
+.inquiry-dialog .site-text-link { font-size: 14px; width: fit-content; }
+@media (max-width: 375px) { .inquiry-fields { grid-template-columns: minmax(0, 1fr); } }
+
+@media (max-width: 760px) {
+  .mcar-site:has(> .inquiry-trigger) :is(.site-footer, .calculator-footer) { padding-bottom: 72px; }
+}

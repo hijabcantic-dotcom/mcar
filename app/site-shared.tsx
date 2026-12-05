@@ -3,7 +3,7 @@ import {useCallback,useEffect,useState} from 'react';
 import {useRouter} from 'next/navigation';
 import Brand from './brand';
 import type {Locale} from '../lib/types';
-import {siteCopy} from '../lib/site-copy';
+import {publicGrowthCopy,siteCopy} from '../lib/site-copy';
 import {recruitmentCopy} from '../lib/recruitment-copy';
 
 function isLocale(value: string | null): value is Locale {
@@ -49,5 +49,30 @@ export function useSiteLanguage(initialLang: Locale = 'th', { syncMetadata = fal
   return { lang, change, c: siteCopy[lang] };
 }
 export function Language({lang,onChange}:{lang:Locale;onChange:(v:Locale)=>void}){return <select className="site-language" aria-label="Language / ภาษา / 语言" value={lang} onChange={e=>onChange(e.target.value as Locale)}><option value="th">ไทย</option><option value="en">English</option><option value="zh">中文</option></select>;}
-export function SiteHeader({lang,onChange,compact=false}:{lang:Locale;onChange:(v:Locale)=>void;compact?:boolean}){const c=siteCopy[lang];return <header className="site-nav"><div className="site-nav-inner"><a href={'/?lang='+lang} aria-label="MCar Lead"><Brand/></a>{!compact&&<nav className="site-nav-links" aria-label={c.navProduct}><a href="#product">{c.navProduct}</a><a href="#workflow">{c.navFlow}</a><a href="#team">{c.navAccess}</a><a href={'/pilot?lang='+lang}>{recruitmentCopy[lang].nav}</a></nav>}<div className="site-nav-actions"><Language lang={lang} onChange={onChange}/>{!compact&&<><a className="site-nav-login" href={'/login?lang='+lang}>{c.login}</a></>}</div></div></header>;}
+export function SiteHeader({ lang, onChange, compact = false }: {
+  lang: Locale; onChange: (value: Locale) => void; compact?: boolean;
+}) {
+  const c = siteCopy[lang];
+  const query = `?lang=${lang}`;
+  const demo = publicGrowthCopy[lang].demoNav;
+  return (
+    <header className="site-nav">
+      <div className="site-nav-inner">
+        <a href={`/${query}`} aria-label="MCar Lead"><Brand /></a>
+        {!compact && <nav className="site-nav-links" aria-label={c.navProduct}>
+          <a href="#product">{c.navProduct}</a>
+          <a href="#workflow">{c.navFlow}</a>
+          <a href="#team">{c.navAccess}</a>
+          <a className="site-nav-demo-link" href={`/demo${query}`}>{demo}</a>
+          <a href={`/pilot${query}`}>{recruitmentCopy[lang].nav}</a>
+        </nav>}
+        <div className="site-nav-actions">
+          <Language lang={lang} onChange={onChange} />
+          {!compact && <a className="site-nav-login" href={`/login${query}`}>{c.login}</a>}
+        </div>
+        {!compact && <a className="site-nav-demo-mobile" href={`/demo${query}`}>{demo}</a>}
+      </div>
+    </header>
+  );
+}
 export {authRequest} from '../lib/account-client';

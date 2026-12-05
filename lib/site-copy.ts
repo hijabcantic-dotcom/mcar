@@ -103,3 +103,35 @@ export const siteCopy={
   errors:{NETWORK:'เชื่อมต่อไม่สำเร็จ โปรดลองอีกครั้ง',BAD_INPUT:'โปรดตรวจสอบอีเมลหรือข้อมูลที่กรอก',AUTH_RATE_LIMIT:'ลองบ่อยเกินไป โปรดรอสักครู่',AUTH_CODE_INVALID:'รหัสไม่ถูกต้องหรือหมดอายุ โปรดขอรหัสใหม่',AUTH_MAIL_FAILED:'ส่งอีเมลไม่สำเร็จ โปรดลองภายหลัง',MAIL_NOT_CONFIGURED:'ยังไม่ได้ตั้งค่าอีเมล โปรดติดต่อผู้จัดการ',GOOGLE_NOT_CONFIGURED:'ยังไม่ได้ตั้งค่า Google โปรดใช้อีเมลแทน',GOOGLE_AUTH_FAILED:'เข้าสู่ระบบ Google ไม่สำเร็จ โปรดลองใหม่',GOOGLE_EMAIL_VERIFY:'โปรดยืนยันอีเมลนี้ด้วยรหัสทางอีเมล',SERVER_ERROR:'ไม่สามารถดำเนินการได้ โปรดลองภายหลัง'}}
 };
 export type SiteCopy=typeof siteCopy.en;
+export const publicGrowthCopy = {
+  th: {
+    demoNav: 'ลองเดโม', demoCta: 'ลองใช้เดโมแบบโต้ตอบ',
+    title: 'ทดลองใช้ CRM โชว์รูมรถแบบโต้ตอบ',
+    intro: 'ลองมอบหมายลีด ติดตามลูกค้า นัดทดลองขับ และดูสรุปรายเดือนด้วยข้อมูลตัวอย่าง เข้าใช้ได้ทันทีโดยไม่ต้องสมัคร',
+    tools: 'เครื่องมือฟรีสำหรับโชว์รูมรถ', toolDescriptions: [
+      'คำนวณค่างวดและดาวน์โหลดภาพใบเสนอราคาสำหรับส่งให้ลูกค้า',
+      'ประเมินยอดขายที่อาจสูญเสียและดาวน์โหลดตารางติดตามลูกค้า',
+      'ปรับข้อความแจ้งความเป็นส่วนตัวให้เหมาะกับโชว์รูมของคุณ',
+    ],
+  },
+  en: {
+    demoNav: 'Interactive demo', demoCta: 'Try the interactive demo',
+    title: 'Interactive Dealership CRM Demo',
+    intro: 'Assign leads, follow up, book test drives, and review a monthly statement with sample dealership data. No signup required.',
+    tools: 'Free dealership tools', toolDescriptions: [
+      'Estimate monthly payments and download a quote card to share with customers.',
+      'Estimate the cost of missed leads and download a follow-up spreadsheet.',
+      'Customize a privacy notice for your dealership’s customer enquiries.',
+    ],
+  },
+  zh: {
+    demoNav: '互动演示', demoCta: '试用互动演示',
+    title: '汽车经销商 CRM 互动演示',
+    intro: '用门店示例数据体验线索分配、客户跟进、试驾预约和月度对账，无需注册。',
+    tools: '车行免费工具', toolDescriptions: [
+      '测算分期月供，下载报价图片并发给客户。',
+      '估算漏跟进带来的损失，下载客户跟进表。',
+      '按门店情况定制收集客户咨询时使用的隐私告知。',
+    ],
+  },
+} as const;

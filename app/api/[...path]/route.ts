@@ -1,3 +1,4 @@
+import { after } from 'next/server';
 import { handle } from '../../../lib/server';
 
 export const dynamic='force-dynamic';
@@ -30,7 +31,7 @@ async function route(request:Request,context:Context) {
   const url=externalUrl(request);
   if (!url) return Response.json({error:'ORIGIN_REJECTED'},{status:421,headers:{'Cache-Control':'no-store'}});
   const {path}=await context.params;
-  return handle(url.href===request.url?request:new Request(url,request),path.join('/'));
+  return handle(url.href===request.url?request:new Request(url,request),path.join('/'),after);
 }
 export const GET=route;
 export const POST=route;

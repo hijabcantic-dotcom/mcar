@@ -85,6 +85,12 @@ const pilotConfirmation={
  },
 };
 
+const inquiryConfirmation = {
+ th: { title:'ได้รับข้อความของคุณแล้ว', received:'ทีม MCar Lead ได้รับข้อความของคุณแล้ว', next:'เราจะติดต่อกลับตามข้อมูลที่คุณให้ไว้' },
+ en: { title:'We received your inquiry', received:'The MCar Lead team received your message.', next:'We’ll reply using the contact details you provided.' },
+ zh: { title:'已收到您的咨询', received:'MCar Lead 团队已收到您的留言。', next:'我们会通过您提供的联系方式回复。' },
+};
+
 async function sendPilotAdminMail(db:Database,env:MailEnv,c:Config,app:PilotApplication,reference:string,fetcher:typeof fetch){
  let email=env.CRM_PILOT_NOTIFY_EMAIL?.trim() || env.CRM_OWNER_EMAIL?.trim() || '';
  if(!isEmailAddress(email)){
@@ -101,7 +107,7 @@ async function sendPilotAdminMail(db:Database,env:MailEnv,c:Config,app:PilotAppl
  if(app.utmSource || app.utmMedium || app.utmCampaign){
   fields.push(['UTM (source / medium / campaign)',[app.utmSource,app.utmMedium,app.utmCampaign].map(value=>value||'–').join(' / ')]);
  }
- const title='新体验店申请';
+ const title=app.tools==='web_widget' && app.utmMedium==='quick_inquiry' ? '新网站咨询' : '新体验店申请';
  const payload=renderNotification({
   from:c.from,email,replyTo:app.email,origin:c.origin,locale:'zh',title,fields,
   subject:`[MCar Lead] ${title} · ${app.dealership} (${app.city})`.replace(/[\r\n]+/g,' '),
@@ -112,11 +118,13 @@ async function sendPilotAdminMail(db:Database,env:MailEnv,c:Config,app:PilotAppl
 
 async function sendPilotApplicantMail(env:MailEnv,c:Config,app:PilotApplication,reference:string,fetcher:typeof fetch){
  const copy=pilotConfirmation[app.locale],{lineUrl,supportEmail}=getPublicSiteConfig(env);
+ const inquiry=app.tools==='web_widget' && app.utmMedium==='quick_inquiry';
+ const message=inquiry?inquiryConfirmation[app.locale]:copy;
  const links=[{label:copy.guide,url:`${c.origin}/guide?lang=${app.locale}`},
-  ...(lineUrl?[{label:copy.line,url:lineUrl,line:true}]:[])];
+  ...(!inquiry&&lineUrl?[{label:copy.line,url:lineUrl,line:true}]:[])];
  const payload=renderNotification({
-  from:c.from,email:app.email,replyTo:supportEmail,origin:c.origin,locale:app.locale,title:copy.title,
-  subject:'MCar Lead · '+copy.title,paragraphs:[copy.received,copy.next],fields:[[copy.reference,reference]],links,
+  from:c.from,email:app.email,replyTo:supportEmail,origin:c.origin,locale:app.locale,title:message.title,
+  subject:'MCar Lead · '+message.title,paragraphs:[message.received,message.next],fields:[[copy.reference,reference]],links,
  });
  return sendNotification(c,'mcar-pilot-applicant/'+app.requestId,payload,fetcher,AbortSignal.timeout(6000));
 }

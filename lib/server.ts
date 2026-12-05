@@ -1,18 +1,19 @@
 import { getDatabase, type Statement } from './database';
 import {currentAccount,accountStatus,requestEmailCode,verifyEmailCode,confirmEmailVerification,logoutAccount,authSettings,saveAuthSettings,startGoogle,finishGoogle,recordGoogleFailure,type AuthEnv} from './account-auth';
-import {submitApplication,applicationList,updateApplication,recordFunnelEvent} from './recruitment-server';
+import {submitApplication,applicationList,updateApplication,recordFunnelEvent,inquiryApplicationInput} from './recruitment-server';
+import {sendNotifyWebhook,type NotifyWebhookEnv} from './inquiry-notify';
 import {receiveLine,lineSettings,lineMessages} from './line-service';
 import type {IntakeItem} from './intake-shared';
 import {handleIntake,publicIntake} from './intake-server';
 import {backupStatements,listBackups,readBackup,downloadBackup,restoreBusiness} from './pilot-backups';
 import { BusinessError, emptyState, fail, mutate, projectState } from './business';
-import {mailSettingsView,saveMailSettings,insertInvitationMail,cancelInvitationMail,prepareInvitationMail,prepareTestMail,dispatchMail,receiveMailWebhook,mailSummary,latestInvitationMail,sendPilotApplicationMails,sendLeadAssignedMail,type MailEnv} from './mail-service';
+import {mailSettingsView,saveMailSettings,insertInvitationMail,cancelInvitationMail,prepareInvitationMail,prepareTestMail,dispatchMail,receiveMailWebhook,mailSummary,latestInvitationMail,sendPilotApplicationMails,sendLeadAssignedMail} from './mail-service';
 import type { Actor,BusinessState,Lead,Locale,SessionState } from './types';
 
 type Member={user_id:string;workspace_id:string;role:'manager'|'sales';employee_id:string|null;name:string;email:string;locale:Locale;active:number};
 type Workspace={id:string;name:string;owner_user_id:string;revision:number;data:string;last_mutation:string|null};
 type Identity={userId:string;displayName:string;email:string;fullName:string|null};
-const bindings=process.env as {CRM_OWNER_EMAIL?:string}&AuthEnv;
+const bindings=process.env as {CRM_OWNER_EMAIL?:string}&AuthEnv&NotifyWebhookEnv;
 const db=()=>getDatabase()||fail('DATABASE_UNAVAILABLE',503);
 const json=(data:unknown,status=200,headers:Record<string,string>={})=>Response.json(data,{status,headers:{'Cache-Control':'no-store','X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer',...headers}});
 const sha=async(v:string)=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(v)))].map(x=>x.toString(16).padStart(2,'0')).join('');
@@ -150,16 +151,21 @@ async function withInvitationMail(result:ReturnType<typeof invitationResult>,wor
   return {...result,mail:mailSummary(await dispatchMail(db(),bindings,job.id))};
  }catch(e){return {...result,mail:{status:'failed',code:e instanceof BusinessError?e.code:'MAIL_STATUS_UNAVAILABLE',id:null,nextAttemptAt:0,updatedAt:Date.now()}};}
 }
-export async function handle(r:Request,path:string){try{
+export async function handle(r:Request,path:string,afterResponse:(task:()=>Promise<unknown>)=>void=(task)=>{void task();}){try{
  if(path.startsWith('line/webhook/')&&r.method==='POST')return json(await receiveLine(db(),bindings,r,path.slice(13)));
  if(path==='mail/webhook'&&r.method==='POST')return json(await receiveMailWebhook(db(),bindings,r));
  if(path==='health'&&r.method==='GET'){await db().prepare('SELECT id FROM crm_workspaces LIMIT 1').first();return json({ok:true,database:'libSQL'});}
  secureWrite(r);
  if(path==='recruit/events'&&r.method==='POST')return json(await recordFunnelEvent(db(),await input(r,2048)));
- if(path==='recruit/applications'&&r.method==='POST'){
-  const database=db();
-  const result=await submitApplication(database,r,await input(r,12000),bindings.CRM_MAIL_SETTINGS_KEY||'');
-  if(result.created)await sendPilotApplicationMails(database,bindings,result.application).catch(()=>{});
+ if((path==='recruit/applications'||path==='recruit/inquiry')&&r.method==='POST'){
+  const database=db(), inquiry=path==='recruit/inquiry';
+  const payload=await input(r,inquiry?8192:12000);
+  const result=await submitApplication(database,r,inquiry?inquiryApplicationInput(payload):payload,bindings.CRM_MAIL_SETTINGS_KEY||'');
+  if(result.created){
+   const application=result.application;
+   afterResponse(()=>sendNotifyWebhook(bindings,{...application,type:inquiry?'web_inquiry':'pilot_application'}));
+   await sendPilotApplicationMails(database,bindings,application).catch(()=>{});
+  }
   return json({id:result.id,received:true});
  }
  if(path.startsWith('intake/public/'))return json(await publicIntake(db(),r,path.slice(14),r.method==='POST'?await input(r):undefined));

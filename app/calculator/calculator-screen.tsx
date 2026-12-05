@@ -3,6 +3,8 @@
 import { useState } from 'react';
 import { ArrowRight, ChevronDown, Download, FileSpreadsheet, LockKeyhole, Smartphone, UsersRound } from 'lucide-react';
 import Brand from '../brand';
+import QuickInquiryWidget from '../quick-inquiry-widget';
+import { publicGrowthCopy } from '../../lib/site-copy';
 import SeoToolLinks from '../seo-tool-links';
 import { Language, useSiteLanguage } from '../site-shared';
 import { calculatorCopy } from '../../lib/calculator-copy';
@@ -160,7 +162,10 @@ export default function CalculatorScreen({ initialLang }: { initialLang: Locale 
           </section>
         </div>
         <div className="calculator-trial">
-          <a className="site-button" href={pilotUrl}>{copy.ctaPrimary}<ArrowRight size={18} aria-hidden="true" /></a>
+          <div className="site-cta-row">
+            <a className="site-button" href={pilotUrl}>{copy.ctaPrimary}<ArrowRight size={18} aria-hidden="true" /></a>
+            <a className="site-button site-button-secondary" href={`/demo${localeQuery}`}>{publicGrowthCopy[lang].demoCta}</a>
+          </div>
           <p>{copy.ctaNote}</p>
         </div>
 
@@ -218,6 +223,7 @@ export default function CalculatorScreen({ initialLang }: { initialLang: Locale 
           </nav>
         </div>
       </footer>
+      <QuickInquiryWidget lang={lang} />
     </div>
   );
 }

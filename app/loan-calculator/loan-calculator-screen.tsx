@@ -1,6 +1,8 @@
 'use client';
 
 import { useState } from 'react';
+import { Download } from 'lucide-react';
+import { buildLoanQuoteCardData, buildLoanQuoteCardFilename, renderLoanQuoteCardPng } from '../../lib/loan-quote-card';
 import { loanCalculatorCopy } from '../../lib/loan-calculator-copy';
 import { buildLoanQuoteText, calculateThaiCarLoan, DEFAULT_LOAN_INPUT, LOAN_LIMITS } from '../../lib/loan-calculator-math';
 import type { Locale } from '../../lib/types';
@@ -81,7 +83,25 @@ export default function LoanCalculatorScreen({ initialLang }: { initialLang: Loc
   const { lang, change } = useSiteLanguage(initialLang, { syncMetadata: true });
   const copy = loanCalculatorCopy[lang];
   const [input, setInput] = useState(DEFAULT_LOAN_INPUT);
+  const [meta, setMeta] = useState({ dealerName: '', modelName: '' });
+  const [download, setDownload] = useState<{ quote: string; ok: boolean } | null>(null);
   const result = calculateThaiCarLoan(input);
+  const quote = buildLoanQuoteText(lang, result, meta);
+
+  function downloadCard() {
+    try {
+      const canvas = document.createElement('canvas');
+      const link = document.createElement('a');
+      link.href = renderLoanQuoteCardPng(canvas, buildLoanQuoteCardData(lang, result, meta));
+      link.download = buildLoanQuoteCardFilename(meta.modelName);
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      setDownload({ quote, ok: true });
+    } catch {
+      setDownload({ quote, ok: false });
+    }
+  }
   const numbers = new Intl.NumberFormat(lang);
   const currency = new Intl.NumberFormat(lang, {
     style: 'currency',
@@ -111,6 +131,16 @@ export default function LoanCalculatorScreen({ initialLang }: { initialLang: Loc
               value={result.input[field]}
               onChange={(value) => setInput((previous) => ({ ...previous, [field]: value }))}
             />
+          ))}
+        </div>
+        <div className="loan-quote-inputs">
+          {(['dealerName', 'modelName'] as const).map((field) => (
+            <label key={field}>{copy[field]}
+              <input value={meta[field]} maxLength={80} onChange={(event) => {
+                const value = event.currentTarget.value;
+                setMeta((previous) => ({ ...previous, [field]: value }));
+              }} />
+            </label>
           ))}
         </div>
         <label className="loan-vat">
@@ -149,7 +179,14 @@ export default function LoanCalculatorScreen({ initialLang }: { initialLang: Loc
             <dd>{currency.format(result.monthlyVatThb)}</dd>
           </div>
         </dl>
-        <SeoToolCopyAction text={buildLoanQuoteText(lang, result)} label={copy.copyBtn} success={copy.copiedMsg} />
+        <SeoToolCopyAction text={quote} label={copy.copyBtn} success={copy.copiedMsg}>
+          <button className="site-button site-button-secondary loan-download" type="button" onClick={downloadCard}>
+            <Download size={17} aria-hidden="true" />{copy.downloadPng}
+          </button>
+        </SeoToolCopyAction>
+        <p className="seo-tool-copy-status loan-download-status" role="status">
+          {download?.quote === quote && (download.ok ? copy.downloaded : copy.downloadError)}
+        </p>
       </section>
     </SeoToolScreen>
   );

@@ -3,7 +3,7 @@
 import { useRef, useState, type FormEvent } from 'react';
 import { ArrowRight, MessageCircle, X } from 'lucide-react';
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogTitle, DialogTrigger } from '../components/ui/dialog';
-import { readAttribution } from '../lib/analytics';
+import { captureAttribution, readAttribution, trackEvent } from '../lib/analytics';
 import { inquiryCopy } from '../lib/inquiry-copy';
 import type { Locale } from '../lib/types';
 import './quick-inquiry.css';
@@ -44,6 +44,7 @@ export default function QuickInquiryWidget({ lang }: { lang: Locale }) {
     attempt.current = { key, id: requestId };
     setStatus('sending');
     try {
+      captureAttribution();
       const utmSource = new URLSearchParams(location.search).get('utm_source')?.trim() || readAttribution().utm_source;
       const response = await fetch('/api/recruit/inquiry', {
         method: 'POST',
@@ -57,6 +58,7 @@ export default function QuickInquiryWidget({ lang }: { lang: Locale }) {
       }
       attempt.current = null;
       setStatus('sent');
+      trackEvent('inquiry_submit_success', { lang });
     } catch {
       setStatus('error');
     }

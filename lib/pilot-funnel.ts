@@ -5,6 +5,9 @@ export const pilotFunnelEvents = [
   'pilot_line_click',
   'pilot_form_start',
   'pilot_submit_success',
+  'demo_view',
+  'quote_png_download',
+  'inquiry_submit_success',
 ] as const;
 
 export type PilotFunnelEvent = typeof pilotFunnelEvents[number];

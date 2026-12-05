@@ -126,3 +126,31 @@
 @media (max-width: 540px) {
   .site-tools-grid { grid-template-columns: minmax(0, 1fr); }
 }
+
+.referral-card, .referral-banner {
+  padding: 14px 16px;
+  border: 1px solid var(--apple-border);
+  border-radius: var(--r-card);
+  background: var(--apple-bg-alt);
+  overflow-wrap: anywhere;
+}
+.referral-card { display: grid; gap: 8px; margin-block: 16px; text-align: start; }
+.referral-banner { margin-block: 12px; }
+.referral-card h3, .referral-card p, .referral-banner p { margin: 0; }
+.referral-card label, .referral-banner strong { font-weight: 600; }
+.referral-card input, .referral-card textarea {
+  width: 100%;
+  min-width: 0;
+  padding: 8px 10px;
+  border: 1px solid #b5bdc7;
+  border-radius: var(--r-control);
+  background: #fff;
+  color: #1d1d1f;
+}
+.referral-card .referral-hint, .referral-card [role="status"] { font-size: .875rem; }
+.referral-card [role="status"]:empty { margin-top: -8px; }
+.referral-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.referral-actions .site-button { min-height: 44px; padding: 8px 14px; font-size: .875rem; }
+.referral-actions button:disabled { opacity: .55; cursor: default; }
+
+@media print { .guide-main .referral-card { display: none; } }

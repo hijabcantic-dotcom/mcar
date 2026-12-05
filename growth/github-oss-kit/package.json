@@ -1,0 +1,13 @@
+{
+  "name": "thai-car-loan-vat-calculator",
+  "version": "1.0.0",
+  "description": "Zero-dependency Thai flat-rate vehicle finance and transfer fee estimators",
+  "type": "module",
+  "exports": "./index.mjs",
+  "files": ["index.mjs", "test.mjs", "templates/thai-dealer-lead-tracker.csv"],
+  "license": "MIT",
+  "engines": { "node": ">=18" },
+  "scripts": { "test": "node --test test.mjs" },
+  "homepage": "https://mechanichead.com/loan-calculator",
+  "keywords": ["thailand", "car-finance", "flat-rate", "vat", "transfer-fee"]
+}

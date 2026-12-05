@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { captureAttribution, trackEvent } from '../../lib/analytics';
 import { Download } from 'lucide-react';
 import { buildLoanQuoteCardData, buildLoanQuoteCardFilename, renderLoanQuoteCardPng } from '../../lib/loan-quote-card';
 import { loanCalculatorCopy } from '../../lib/loan-calculator-copy';
@@ -101,6 +102,8 @@ export default function LoanCalculatorScreen({ initialLang, model }: { initialLa
       link.click();
       link.remove();
       setDownload({ quote, ok: true });
+      captureAttribution();
+      trackEvent('quote_png_download', { lang });
     } catch {
       setDownload({ quote, ok: false });
     }

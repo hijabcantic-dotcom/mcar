@@ -1,5 +1,8 @@
 'use client';
 
+import ReferralCard from '../referral-card';
+import {referralCodeForDealership} from '../../lib/referral';
+import {referralCopy} from '../../lib/referral-copy';
 import SeoToolLinks from '../seo-tool-links';
 import {
   useEffect, useRef, useState,
@@ -164,11 +167,12 @@ function PilotPreview({c, site, lang}: {c: RecruitmentCopy; site: SiteCopy; lang
   );
 }
 
-export default function PilotRecruitment({initialLang, lineUrl, supportEmail, invitedDealer = ''}: {
+export default function PilotRecruitment({initialLang, lineUrl, supportEmail, invitedDealer = '', referralCode = ''}: {
   initialLang: Locale;
   lineUrl: string;
   supportEmail: string;
   invitedDealer?: string;
+  referralCode?: string;
 }) {
   const {lang, change, c: site} = useSiteLanguage(initialLang, {syncMetadata: true});
   const c = recruitmentCopy[lang];
@@ -176,7 +180,8 @@ export default function PilotRecruitment({initialLang, lineUrl, supportEmail, in
   const [pending, setPending] = useState<Submission | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
-  const [received, setReceived] = useState('');
+  const [receipt, setReceipt] = useState<{id: string; dealership: string} | null>(null);
+  const received = receipt?.id ?? '';
   const [checked, setChecked] = useState<Partial<Record<Field, boolean>>>({});
   const [outsideApplication, setOutsideApplication] = useState(false);
   const [copyState, setCopyState] = useState<'copied' | 'copyFailed' | ''>('');
@@ -306,7 +311,7 @@ export default function PilotRecruitment({initialLang, lineUrl, supportEmail, in
       if (result.id !== submission.requestId || result.received !== true) throw new ApiError('NETWORK', true);
       clearFormDraft(tabStorage(), draftKey);
       setPending(null);
-      setReceived(result.id);
+      setReceipt({id: result.id, dealership: submission.dealership});
       trackEvent('pilot_submit_success', {lang});
     } catch (e) {
       const problem = e instanceof ApiError ? e : new ApiError('NETWORK', true);
@@ -453,7 +458,7 @@ export default function PilotRecruitment({initialLang, lineUrl, supportEmail, in
               ))}
             </aside>
             <section className="recruit-form-card" id="application" ref={applicationRef} aria-labelledby="application-title">
-              {received ? (
+              {receipt ? (
                 <div className="recruit-success" ref={successRef} tabIndex={-1}>
                   <CheckCircle2 size={42} aria-hidden="true"/>
                   <h2 id="application-title">{c.success}</h2>
@@ -479,11 +484,18 @@ export default function PilotRecruitment({initialLang, lineUrl, supportEmail, in
                     )}
                     <a className="site-text-link" href={'/?lang=' + lang}>{c.home}</a>
                   </div>
+                  <ReferralCard lang={lang} initialCode={referralCodeForDealership(receipt.dealership)} />
                 </div>
               ) : (
                 <>
                   <h2 id="application-title">{c.formTitle}</h2>
                   <p className="recruit-form-intro">{c.formIntro}</p>
+                  {referralCode ? (
+                    <aside className="referral-banner">
+                      <strong>{referralCopy[lang].banner} · <bdi>{referralCode}</bdi></strong>
+                      <p>{referralCopy[lang].offer}</p>
+                    </aside>
+                  ) : null}
                   <form
                     onSubmit={submit} noValidate aria-busy={busy}
                     onPointerDownCapture={interact} onKeyDownCapture={interact} onChangeCapture={interact}

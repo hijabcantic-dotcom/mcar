@@ -1,7 +1,9 @@
 'use client';
 
-import { useEffect, useReducer, useState, type Dispatch } from 'react';
+import { useEffect, useReducer, useRef, useState, type Dispatch } from 'react';
 import { ArrowRight, LayoutDashboard, RotateCcw, ShieldCheck, Smartphone } from 'lucide-react';
+import { captureAttribution, trackEvent } from '../../lib/analytics';
+import ReferralCard from '../referral-card';
 import { demoAreaCopy, demoCopy } from '../../lib/demo-copy';
 import {
   DEMO_STORAGE_KEY, createDemoState, demoMonth, demoMonthlyStatement, demoReducer, demoSalespeople,
@@ -95,6 +97,14 @@ export default function DemoScreen({ initialLang, period }: { initialLang: Local
   }, null);
   const state = saved ?? createDemoState(period);
   const manager = role === 'manager';
+  const viewed = useRef(false);
+
+  useEffect(() => {
+    if (viewed.current) return;
+    viewed.current = true;
+    captureAttribution();
+    trackEvent('demo_view', { lang });
+  }, [lang]);
 
   useEffect(() => {
     let restored = null;
@@ -193,6 +203,7 @@ export default function DemoScreen({ initialLang, period }: { initialLang: Local
           <a className="site-button" href={pilotUrl}>{copy.pilot}<ArrowRight size={18} aria-hidden="true" /></a>
           <a className="site-text-link" href={`/?lang=${lang}`}>{copy.home}</a>
         </div>
+        <ReferralCard lang={lang} />
       </main>
       <QuickInquiryWidget lang={lang} />
     </div>

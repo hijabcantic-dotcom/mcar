@@ -56,7 +56,7 @@ async function fixture(t){
  process.env.CRM_PUBLIC_ORIGIN='https://mechanichead.com';
  fs.writeFileSync(path.join(out,'package.json'),'{"type":"module"}');
  fs.writeFileSync(path.join(out,'fixtures.js'),'export const getDatabase=()=>globalThis.__mcarRecruitmentTest.DB;');
- transpileLib(out,['server','client-network','account-auth','recruitment-server','inquiry-notify','pilot-funnel','analytics','business','dealer-workflow','form-draft','customer-edit','intake-shared','intake-server','line-service','mail-service','mail-crypto','mail-template','pilot-backups','site-config']);
+ transpileLib(out,['server','client-network','account-auth','recruitment-server','inquiry-notify','pilot-funnel','analytics','referral','business','dealer-workflow','form-draft','customer-edit','intake-shared','intake-server','line-service','mail-service','mail-crypto','mail-template','pilot-backups','site-config']);
  globalThis.__mcarRecruitmentTest={DB:db};
  const {handle}=await import(path.join(out,'server.js'));
  const now=Date.now(),baseline=JSON.stringify({employees:[{id:'s1',name:'Sales',active:true}],leads:[{id:'original-lead'}],invoices:[{id:'original-invoice'}]});
@@ -191,7 +191,7 @@ test('public funnel records Bangkok daily counts and returns only 30 days to man
  const {request,api,sql,owner,sales}=await fixture(t);
  const track=(event,lang,utmSource,origin)=>request('recruit/events','POST',{event,lang,utmSource},'',origin);
  const getFunnel=async ()=>(await (await api('GET',undefined,owner)).json()).funnel;
- assert.deepEqual(await getFunnel(),{days:30,totals:{pilot_view:0,pilot_video_play:0,pilot_cta_click:0,pilot_line_click:0,pilot_form_start:0,pilot_submit_success:0},bySource:[]});
+ assert.deepEqual(await getFunnel(),{days:30,totals:{pilot_view:0,pilot_video_play:0,pilot_cta_click:0,pilot_line_click:0,pilot_form_start:0,pilot_submit_success:0,demo_view:0,quote_png_download:0,inquiry_submit_success:0},bySource:[]});
  assert.equal((await track('unknown','en','search')).status,400);
  assert.equal((await track('pilot_view','en','search','https://other.example')).status,403);
  const repeated=await Promise.all(Array.from({length:4},()=>track('pilot_view','en','search')));
@@ -206,6 +206,7 @@ test('public funnel records Bangkok daily counts and returns only 30 days to man
  for(const [event,lang,source] of [
   ['pilot_view','zh','search'],['pilot_form_start','th','search'],['pilot_submit_success','th','search'],
   ['pilot_line_click','wrong','wrong@example.invalid'],['pilot_video_play',undefined,'search\n'],['pilot_cta_click','en','search'],
+  ['demo_view','en','tools'],['quote_png_download','th','tools'],['inquiry_submit_success','zh','tools'],
  ])assert.equal((await track(event,lang,source)).status,200);
  const direct=sql.prepare("SELECT event,lang,utm_source FROM crm_pilot_funnel_daily WHERE utm_source='direct' ORDER BY event").all();
  assert.deepEqual(direct.map(row=>({...row})),[
@@ -217,7 +218,7 @@ test('public funnel records Bangkok daily counts and returns only 30 days to man
  }
  assert.equal((await api('GET',undefined,sales)).status,403);
  assert.deepEqual(await getFunnel(),{
-  days:30,totals:{pilot_view:8,pilot_video_play:1,pilot_cta_click:1,pilot_line_click:1,pilot_form_start:1,pilot_submit_success:1},
+  days:30,totals:{pilot_view:8,pilot_video_play:1,pilot_cta_click:1,pilot_line_click:1,pilot_form_start:1,pilot_submit_success:1,demo_view:1,quote_png_download:1,inquiry_submit_success:1},
   bySource:[{source:'search',views:5,starts:1,submits:1,lineClicks:0},
    {source:'other',views:3,starts:0,submits:0,lineClicks:0},{source:'direct',views:0,starts:0,submits:0,lineClicks:1}],
  });

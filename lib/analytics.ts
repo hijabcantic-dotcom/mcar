@@ -1,5 +1,7 @@
 import { isPilotFunnelEvent, isPilotUtmSource } from './pilot-funnel';
 
+import { resolveReferralCode } from './referral';
+
 const attributionKey = 'mcar-utm-v1';
 const utmKeys = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term'] as const;
 type Attribution = Partial<Record<typeof utmKeys[number], string>>;
@@ -13,6 +15,17 @@ export function captureAttribution() {
     for (const key of utmKeys) {
       const value = params.get(key);
       if (value) attribution[key] = value;
+    }
+    const referralCode = resolveReferralCode(params.getAll('ref'));
+    if (referralCode) {
+      const referralCampaign = 'ref_' + referralCode;
+      if (!attribution.utm_source) {
+        attribution.utm_source = 'dealer_referral';
+        attribution.utm_medium = 'referral';
+        attribution.utm_campaign = referralCampaign;
+      } else {
+        attribution.utm_campaign ||= referralCampaign;
+      }
     }
     if (Object.keys(attribution).length) {
       window.sessionStorage.setItem(attributionKey, JSON.stringify(attribution));

@@ -10,7 +10,7 @@ const endpoint='/api/recruit/applications';
 type Status='new'|'contacted'|'selected'|'closed';
 type Application={id:string;dealership:string;contact_name:string;email:string;phone:string;city:string;kind:'used'|'new'|'both';team_size:string;enquiries:keyof typeof recruitmentCopy.en.volumes;tools:string;goal:string;locale:Locale;status:Status;version:number;created_at:number;utm_source:string;utm_medium:string;utm_campaign:string};
 type List={applications:Application[];total:number;funnel:PilotFunnel};
-const funnelMetrics=['pilot_view','pilot_video_play','pilot_line_click','pilot_form_start','pilot_submit_success'] as const;
+const funnelMetrics=['pilot_view','pilot_video_play','pilot_line_click','pilot_form_start','pilot_submit_success','demo_view','quote_png_download','inquiry_submit_success'] as const;
 export default function RecruitmentPanel({locale}:{locale:Locale}){
  const c=recruitmentCopy[locale],lock=useRef(false),[list,setList]=useState<List|null>(null),[busy,setBusy]=useState(false),[error,setError]=useState('');
  async function update(id?:string,status?:Status,version?:number){
@@ -31,7 +31,7 @@ export default function RecruitmentPanel({locale}:{locale:Locale}){
   {funnel&&<section className="pilot-funnel" aria-label={funnelTitle}>
    <h3>{funnelTitle}</h3>
    <dl className="pilot-funnel-metrics">{funnelMetrics.map(event=><div key={event}>
-    <dt>{c.funnelMetrics[event]}</dt><dd>{number.format(funnel.totals[event])}</dd>
+    <dt>{c.funnelMetrics[event]}</dt><dd>{number.format(funnel.totals[event] ?? 0)}</dd>
    </div>)}</dl>
    {funnel.bySource.length>0&&<div className="pilot-funnel-sources">
     <span>{c.funnelSources}</span>

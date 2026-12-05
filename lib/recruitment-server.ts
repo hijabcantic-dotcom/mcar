@@ -97,6 +97,7 @@ async function funnelSummary(db:Database):Promise<PilotFunnel>{
    SUM(CASE WHEN event='pilot_submit_success' THEN count ELSE 0 END) AS submits,
    SUM(CASE WHEN event='pilot_line_click' THEN count ELSE 0 END) AS lineClicks
    FROM crm_pilot_funnel_daily WHERE day BETWEEN ? AND ?
+   AND event IN ('pilot_view','pilot_video_play','pilot_cta_click','pilot_line_click','pilot_form_start','pilot_submit_success')
    GROUP BY COALESCE(NULLIF(utm_source,''),'direct') ORDER BY views DESC,source LIMIT 8`)
    .bind(start,end).all<PilotFunnel['bySource'][number]>(),
  ]);

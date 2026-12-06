@@ -2,7 +2,6 @@
 
 import { useState, type ReactNode } from 'react';
 import { ArrowRight, ChevronDown, Copy } from 'lucide-react';
-import { publicGrowthCopy } from '../lib/site-copy';
 import QuickInquiryWidget from './quick-inquiry-widget';
 import Brand from './brand';
 import SeoToolLinks from './seo-tool-links';
@@ -68,10 +67,7 @@ export function SeoToolScreen({ id, lang, onLanguageChange, copy, utmSource, cur
         <section className="calculator-trial seo-tool-cta" aria-labelledby={`${id}-cta`}>
           <h2 id={`${id}-cta`}>{copy.ctaTitle}</h2>
           <p>{copy.ctaBody}</p>
-          <div className="site-cta-row">
-            <a className="site-button" href={pilotUrl}>{copy.ctaPrimary}<ArrowRight size={18} aria-hidden="true" /></a>
-            <a className="site-button site-button-secondary" href={`/demo${query}`}>{publicGrowthCopy[lang].demoCta}</a>
-          </div>
+          <a className="site-button" href={pilotUrl}>{copy.ctaPrimary}<ArrowRight size={18} aria-hidden="true" /></a>
           <p>{copy.ctaNote}</p>
         </section>
         <section className="calculator-faq" aria-labelledby={`${id}-faq`}>

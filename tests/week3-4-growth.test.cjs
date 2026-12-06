@@ -103,7 +103,7 @@ async function main() {
       assert.match(draft.to, /\.invalid$/);
       assert.equal(draft.placeholder, true);
       assert.match(draft.body, optOut[draft.locale]);
-      assert.equal(draft.demoUrl, 'https://mechanichead.com/demo?lang=' + draft.locale);
+      assert.equal(draft.demoUrl, 'https://mechanichead.com/pilot?lang=' + draft.locale + '#preview');
     }
     assert.match(drafts[0].body, /Bang Na Electric Showroom/);
     assert.match(drafts[4].body, /For mixed stock, it’s handy/);

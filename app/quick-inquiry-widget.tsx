@@ -100,7 +100,7 @@ export default function QuickInquiryWidget({ lang }: { lang: Locale }) {
         <p className="inquiry-status" role="status" data-status={status}>
           {status !== 'idle' && copy[status]}
         </p>
-        <a className="site-text-link" href={`/demo${query}`}>{copy.demo}<ArrowRight size={16} aria-hidden="true" /></a>
+        <a className="site-text-link" href={`/pilot${query}#preview`}>{copy.demo}<ArrowRight size={16} aria-hidden="true" /></a>
       </DialogContent>
     </Dialog>
   );

@@ -3,7 +3,7 @@ import {useCallback,useEffect,useState} from 'react';
 import {useRouter} from 'next/navigation';
 import Brand from './brand';
 import type {Locale} from '../lib/types';
-import {publicGrowthCopy,siteCopy} from '../lib/site-copy';
+import {siteCopy} from '../lib/site-copy';
 import {recruitmentCopy} from '../lib/recruitment-copy';
 
 function isLocale(value: string | null): value is Locale {
@@ -54,7 +54,6 @@ export function SiteHeader({ lang, onChange, compact = false }: {
 }) {
   const c = siteCopy[lang];
   const query = `?lang=${lang}`;
-  const demo = publicGrowthCopy[lang].demoNav;
   return (
     <header className="site-nav">
       <div className="site-nav-inner">
@@ -63,14 +62,12 @@ export function SiteHeader({ lang, onChange, compact = false }: {
           <a href="#product">{c.navProduct}</a>
           <a href="#workflow">{c.navFlow}</a>
           <a href="#team">{c.navAccess}</a>
-          <a className="site-nav-demo-link" href={`/demo${query}`}>{demo}</a>
           <a href={`/pilot${query}`}>{recruitmentCopy[lang].nav}</a>
         </nav>}
         <div className="site-nav-actions">
           <Language lang={lang} onChange={onChange} />
           {!compact && <a className="site-nav-login" href={`/login${query}`}>{c.login}</a>}
         </div>
-        {!compact && <a className="site-nav-demo-mobile" href={`/demo${query}`}>{demo}</a>}
       </div>
     </header>
   );

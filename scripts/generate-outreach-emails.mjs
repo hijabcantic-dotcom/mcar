@@ -82,7 +82,7 @@ function draft(dealer, models) {
   const c = copy[locale];
   const label = model?.name ?? c.general;
   const loanUrl = origin + '/loan-calculator' + (model ? '/' + model.slug : '') + '?lang=' + locale;
-  const demoUrl = origin + '/demo?lang=' + locale;
+  const demoUrl = origin + '/pilot?lang=' + locale + '#preview';
   const body = [
     c.hello(name, city), note, c.offer(label) + '\n' + loanUrl, c.demo + '\n' + demoUrl, 'MCar Lead', c.optOut,
   ].filter(Boolean).join('\n\n');

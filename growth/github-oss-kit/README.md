@@ -2,7 +2,7 @@
 
 Estimate Thai vehicle hire-purchase installments and used-car transfer fees in Node.js. This MIT-licensed ES module has no dependencies. All amounts are in THB.
 
-**Free online tools** · [Loan and PNG quote calculator](https://mechanichead.com/loan-calculator) · [Transfer fees](https://mechanichead.com/transfer-fee-calculator) · [Dealer margin](https://mechanichead.com/margin-calculator) · [Interactive dealership demo](https://mechanichead.com/demo)
+**Free online tools** · [Loan & PNG quote calculator](https://mechanichead.com/loan-calculator) · [BYD ATTO 3 calculator](https://mechanichead.com/loan-calculator/byd-atto-3) · [Transfer fees](https://mechanichead.com/transfer-fee-calculator) · [Dealer margin](https://mechanichead.com/margin-calculator) · [LINE follow-up scripts](https://mechanichead.com/script-templates) · [MCar Lead 30-day pilot](https://mechanichead.com/pilot#preview)
 
 ## Run locally
 
@@ -37,10 +37,10 @@ The [Excel lead and test-drive CSV](templates/thai-dealer-lead-tracker.csv) incl
 
 ใช้ `calculateThaiCarLoan` คำนวณค่างวดเช่าซื้อแบบ Flat Rate จากราคารถ เงินดาวน์ ระยะผ่อน ดอกเบี้ย และ VAT 7% ที่เลือกได้ ยอดรวมค่างวดยังไม่รวมเงินดาวน์ ใช้ `calculateThaiTransferFee` ประมาณค่าโอนจากราคาประเมินและค่าใช้จ่ายที่เลือก ตรวจยอดจริงกับไฟแนนซ์หรือสำนักงานขนส่งก่อนเสนอราคา รัน `npm test` ด้วย Node.js 18 ขึ้นไป เปิดไฟล์ CSV ด้วย Excel แบบ UTF-8 และลบแถวตัวอย่างก่อนใช้งาน
 
-[คำนวณค่างวด](https://mechanichead.com/loan-calculator) · [ค่าโอน](https://mechanichead.com/transfer-fee-calculator) · [กำไรต่อคัน](https://mechanichead.com/margin-calculator) · [เดโมโชว์รูม](https://mechanichead.com/demo)
+[คำนวณค่างวด](https://mechanichead.com/loan-calculator) · [ค่าโอน](https://mechanichead.com/transfer-fee-calculator) · [กำไรต่อคัน](https://mechanichead.com/margin-calculator) · [เทมเพลตข้อความ LINE](https://mechanichead.com/script-templates) · [ทดลองใช้ MCar Lead ฟรี 30 วัน](https://mechanichead.com/pilot#preview)
 
 ## 简体中文
 
 用 `calculateThaiCarLoan` 输入车价、首付、期数和平息，按合同口径选择是否另算 7% VAT。分期总额未计入首付。用 `calculateThaiTransferFee` 按评估价预估过户支出，并按需计入验车、换牌和代办费。正式金额以金融机构或车管所为准。Node.js 18 及以上运行 `npm test`。在 Excel 以 UTF-8 打开 CSV 后，删除样例行即可登记线索和试驾。
 
-[分期与报价图](https://mechanichead.com/loan-calculator?lang=zh) · [过户费](https://mechanichead.com/transfer-fee-calculator?lang=zh) · [毛利计算](https://mechanichead.com/margin-calculator?lang=zh) · [展厅演示](https://mechanichead.com/demo?lang=zh)
+[分期与报价图](https://mechanichead.com/loan-calculator?lang=zh) · [过户费](https://mechanichead.com/transfer-fee-calculator?lang=zh) · [毛利计算](https://mechanichead.com/margin-calculator?lang=zh) · [LINE 跟进话术](https://mechanichead.com/script-templates?lang=zh) · [MCar Lead 30 天免费试用](https://mechanichead.com/pilot?lang=zh#preview)

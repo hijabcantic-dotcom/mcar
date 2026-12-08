@@ -37,4 +37,4 @@ Flat Rate 是按原始融资本金和期限算的年平息。比较不同分期�
 
 先填实际条件，切换到客户需要的中文、泰文或英文，点击「下载 PNG 报价卡」生成对应语言的 PNG。三种语言分别导出，数字沿用同一组参数。发送时另写清报价日期、有效期，以及保险、注册或过户费用是否另外收取。 [通用分期计算器](https://mechanichead.com/loan-calculator?lang=zh) · [BYD ATTO 3 示例入口](https://mechanichead.com/loan-calculator/byd-atto-3?lang=zh)
 
-工具由 MCar Lead 提供，打开即可试算。
+工具由 **MCar Lead** 免费提供，打开网页即可直接使用、无需注册。如果你在泰国经营车行或新能源展厅，需要「中文老板看后台、泰国销售用泰文接单跟进」的轻量线索管理工具，可查看 [30 天免费门店试用](https://mechanichead.com/pilot?lang=zh#preview) 或直接加 LINE 交流：`https://line.me/ti/p/SaLf-kzz_r`。

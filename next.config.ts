@@ -1,10 +1,19 @@
 import type { NextConfig } from "next";
 
-const securityHeaders = [
+const baseSecurityHeaders = [
   { key: "X-Content-Type-Options", value: "nosniff" },
-  { key: "X-Frame-Options", value: "SAMEORIGIN" },
   { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
   { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
+];
+
+const securityHeaders = [
+  ...baseSecurityHeaders,
+  { key: "X-Frame-Options", value: "SAMEORIGIN" },
+];
+
+const embedHeaders = [
+  ...baseSecurityHeaders,
+  { key: "Content-Security-Policy", value: "frame-ancestors *" },
 ];
 
 const nextConfig: NextConfig = {
@@ -12,8 +21,12 @@ const nextConfig: NextConfig = {
   async headers() {
     return [
       {
-        source: "/:path*",
+        source: "/((?!embed/).*)",
         headers: securityHeaders,
+      },
+      {
+        source: "/embed/:path*",
+        headers: embedHeaders,
       },
     ];
   },

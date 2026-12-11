@@ -1,5 +1,6 @@
 import { notFound } from 'next/navigation';
 import JsonLd from '../../../components/json-ld';
+import { sanitizeQueryLabel } from '../../../lib/loan-prefill';
 import { buildLoanModelMetadata, loanModelJsonLd, resolveLang, type LocalizedPageProps } from '../../../lib/seo';
 import { getThaiCarModel, thaiCarModels } from '../../../lib/thai-car-models';
 import LoanCalculatorScreen from '../loan-calculator-screen';
@@ -23,11 +24,13 @@ export async function generateMetadata({ params, searchParams }: PageProps) {
 
 export default async function Page({ params, searchParams }: PageProps) {
   const model = await resolveModel(params);
-  const lang = resolveLang((await searchParams).lang);
+  const sp = await searchParams;
+  const lang = resolveLang(sp.lang);
+  const dealer = sanitizeQueryLabel(sp.dealer ?? sp.shop);
   return (
     <>
       <JsonLd data={loanModelJsonLd(model, lang)} />
-      <LoanCalculatorScreen key={model.slug} initialLang={lang} model={model} />
+      <LoanCalculatorScreen key={model.slug} initialLang={lang} model={model} initialDealer={dealer} />
     </>
   );
 }

@@ -6,10 +6,11 @@ export default function robots(): MetadataRoute.Robots {
     rules: [{
       userAgent: '*',
       allow: [
-        '/', '/pilot', '/guide', '/calculator', '/loan-calculator', '/pdpa-template',
+        '/', '/pilot', '/guide', '/compare', '/calculator', '/loan-calculator', '/pdpa-template',
         '/margin-calculator', '/transfer-fee-calculator', '/script-templates', '/privacy', '/terms',
+        '/llms.txt', '/pricing.md',
       ],
-      disallow: ['/app', '/api/', '/login', '/register', '/auth/', '/r/'],
+      disallow: ['/app', '/api/', '/login', '/register', '/auth/', '/r/', '/embed/'],
     }],
     sitemap: `${SITE_ORIGIN}/sitemap.xml`,
     host: SITE_ORIGIN,

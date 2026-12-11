@@ -242,6 +242,16 @@ export default function LoanCalculatorScreen({
         <p className="seo-tool-copy-status loan-download-status" role="status">
           {download?.quote === quote && (download.ok ? copy.downloaded : copy.downloadError)}
         </p>
+        {!embed && download?.ok && (
+          <div className="loan-post-download-nudge">
+            <p>{copy.postDownloadPrompt}</p>
+            <a
+              href={`/pilot?utm_source=loan_quote_nudge&utm_medium=tool&utm_campaign=post_png_cta${lang === 'th' ? '' : `&lang=${lang}`}${dealerTrimmed ? `&dealer=${encodeURIComponent(dealerTrimmed)}` : ''}#preview`}
+            >
+              {copy.postDownloadCta} →
+            </a>
+          </div>
+        )}
       </section>
     </>
   );

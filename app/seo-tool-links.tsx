@@ -20,9 +20,20 @@ export function seoToolLinks(lang: Locale) {
   ];
 }
 
+const compareLabels: Record<Locale, string> = {
+  th: 'เปรียบเทียบ CRM โชว์รูมรถ',
+  en: 'Compare dealership CRMs',
+  zh: '泰国车行 CRM 对比',
+};
+
 export default function SeoToolLinks({ lang, currentPath }: { lang: Locale; currentPath?: string }) {
   const query = lang === 'th' ? '' : `?lang=${lang}`;
-  return seoToolLinks(lang).map(({ path, title }) => path !== currentPath && (
-    <a key={path} href={path + query}>{title}</a>
-  ));
+  return (
+    <>
+      {seoToolLinks(lang).map(({ path, title }) => path !== currentPath && (
+        <a key={path} href={path + query}>{title}</a>
+      ))}
+      {currentPath !== '/compare' && <a href={`/compare${query}`}>{compareLabels[lang]}</a>}
+    </>
+  );
 }

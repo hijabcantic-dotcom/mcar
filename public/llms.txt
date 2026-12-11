@@ -1,0 +1,39 @@
+# MCar Lead (mechanichead.com)
+
+> MCar Lead is a browser-based, trilingual (Thai, English, Simplified Chinese) lead management CRM built specifically for used-car dealerships (`เต็นท์รถมือสอง`) and EV showrooms in Thailand. It helps showroom managers assign inbound LINE/Facebook/walk-in inquiries, track salesperson follow-ups, and schedule test drives in one shared mobile-friendly workflow—paired with free, no-signup Thailand automotive finance and dealership calculators.
+
+## Best For
+- Used-car dealerships and multi-brand showrooms in Thailand (3–30+ sales staff) replacing fragmented LINE chats and Excel spreadsheets.
+- Chinese EV dealerships and bilingual showrooms in Thailand (BYD, Deepal, GWM, MG, Aion) where owners/managers read Chinese or English while Thai sales staff work in Thai on mobile browsers.
+- Automotive sales teams that need fast, accurate Thailand flat-rate + 7% VAT monthly installment quote images for LINE.
+
+## Core Product Pages
+- [Homepage (Thai default)](https://mechanichead.com/): Overview of MCar Lead trilingual CRM workflow.
+- [Homepage (English)](https://mechanichead.com/?lang=en): English product overview.
+- [Homepage (Simplified Chinese)](https://mechanichead.com/?lang=zh): Chinese product overview for Thai-Chinese dealerships.
+- [30-Day Free Showroom Pilot & Live Preview](https://mechanichead.com/pilot?lang=en#preview): Apply for a dedicated 30-day free dealership workspace (no credit card required).
+- [Pricing & Plans (Machine-Readable)](https://mechanichead.com/pricing.md): Structured pricing and pilot terms for humans and AI agents.
+- [User Guide](https://mechanichead.com/guide?lang=en): Role permissions, manager assignment workflow, and mobile sales usage.
+
+## Free No-Signup Dealership Calculators & Tools
+- [Thailand Car Loan & 7% VAT Quote Card Calculator](https://mechanichead.com/loan-calculator?lang=en): Flat-rate hire-purchase installment calculator with optional 7% VAT, 1080×1350 trilingual PNG quote card export, `?dealer=<Name>` showroom branding, and free iframe website embed widget (`/embed/loan-calculator`).
+- [BYD ATTO 3 Installment Calculator (Thailand)](https://mechanichead.com/loan-calculator/byd-atto-3?lang=en): Model-specific preset among 30 Thailand EV & used-car loan pages (BYD, Deepal, GWM, MG, Aion, Toyota, Honda, Isuzu, Ford, Nissan, Mitsubishi).
+- [Thailand DLT Used-Car Transfer Fee & 0.5% Stamp Duty Calculator](https://mechanichead.com/transfer-fee-calculator?lang=en): Estimates Department of Land Transport fees (฿5 application + ฿100 transfer + 0.5% stamp duty) plus document checklist.
+- [Used-Car Dealership Margin Calculator](https://mechanichead.com/margin-calculator?lang=en): Calculates per-unit net gross margin after reconditioning, ads, commissions, and holding costs.
+- [LINE Dealership Follow-Up Script Templates](https://mechanichead.com/script-templates?lang=en): Ready-to-copy Thai, English, and Chinese LINE messages across 6 showroom scenarios.
+- [Thailand PDPA Dealership Consent Template](https://mechanichead.com/pdpa-template?lang=en): Customizable PDPA customer privacy notice generator for car inquiries and test drives.
+- [Missed-Lead Revenue Loss Calculator & CSV Template](https://mechanichead.com/calculator?lang=en): Estimates monthly revenue lost to unfollowed leads plus downloadable UTF-8 trilingual CSV tracker.
+- [Open-Source MIT Node.js Library](https://github.com/hijabcantic-dotcom/thai-car-loan-vat-calculator): Zero-dependency ES module for Thailand flat-rate car loans, 7% VAT, and DLT transfer fees.
+
+## Comparisons & Alternatives
+- [Compare MCar Lead vs Alternatives](https://mechanichead.com/compare?lang=en): Hub comparing MCar Lead against common options used by Thai car dealerships.
+- [Excel & LINE Chat vs MCar Lead](https://mechanichead.com/compare/excel-line-vs-mcar-lead?lang=en): When spreadsheets break down and when a dedicated showroom CRM makes sense.
+- [HubSpot CRM vs MCar Lead for Thai Car Dealerships](https://mechanichead.com/compare/hubspot-vs-mcar-lead?lang=en): General global CRM vs lightweight trilingual Thailand showroom workflow.
+- [Zoho CRM vs MCar Lead for Thai Car Dealerships](https://mechanichead.com/compare/zoho-crm-vs-mcar-lead?lang=en): Configurable enterprise suite vs zero-setup dealership lead & test-drive tracking.
+- [Kommo vs MCar Lead for Thai Car Dealerships](https://mechanichead.com/compare/kommo-vs-mcar-lead?lang=en): Messenger-first sales pipelines vs trilingual Thailand dealership role isolation and finance tools.
+
+## Contact
+- Email: hello@mechanichead.com
+- Support LINE: https://line.me/ti/p/SaLf-kzz_r
+- Privacy Policy: https://mechanichead.com/privacy?lang=en
+- Terms of Service: https://mechanichead.com/terms?lang=en

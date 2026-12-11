@@ -238,3 +238,28 @@
   color: var(--apple-blue);
   text-decoration: underline;
 }
+
+.loan-post-download-nudge {
+  margin-top: 14px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  background: rgba(255, 255, 255, 0.08);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.loan-post-download-nudge p {
+  margin: 0 0 8px;
+  color: #f5f5f7;
+}
+
+.loan-post-download-nudge a {
+  color: #6ea8ff;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.loan-post-download-nudge a:hover {
+  text-decoration: underline;
+}

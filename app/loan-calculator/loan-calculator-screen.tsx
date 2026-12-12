@@ -153,13 +153,15 @@ export default function LoanCalculatorScreen({
   const calculatorBody = (
     <>
       <section className="calculator-inputs" aria-labelledby="loan-inputs-title">
-        {dealerTrimmed && (
-          <p className="loan-dealer-badge">
-            <span>{copy.dealerBadge}</span>
-            <strong>{dealerTrimmed}</strong>
-          </p>
-        )}
-        <h2 id="loan-inputs-title">{copy.inputsTitle}</h2>
+        <div className="loan-inputs-heading">
+          <h2 id="loan-inputs-title">{copy.inputsTitle}</h2>
+          {dealerTrimmed && (
+            <p className="loan-dealer-badge">
+              <span>{copy.dealerBadge}</span>
+              <strong>{dealerTrimmed}</strong>
+            </p>
+          )}
+        </div>
         {embed && model && <p className="loan-model-note">{model.note[lang]}</p>}
         <div className="calculator-fields">
           {fields.map(({ field, label, step }) => (
@@ -185,19 +187,6 @@ export default function LoanCalculatorScreen({
             </label>
           ))}
         </div>
-        {!embed && dealerTrimmed && (
-          <div className="loan-share-row">
-            <button
-              type="button"
-              className="loan-share-btn"
-              onClick={() => copyPlainText(showroomUrl, () => setShareCopied(true))}
-            >
-              <Link2 size={15} aria-hidden="true" />
-              {copy.copyShowroomLink}
-            </button>
-            {shareCopied && <span className="loan-share-status" role="status">{copy.copiedShowroomLink}</span>}
-          </div>
-        )}
         <label className="loan-vat">
           <input
             type="checkbox"
@@ -242,6 +231,19 @@ export default function LoanCalculatorScreen({
         <p className="seo-tool-copy-status loan-download-status" role="status">
           {download?.quote === quote && (download.ok ? copy.downloaded : copy.downloadError)}
         </p>
+        {!embed && dealerTrimmed && (
+          <div className="loan-share-row">
+            <button
+              type="button"
+              className="loan-share-btn"
+              onClick={() => copyPlainText(showroomUrl, () => setShareCopied(true))}
+            >
+              <Link2 size={15} aria-hidden="true" />
+              {copy.copyShowroomLink}
+            </button>
+            {shareCopied && <span className="loan-share-status" role="status">{copy.copiedShowroomLink}</span>}
+          </div>
+        )}
         {!embed && download?.ok && (
           <div className="loan-post-download-nudge">
             <p>{copy.postDownloadPrompt}</p>

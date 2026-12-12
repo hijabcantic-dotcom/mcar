@@ -1,5 +1,6 @@
 'use client';
 
+import SiteFooter from '../site-footer';
 import { useEffect, useReducer, useRef, useState, type Dispatch } from 'react';
 import { ArrowRight, LayoutDashboard, RotateCcw, ShieldCheck, Smartphone } from 'lucide-react';
 import { captureAttribution, trackEvent } from '../../lib/analytics';
@@ -128,7 +129,7 @@ export default function DemoScreen({ initialLang, period }: { initialLang: Local
   const pilotUrl = '/pilot?utm_source=interactive_demo&utm_medium=sandbox&utm_campaign=plg&lang=' + lang;
 
   return (
-    <div className="mcar-site demo-site">
+    <div className="mcar-site demo-site" lang={lang}>
       <a className="site-skip" href="#demo-main">{copy.title}</a>
       <SiteHeader lang={lang} onChange={change} compact />
       <main className="demo-shell" id="demo-main">
@@ -205,6 +206,7 @@ export default function DemoScreen({ initialLang, period }: { initialLang: Local
         </div>
         <ReferralCard lang={lang} />
       </main>
+      <SiteFooter lang={lang} currentPath="/demo" />
       <QuickInquiryWidget lang={lang} />
     </div>
   );

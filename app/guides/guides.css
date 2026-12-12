@@ -6,6 +6,65 @@
   --editorial-width: 880px;
 }
 
+.guides-page .guides-card {
+  gap: 0;
+  padding: 0;
+  overflow: hidden;
+}
+
+.guides-card-media,
+.guides-cover {
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+  background: var(--apple-surface-subtle);
+}
+
+.guides-card-media {
+  aspect-ratio: 16 / 9;
+  border-bottom: 1px solid var(--apple-border);
+}
+
+.guides-card-media img,
+.guides-cover img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.guides-card-media img { transition: transform .3s ease; }
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .guides-card:hover img { transform: scale(1.025); }
+}
+
+.guides-card-media .editorial-tag {
+  position: absolute;
+  inset: 14px auto auto 14px;
+  border: 1px solid var(--glass-border);
+  background: var(--glass-bg);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  color: var(--apple-ink);
+}
+
+.guides-card-copy {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 12px;
+  padding: clamp(20px, 3vw, 28px);
+}
+
+.guides-cover {
+  aspect-ratio: 21 / 9;
+  max-height: 300px;
+  margin: 0 0 24px;
+  border: 1px solid var(--apple-border);
+  border-radius: var(--r-card);
+}
+
 .guides-article {
   padding: clamp(28px, 5vw, 56px);
   border: 1px solid var(--apple-border);
@@ -16,8 +75,17 @@
 
 .guides-summary {
   padding: 24px 28px;
+  border: 1px solid rgba(0, 113, 227, .12);
   border-radius: var(--r-card);
-  background: var(--apple-blue-soft);
+  background: rgba(238, 245, 255, .55);
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .guides-summary { background: var(--apple-blue-soft); }
+  .guides-card-media .editorial-tag {
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
 }
 
 .guides-article .guides-summary h2 {
@@ -67,14 +135,14 @@
 .guides-section > h2 {
   margin-bottom: 16px;
   font-size: clamp(22px, 3vw, 28px);
-  font-weight: 650;
+  font-weight: 580;
   text-wrap: balance;
 }
 
 .guides-article h3 {
   margin-block: 28px 16px;
   font-size: 18px;
-  font-weight: 650;
+  font-weight: 500;
   text-wrap: balance;
 }
 
@@ -103,7 +171,7 @@
 .guides-table caption {
   padding: 12px clamp(10px, 2vw, 16px);
   text-align: start;
-  font-weight: 600;
+  font-weight: 500;
 }
 
 .guides-table :is(th, td) {
@@ -117,7 +185,7 @@
 .guides-table th {
   background: transparent;
   color: var(--apple-ink);
-  font-weight: 600;
+  font-weight: 500;
 }
 
 .guides-table td {
@@ -126,7 +194,6 @@
 
 .guides-table thead th {
   background: var(--apple-bg-alt);
-  font-weight: 700;
 }
 
 .guides-table tbody tr:last-child > * {

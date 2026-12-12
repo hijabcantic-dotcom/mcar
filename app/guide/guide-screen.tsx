@@ -1,12 +1,47 @@
 'use client';
+
+import { guideCopy } from '../../lib/guide-copy';
+import type { Locale } from '../../lib/types';
 import ReferralCard from '../referral-card';
-import SeoToolLinks from '../seo-tool-links';
-import {SiteHeader,useSiteLanguage} from '../site-shared';
-import {guideCopy} from '../../lib/guide-copy';
-import type {Locale} from '../../lib/types';
+import SiteFooter from '../site-footer';
+import { SiteHeader, useSiteLanguage } from '../site-shared';
 import '../public.css';
 import './guide.css';
-export default function GuideScreen({initialLang}:{initialLang:Locale}){
- const {lang,change}=useSiteLanguage(initialLang, { syncMetadata: true }),c=guideCopy[lang];
- return <div className="mcar-site"><SiteHeader lang={lang} onChange={change} compact/><main className="guide-main"><header className="guide-intro"><p className="site-eyebrow">MCar Lead</p><h1>{c.title}</h1><p>{c.intro}</p><a className="site-button" href={'/login?lang='+lang}>{c.open}</a></header><nav className="guide-nav" aria-label={c.title}>{c.sections.map(s=><a key={s.id} href={'#'+s.id}>{s.title}</a>)}</nav>{c.sections.map(s=><section className="guide-section" id={s.id} key={s.id} aria-labelledby={'heading-'+s.id}><h2 id={'heading-'+s.id}>{s.title}</h2><ol>{s.steps.map(([title,body])=><li key={title}><h3>{title}</h3><p>{body}</p></li>)}</ol></section>)}<ReferralCard lang={lang} /><footer className="guide-footer"><SeoToolLinks lang={lang} /><a href={'/privacy?lang='+lang}>{c.privacy}</a><a href={'/terms?lang='+lang}>{lang==='zh'?'服务条款':lang==='th'?'ข้อกำหนดการให้บริการ':'Terms'}</a><button type="button" onClick={()=>window.print()}>{c.print}</button></footer></main></div>;
+
+export default function GuideScreen({ initialLang }: { initialLang: Locale }) {
+  const { lang, change } = useSiteLanguage(initialLang, { syncMetadata: true });
+  const copy = guideCopy[lang];
+
+  return (
+    <div className="mcar-site" lang={lang}>
+      <SiteHeader lang={lang} onChange={change} compact />
+      <main className="guide-main">
+        <header className="guide-intro">
+          <p className="site-eyebrow">MCar Lead</p>
+          <h1>{copy.title}</h1>
+          <p>{copy.intro}</p>
+          <a className="site-button" href={`/login?lang=${lang}`}>{copy.open}</a>
+        </header>
+        <nav className="guide-nav" aria-label={copy.title}>
+          {copy.sections.map(({ id, title }) => <a key={id} href={`#${id}`}>{title}</a>)}
+        </nav>
+        {copy.sections.map(({ id, title, steps }) => (
+          <section className="guide-section" id={id} key={id} aria-labelledby={`heading-${id}`}>
+            <h2 id={`heading-${id}`}>{title}</h2>
+            <ol>
+              {steps.map(([heading, body]) => (
+                <li key={heading}>
+                  <h3>{heading}</h3>
+                  <p>{body}</p>
+                </li>
+              ))}
+            </ol>
+          </section>
+        ))}
+        <ReferralCard lang={lang} />
+      </main>
+      <SiteFooter lang={lang} currentPath="/guide"
+        printAction={<button type="button" onClick={() => window.print()}>{copy.print}</button>} />
+    </div>
+  );
 }

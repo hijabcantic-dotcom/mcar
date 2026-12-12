@@ -19,7 +19,7 @@
   align-content: start;
   gap: 6px;
   font-size: 14px;
-  font-weight: 600;
+  font-weight: 500;
 }
 
 .script-fields input {
@@ -47,7 +47,7 @@
   border-radius: 999px;
   background: var(--apple-bg);
   font-size: 14px;
-  font-weight: 600;
+  font-weight: 500;
   cursor: pointer;
 }
 
@@ -71,7 +71,7 @@
   background: var(--apple-bg);
 }
 
-.script-card h3 { font-size: 18px; font-weight: 650; }
+.script-card h3 { font-size: 18px; font-weight: 500; }
 
 .script-card > p {
   flex: 1;

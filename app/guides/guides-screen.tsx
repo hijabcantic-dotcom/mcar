@@ -1,39 +1,19 @@
 import { ArrowLeft, ArrowRight, ChevronDown } from 'lucide-react';
 import type { ReactNode } from 'react';
-import { getGuideEntry, guideEntries, guidesHubCopy, type GuideBlock, type GuideEntry } from '../../lib/guides-data';
-import { loanCalculatorCopy } from '../../lib/loan-calculator-copy';
-import { siteCopy } from '../../lib/site-copy';
+import { getGuideEntry, guideEntries, guidesHubCopy, leadsSlug, pdpaSlug, type GuideBlock, type GuideEntry } from '../../lib/guides-data';
 import type { Locale } from '../../lib/types';
-import Brand from '../brand';
 import QuickInquiryWidget from '../quick-inquiry-widget';
-import SeoToolLinks from '../seo-tool-links';
+import SiteFooter from '../site-footer';
 import GuidesHeader from './guides-header';
 import { localizedGuideHref } from './guides-paths';
 import '../public.css';
 import '../editorial.css';
 import './guides.css';
 
-function GuidesFooter({ lang, currentPath }: { lang: Locale; currentPath: string }) {
-  const labels = loanCalculatorCopy[lang];
-  return (
-    <div className="editorial-footer">
-      <footer className="site-footer">
-        <div>
-          <Brand />
-          <p>{siteCopy[lang].footer}</p>
-        </div>
-        <div>
-          <a href={localizedGuideHref('/', lang)}>{labels.home}</a>
-          <a href={localizedGuideHref('/pilot#preview', lang)}>{labels.pilot}</a>
-          <a href={localizedGuideHref('/guide', lang)}>{labels.guide}</a>
-          <SeoToolLinks lang={lang} currentPath={currentPath} />
-          <a href={localizedGuideHref('/privacy', lang)}>{labels.privacy}</a>
-          <a href={localizedGuideHref('/terms', lang)}>{labels.terms}</a>
-          <span>© {new Date().getUTCFullYear()} MCar Lead</span>
-        </div>
-      </footer>
-    </div>
-  );
+function guideCover(slug: string) {
+  return slug === pdpaSlug || slug === leadsSlug
+    ? '/images/visuals/showroom-glass.jpg'
+    : '/images/visuals/ev-finance-glass.jpg';
 }
 
 function GuidesLayout({ lang, currentPath, children }: { lang: Locale; currentPath: string; children: ReactNode }) {
@@ -43,7 +23,7 @@ function GuidesLayout({ lang, currentPath, children }: { lang: Locale; currentPa
       <main id="main" className="editorial-page guides-page">
         {children}
       </main>
-      <GuidesFooter lang={lang} currentPath={currentPath} />
+      <SiteFooter lang={lang} currentPath={currentPath} />
       <QuickInquiryWidget lang={lang} />
     </div>
   );
@@ -77,11 +57,16 @@ export function GuidesHubScreen({ initialLang: lang }: { initialLang: Locale }) 
         <section className="editorial-grid" aria-label={copy.eyebrow}>
           {guideEntries.map((entry) => (
             <article key={entry.slug}>
-              <a className="editorial-card" href={localizedGuideHref(`/guides/${entry.slug}`, lang)}>
-                <span className="editorial-tag">{entry.category[lang]}</span>
-                <h2>{entry.title[lang]}</h2>
-                <p>{entry.cardSummary[lang]}</p>
-                <span className="editorial-card-cta">{copy.readGuide} <span aria-hidden="true">→</span></span>
+              <a className="editorial-card guides-card" href={localizedGuideHref(`/guides/${entry.slug}`, lang)}>
+                <div className="guides-card-media">
+                  <img src={guideCover(entry.slug)} alt="" width={1440} height={810} decoding="async" loading="lazy" />
+                  <span className="editorial-tag">{entry.category[lang]}</span>
+                </div>
+                <div className="guides-card-copy">
+                  <h2>{entry.title[lang]}</h2>
+                  <p>{entry.cardSummary[lang]}</p>
+                  <span className="editorial-card-cta">{copy.readGuide} <span aria-hidden="true">→</span></span>
+                </div>
               </a>
             </article>
           ))}
@@ -153,6 +138,9 @@ export function GuideDetailScreen({ initialLang: lang, entry }: { initialLang: L
 
         <div className="editorial-body">
           <div className="guides-article">
+            <figure className="guides-cover">
+              <img src={guideCover(entry.slug)} alt="" width={1440} height={810} decoding="async" />
+            </figure>
             <section className="guides-summary">
               <h2>{copy.summary}</h2>
               <p>{entry.summary[lang]}</p>

@@ -74,6 +74,12 @@
 
 .recruit-band { padding-block: var(--recruit-band-space); }
 .recruit-band-alt { background: var(--apple-bg-alt); }
+.recruit-band-hero,
+.recruit-band-preview {
+  background: linear-gradient(180deg, rgba(255, 255, 255, .84), rgba(244, 248, 255, .76)),
+    var(--glass-ribbon) center / cover no-repeat;
+}
+.recruit-band-preview { border-block: 1px solid var(--apple-border); }
 #preview { scroll-margin-top: 90px; }
 
 .recruit-hero {
@@ -84,13 +90,13 @@
 }
 
 .recruit-page :is(h1, h2) {
-  font-weight: 650;
+  font-weight: 580;
   letter-spacing: -.035em;
   text-wrap: balance;
 }
 
 .recruit-page:lang(th) :is(h1, h2, h3) { letter-spacing: 0; }
-.recruit-hero h1 { font-size: clamp(42px, 5.8vw, 74px); line-height: 1.07; }
+.recruit-hero h1 { font-size: clamp(42px, 5.8vw, 74px); line-height: 1.07; font-weight: 600; }
 .recruit-hero:lang(th) h1 { line-height: 1.24; }
 .recruit-page .site-eyebrow {
   color: var(--apple-ink-muted);
@@ -109,7 +115,7 @@
   background: #eef5ff;
   color: #0071e3;
   font-size: 14px;
-  font-weight: 600;
+  font-weight: 500;
   line-height: 1.5;
   overflow-wrap: anywhere;
 }
@@ -209,10 +215,12 @@
 }
 
 .recruit-offer {
-  background: var(--apple-bg);
-  border: 1px solid var(--apple-border);
+  background: var(--glass-surface-strong);
+  border: 1px solid var(--glass-border);
   border-radius: var(--r-panel);
-  box-shadow: var(--shadow-card);
+  box-shadow: var(--shadow-glass);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
   padding: clamp(20px, 3.5vw, 39px);
 }
 
@@ -226,12 +234,12 @@
 
 .recruit-days strong {
   font-size: clamp(70px, 10vw, 116px);
-  font-weight: 650;
+  font-weight: 600;
   line-height: .95;
   letter-spacing: -.07em;
 }
 
-.recruit-days span { font-size: clamp(20px, 2.3vw, 30px); font-weight: 650; }
+.recruit-days span { font-size: clamp(20px, 2.3vw, 30px); font-weight: 500; }
 .recruit-offer p { color: var(--apple-ink-muted); margin-top: 10px; }
 .recruit-offer ul {
   display: grid;
@@ -276,7 +284,7 @@
   cursor: pointer;
   white-space: normal;
   font-size: 14px;
-  font-weight: 600;
+  font-weight: 500;
   line-height: 1.4;
   border-radius: var(--r-control);
   color: var(--apple-ink-secondary);
@@ -297,7 +305,8 @@
   margin-inline: auto;
   border-radius: var(--r-card);
   background: var(--apple-ink);
-  box-shadow: var(--shadow-device);
+  border: 1px solid var(--apple-border);
+  box-shadow: var(--shadow-card);
 }
 .recruit-preview-tabs {
   display: flex;
@@ -319,7 +328,7 @@
   color: var(--apple-ink-secondary);
   cursor: pointer;
   font-size: 14px;
-  font-weight: 600;
+  font-weight: 500;
   min-height: 44px;
   min-width: 0;
   padding: 7px clamp(9px, 2vw, 19px);
@@ -359,13 +368,11 @@
   margin-bottom: 10px;
   color: var(--apple-ink-secondary);
   font-size: 14px;
-  font-weight: 600;
+  font-weight: 500;
 }
 
 .recruit-preview .product-device {
-  border-width: 5px;
   border-radius: var(--r-card);
-  box-shadow: var(--shadow-card);
 }
 
 .recruit-preview .product-screen {
@@ -381,8 +388,6 @@
   width: min(100%, 222px);
   height: auto;
   margin-inline: auto;
-  border-width: 5px;
-  box-shadow: var(--shadow-card);
 }
 
 .recruit-preview .product-phone-inner { padding: 24px 12px 0; }
@@ -421,7 +426,7 @@
   min-width: 40px;
   min-height: 38px;
   margin-bottom: 10px;
-  font-weight: 650;
+  font-weight: 500;
   font-variant-numeric: tabular-nums;
 }
 
@@ -452,7 +457,7 @@
 .recruit-form-card h2 { font-size: clamp(27px, 3vw, 38px); line-height: 1.22; }
 .recruit-form-card .recruit-form-intro { color: var(--apple-ink-secondary); margin-block: 8px 18px; }
 .recruit-form-card fieldset { min-inline-size: 0; padding: 0; border: 0; margin: 0; }
-.recruit-form-group > legend { font-size: 16px; font-weight: 650; padding: 0; margin-bottom: 12px; }
+.recruit-form-group > legend { font-size: 16px; font-weight: 500; padding: 0; margin-bottom: 12px; }
 .recruit-form-card .recruit-form-group + .recruit-form-group,
 .recruit-consents {
   margin-top: 16px;
@@ -466,7 +471,7 @@
 .recruit-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; gap: 15px; }
 .recruit-field { display: grid; gap: 5px; min-width: 0; }
 .recruit-field > label,
-.recruit-choice > legend { color: var(--apple-ink); font-size: 14px; font-weight: 600; }
+.recruit-choice > legend { color: var(--apple-ink); font-size: 14px; font-weight: 500; }
 .recruit-field > :is(input, textarea) {
   font: inherit;
   font-size: 16px;
@@ -621,7 +626,7 @@
 }
 
 .recruit-reference span { display: block; font-size: 13px; color: var(--apple-ink-muted); }
-.recruit-reference code { font-size: 21px; color: var(--apple-ink); font-weight: 600; user-select: all; }
+.recruit-reference code { font-size: 21px; color: var(--apple-ink); font-weight: 500; user-select: all; }
 .recruit-success-next { display: grid; gap: 9px; }
 .recruit-success-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; }
 .recruit-success-actions .site-text-link { font-size: 15px; }
@@ -633,18 +638,6 @@
 }
 
 .recruit-faq h2 { max-width: 100%; }
-.recruit-footer { background: var(--apple-bg-alt); color: var(--apple-ink-muted); font-size: 13px; }
-.recruit-footer > .recruit-shell {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  gap: 12px 24px;
-  padding-block: 22px;
-}
-
-.recruit-footer-links { display: flex; flex-wrap: wrap; gap: 9px 22px; }
-.recruit-footer-links a:hover { color: var(--apple-blue); }
-.recruit-footer .site-operator { flex-basis: 100%; margin-top: 0; }
 .recruit-mobile-cta { display: none; }
 
 @media (max-width: 950px) {
@@ -680,7 +673,7 @@
   .recruit-preview .phone-progress { padding: 5px 8px; }
   .recruit-preview .phone-bottom-icons svg { width: 12px; height: 12px; }
 
-  .recruit-footer-with-cta { padding-bottom: calc(68px + env(safe-area-inset-bottom, 0px)); }
+  .recruit-footer-with-cta .site-footer-inner { padding-bottom: calc(76px + env(safe-area-inset-bottom, 0px)); }
   .recruit-mobile-cta {
     position: fixed;
     z-index: 29;
@@ -718,6 +711,7 @@
 }
 
 @media (prefers-reduced-transparency: reduce) {
+  .recruit-band-hero, .recruit-band-preview { background: var(--apple-bg-alt); }
   .recruit-mobile-cta {
     background: var(--apple-bg);
     backdrop-filter: none;

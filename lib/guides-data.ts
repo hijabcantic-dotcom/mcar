@@ -38,8 +38,8 @@ const table = (caption: Localized, columns: Localized[], rows: GuideCell[][]): G
 
 const loanSlug = 'thai-used-car-loan-flat-rate-vat-7';
 const transferSlug = 'thailand-dlt-used-car-transfer-fee-stamp-duty';
-const pdpaSlug = 'thai-car-dealership-pdpa-compliance-checklist';
-const leadsSlug = 'stop-losing-line-car-buyer-leads-bilingual-showroom';
+export const pdpaSlug = 'thai-car-dealership-pdpa-compliance-checklist';
+export const leadsSlug = 'stop-losing-line-car-buyer-leads-bilingual-showroom';
 const marginSlug = 'used-car-dealership-gross-margin-breakeven-thailand';
 const evSlug = 'thailand-chinese-ev-installment-comparison-2026';
 

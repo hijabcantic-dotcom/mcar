@@ -91,7 +91,7 @@ test('all six guides have localized summaries, structured sections, tools and FA
   }
 });
 
-test('guide hub and detail render two footer columns and collapsed FAQs', () => {
+test('guide hub and detail render the shared four-column footer and collapsed FAQs', () => {
   const { GuidesHubScreen, GuideDetailScreen } = loadSource('app/guides/guides-screen.tsx');
   const [entry] = guideEntries;
   const hub = renderScreen(GuidesHubScreen, { initialLang: 'zh' });
@@ -99,12 +99,13 @@ test('guide hub and detail render two footer columns and collapsed FAQs', () => 
   for (const html of [hub, detail]) {
     const footer = html.match(/<footer class="site-footer">(.*?)<\/footer>/s)?.[1];
     assert.ok(footer);
-    const columns = footer.match(/^<div>(.*?)<\/div><div>(.*?)<\/div>$/s);
-    assert.ok(columns);
-    assert.match(columns[1], /class="brand-identity"/);
-    assert.doesNotMatch(columns[1], /<a\b/);
-    assert.match(columns[2], /href="\/compare\?lang=zh"/);
-    assert.match(columns[2], /© \d{4} MCar Lead/);
+    assert.match(footer, /class="site-footer-grid"/);
+    assert.match(footer, /class="site-footer-brand"><span class="brand-identity"/);
+    assert.equal([...footer.matchAll(/<nav class="site-footer-column"/g)].length, 3);
+    assert.match(footer, /href="\/loan-calculator\?lang=(?:en|zh)"/);
+    assert.match(footer, /href="\/pdpa-template\?lang=(?:en|zh)"/);
+    assert.match(footer, /href="\/compare\?lang=zh"/);
+    assert.match(footer, /class="site-footer-legal"><span>© \d{4} MCar Lead<\/span>/);
     assert.match(html, /href="\/guides\?lang=zh" aria-current="true">指南<\/a>/);
   }
   const faqRows = [...detail.matchAll(/<details\b([^>]*)>/g)];

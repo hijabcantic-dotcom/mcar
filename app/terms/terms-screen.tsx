@@ -1,4 +1,5 @@
 'use client';
+import SiteFooter from '../site-footer';
 import { SiteHeader, useSiteLanguage } from '../site-shared';
 import { termsCopy } from '../../lib/terms-copy';
 import type { Locale } from '../../lib/types';
@@ -19,7 +20,7 @@ export default function TermsScreen({
   const mailto = 'mailto:' + encodeURIComponent(supportEmail).replace('%40', '@');
 
   return (
-    <div className="mcar-site">
+    <div className="mcar-site" lang={lang}>
       <SiteHeader lang={lang} onChange={change} compact />
       <main className="site-privacy">
         <h1>{copy.title}</h1>
@@ -45,6 +46,7 @@ export default function TermsScreen({
           <a href={'/privacy?lang=' + lang}>{copy.privacyLink}</a>
         </p>
       </main>
+      <SiteFooter lang={lang} currentPath="/terms" />
     </div>
   );
 }

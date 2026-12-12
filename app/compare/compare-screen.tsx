@@ -2,40 +2,19 @@
 
 import { ArrowLeft, ArrowRight, ChevronDown } from 'lucide-react';
 import { compareEntries, compareHubCopy, type CompareEntry } from '../../lib/compare-data';
-import { loanCalculatorCopy } from '../../lib/loan-calculator-copy';
-import { siteCopy } from '../../lib/site-copy';
 import type { Locale } from '../../lib/types';
-import Brand from '../brand';
 import QuickInquiryWidget from '../quick-inquiry-widget';
-import SeoToolLinks from '../seo-tool-links';
+import SiteFooter from '../site-footer';
 import { SiteHeader, useSiteLanguage } from '../site-shared';
 import '../public.css';
 import '../editorial.css';
 import './compare.css';
 
-function CompareFooter({ lang, currentPath }: { lang: Locale; currentPath: string }) {
-  const labels = loanCalculatorCopy[lang];
-  const query = lang === 'th' ? '' : `?lang=${lang}`;
-  return (
-    <div className="editorial-footer">
-      <footer className="site-footer">
-        <div>
-          <Brand />
-          <p>{siteCopy[lang].footer}</p>
-        </div>
-        <div>
-          <a href={`/${query}`}>{labels.home}</a>
-          <a href={`/pilot${query}`}>{labels.pilot}</a>
-          <a href={`/guide${query}`}>{labels.guide}</a>
-          <SeoToolLinks lang={lang} currentPath={currentPath} />
-          <a href={`/privacy${query}`}>{labels.privacy}</a>
-          <a href={`/terms${query}`}>{labels.terms}</a>
-          <span>© {new Date().getUTCFullYear()} MCar Lead</span>
-        </div>
-      </footer>
-    </div>
-  );
-}
+const showcaseLabel = {
+  th: 'MCar Lead · 3 ภาษา · แยกสิทธิ์เซลส์',
+  en: 'MCar Lead · Trilingual · Rep Isolation',
+  zh: 'MCar Lead · 三语展厅 · 线索权限隔离',
+};
 
 function CompareCta({ lang }: { lang: Locale }) {
   const copy = compareHubCopy[lang];
@@ -73,6 +52,10 @@ export function CompareHubScreen({ initialLang }: { initialLang: Locale }) {
         </header>
 
         <div className="editorial-body">
+          <figure className="compare-showcase">
+            <img src="/images/visuals/showroom-glass.jpg" alt="" width={1440} height={810} decoding="async" />
+            <figcaption>{showcaseLabel[lang]}</figcaption>
+          </figure>
           <section className="editorial-grid" aria-label={copy.eyebrow}>
             {compareEntries.map((entry) => (
               <a key={entry.slug} className="editorial-card" href={`/compare/${entry.slug}${query}`}>
@@ -87,7 +70,7 @@ export function CompareHubScreen({ initialLang }: { initialLang: Locale }) {
           <CompareCta lang={lang} />
         </div>
       </main>
-      <CompareFooter lang={lang} currentPath="/compare" />
+      <SiteFooter lang={lang} currentPath="/compare" />
       <QuickInquiryWidget lang={lang} />
     </div>
   );
@@ -117,6 +100,9 @@ export function CompareDetailScreen({ initialLang, entry }: { initialLang: Local
           </header>
 
           <div className="editorial-body">
+            <figure className="compare-showcase compare-showcase-detail">
+              <img src="/images/visuals/showroom-glass.jpg" alt="" width={1440} height={810} decoding="async" />
+            </figure>
             <div className="compare-table-wrap" role="region" aria-label={entry.h1[lang]} tabIndex={0}>
               <table className="compare-table">
                 <thead>
@@ -186,7 +172,7 @@ export function CompareDetailScreen({ initialLang, entry }: { initialLang: Local
           </div>
         </article>
       </main>
-      <CompareFooter lang={lang} currentPath={`/compare/${entry.slug}`} />
+      <SiteFooter lang={lang} currentPath={`/compare/${entry.slug}`} />
       <QuickInquiryWidget lang={lang} />
     </div>
   );

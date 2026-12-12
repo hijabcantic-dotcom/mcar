@@ -2,6 +2,45 @@
   --editorial-width: 1040px;
 }
 
+.compare-showcase {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 21 / 8;
+  max-height: 280px;
+  margin: 0 0 24px;
+  overflow: hidden;
+  border: 1px solid var(--apple-border);
+  border-radius: var(--r-panel);
+  background: var(--apple-surface-subtle);
+}
+
+.compare-showcase-detail {
+  aspect-ratio: 24 / 7;
+  max-height: 210px;
+}
+
+.compare-showcase img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 62%;
+}
+
+.compare-showcase figcaption {
+  position: absolute;
+  inset: auto auto clamp(10px, 2vw, 20px) clamp(10px, 2vw, 20px);
+  max-width: calc(100% - 20px);
+  padding: 6px 12px;
+  border: 1px solid var(--glass-border);
+  border-radius: var(--r-pill);
+  background: var(--glass-bg);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+  font-size: clamp(11px, 2vw, 13px);
+  font-weight: 500;
+}
+
 .compare-page .compare-tldr {
   max-width: min(68ch, 720px);
   margin-block: 24px 12px;
@@ -45,7 +84,7 @@
 .compare-table th {
   background: transparent;
   color: var(--apple-ink);
-  font-weight: 600;
+  font-weight: 500;
 }
 
 .compare-table td {
@@ -58,7 +97,6 @@
 
 .compare-table thead th {
   background: var(--apple-bg-alt);
-  font-weight: 700;
 }
 
 .compare-table :is(th, td):nth-child(2) {
@@ -93,7 +131,7 @@
 .compare-fit-box h2 {
   margin-bottom: 12px;
   font-size: 20px;
-  font-weight: 650;
+  font-weight: 580;
   text-wrap: balance;
 }
 
@@ -119,7 +157,7 @@
 .compare-section > h2 {
   margin-bottom: 18px;
   font-size: clamp(22px, 3vw, 28px);
-  font-weight: 650;
+  font-weight: 580;
   text-wrap: balance;
 }
 

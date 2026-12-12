@@ -74,7 +74,7 @@ export default function QuickInquiryWidget({ lang }: { lang: Locale }) {
           <MessageCircle size={19} aria-hidden="true" />{copy.open}
         </button>
       </DialogTrigger>
-      <DialogContent className="mcar-site inquiry-dialog" showCloseButton={false}>
+      <DialogContent className="mcar-site inquiry-dialog" lang={lang} showCloseButton={false}>
         <DialogClose className="inquiry-close" aria-label={copy.close}>
           <X size={20} aria-hidden="true" />
         </DialogClose>

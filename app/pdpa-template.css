@@ -13,7 +13,7 @@
   display: grid;
   gap: 6px;
   font-size: 14px;
-  font-weight: 600;
+  font-weight: 500;
 }
 
 .pdpa-fields :is(input, select) {
@@ -43,7 +43,7 @@
 
 .pdpa-sheet h3 {
   font-size: 18px;
-  font-weight: 700;
+  font-weight: 500;
 }
 
 .pdpa-sheet .pdpa-disclaimer {

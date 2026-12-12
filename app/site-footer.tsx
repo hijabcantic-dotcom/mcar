@@ -1,0 +1,95 @@
+import type { ReactNode } from 'react';
+import { siteCopy } from '../lib/site-copy';
+import type { Locale } from '../lib/types';
+import Brand from './brand';
+
+const columns = [
+  {
+    heading: { zh: '产品', en: 'Product', th: 'ผลิตภัณฑ์' },
+    links: [
+      { path: '/', zh: '首页', en: 'Home', th: 'หน้าแรก' },
+      { path: '/pilot', zh: '30 天免费试用', en: '30-Day Free Pilot', th: 'ทดลองฟรี 30 วัน' },
+      { path: '/guide', zh: '使用指引', en: 'Getting Started Guide', th: 'คู่มือเริ่มต้นใช้งาน' },
+      { path: '/login', zh: '登录', en: 'Sign in', th: 'เข้าสู่ระบบ' },
+    ],
+  },
+  {
+    heading: { zh: '免费工具', en: 'Free Tools', th: 'เครื่องมือฟรี' },
+    links: [
+      { path: '/loan-calculator', zh: '车贷月供计算器', en: 'Car Loan Calculator', th: 'คำนวณค่างวดรถ' },
+      { path: '/calculator', zh: '漏单收益计算器', en: 'Lead Loss Calculator', th: 'คำนวณยอดขายที่หายไป' },
+      { path: '/pdpa-template', zh: 'PDPA 隐私模板', en: 'PDPA Notice Template', th: 'เทมเพลต PDPA' },
+      { path: '/margin-calculator', zh: '单车毛利计算器', en: 'Dealership Margin', th: 'คำนวณกำไรต่อคัน' },
+      { path: '/transfer-fee-calculator', zh: '过户费计算器', en: 'DLT Transfer Fee', th: 'คำนวณค่าโอนรถ' },
+      { path: '/script-templates', zh: 'LINE 销售话术', en: 'LINE Sales Scripts', th: 'สคริปต์ขายทาง LINE' },
+    ],
+  },
+  {
+    heading: { zh: '指南与对比', en: 'Resources', th: 'คู่มือและเปรียบเทียบ' },
+    links: [
+      { path: '/compare', zh: 'CRM 方案对比', en: 'CRM Comparisons', th: 'เปรียบเทียบ CRM' },
+      { path: '/guides', zh: '泰国车行实战指南', en: 'Dealership Guides', th: 'คู่มือโชว์รูมรถ' },
+    ],
+  },
+] as const;
+
+const terms = { zh: '服务条款', en: 'Terms', th: 'ข้อกำหนดการให้บริการ' };
+
+type SiteFooterProps = {
+  lang: Locale;
+  currentPath: string;
+  className?: string;
+  supportEmail?: string;
+  lineUrl?: string;
+  onLineClick?: () => void;
+  pilotUrl?: string;
+  printAction?: ReactNode;
+};
+
+export default function SiteFooter({
+  lang, currentPath, className, supportEmail, lineUrl, onLineClick, pilotUrl, printAction,
+}: SiteFooterProps) {
+  const query = lang === 'th' ? '' : `?lang=${lang}`;
+  const copy = siteCopy[lang];
+
+  return (
+    <footer className={className ? `site-footer ${className}` : 'site-footer'}>
+      <div className="site-footer-inner">
+        <div className="site-footer-grid">
+          <div className="site-footer-brand">
+            <Brand />
+            <p>{copy.footer}</p>
+            {(supportEmail || lineUrl) && (
+              <div className="site-footer-contact">
+                <span>{copy.operator}</span>
+                {supportEmail && <a href={`mailto:${supportEmail}`}>{supportEmail}</a>}
+                {lineUrl && <a href={lineUrl} target="_blank" rel="noopener noreferrer" onClick={onLineClick}>LINE</a>}
+              </div>
+            )}
+          </div>
+          {columns.map(({ heading, links }) => (
+            <nav className="site-footer-column" key={heading.en} aria-label={heading[lang]}>
+              <h2>{heading[lang]}</h2>
+              <ul>
+                {links.map(({ path, ...label }) => (
+                  <li key={path}>
+                    <a href={path === '/pilot' && pilotUrl ? pilotUrl : path + query}
+                      aria-current={currentPath === path ? 'page' : undefined}>{label[lang]}</a>
+                  </li>
+                ))}
+                {heading.en === 'Resources' && printAction && <li>{printAction}</li>}
+              </ul>
+            </nav>
+          ))}
+        </div>
+        <div className="site-footer-legal">
+          <span>© {new Date().getUTCFullYear()} MCar Lead</span>
+          <div>
+            <a href={`/privacy${query}`} aria-current={currentPath === '/privacy' ? 'page' : undefined}>{copy.privacy}</a>
+            <a href={`/terms${query}`} aria-current={currentPath === '/terms' ? 'page' : undefined}>{terms[lang]}</a>
+          </div>
+        </div>
+      </div>
+    </footer>
+  );
+}

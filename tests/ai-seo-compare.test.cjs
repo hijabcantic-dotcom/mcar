@@ -61,7 +61,7 @@ async function main() {
     assert.match(robots, /\/embed\//);
   });
 
-  test('comparison hub and detail render two footer columns and collapsed FAQs', () => {
+  test('comparison hub and detail render the shared four-column footer and collapsed FAQs', () => {
     const { CompareHubScreen, CompareDetailScreen } = loadSource('app/compare/compare-screen.tsx');
     const { compareEntries } = loadSource('lib/compare-data.ts');
     const [entry] = compareEntries;
@@ -70,12 +70,13 @@ async function main() {
     for (const html of [hub, detail]) {
       const footer = html.match(/<footer class="site-footer">(.*?)<\/footer>/s)?.[1];
       assert.ok(footer);
-      const columns = footer.match(/^<div>(.*?)<\/div><div>(.*?)<\/div>$/s);
-      assert.ok(columns);
-      assert.match(columns[1], /class="brand-identity"/);
-      assert.doesNotMatch(columns[1], /<a\b/);
-      assert.match(columns[2], /href="\/guides\?lang=en"/);
-      assert.match(columns[2], /© \d{4} MCar Lead/);
+      assert.match(footer, /class="site-footer-grid"/);
+      assert.match(footer, /class="site-footer-brand"><span class="brand-identity"/);
+      assert.equal([...footer.matchAll(/<nav class="site-footer-column"/g)].length, 3);
+      assert.match(footer, /href="\/loan-calculator\?lang=(?:en|zh)"/);
+      assert.match(footer, /href="\/pdpa-template\?lang=(?:en|zh)"/);
+      assert.match(footer, /href="\/guides\?lang=en"/);
+      assert.match(footer, /class="site-footer-legal"><span>© \d{4} MCar Lead<\/span>/);
       assert.match(html, /href="\/compare\?lang=en" aria-current="true">Compare<\/a>/);
     }
     const faqRows = [...detail.matchAll(/<details\b([^>]*)>/g)];

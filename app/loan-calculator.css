@@ -11,7 +11,7 @@
   border-radius: var(--r-control);
   background: var(--apple-bg-alt);
   color: var(--apple-ink);
-  font-weight: 600;
+  font-weight: 500;
   cursor: pointer;
 }
 
@@ -46,6 +46,13 @@
   padding: clamp(20px, 3vw, 28px);
 }
 
+@media (min-width: 1000px) {
+  .loan-calculator .calculator-shell { padding-top: 26px; }
+  .loan-calculator .calculator-intro { margin-bottom: 20px; }
+  .loan-calculator .calculator-fields { gap: 8px; margin-top: 14px; }
+  .loan-calculator .calculator-range { height: 24px; }
+}
+
 .loan-calculator .calculator-results {
   display: flex;
   flex-direction: column;
@@ -60,7 +67,7 @@
 }
 
 .loan-calculator .seo-tool-copy-status {
-  color: #c8c8cd;
+  color: var(--apple-ink-secondary);
 }
 
 .loan-calculator :is(button, textarea):focus-visible {
@@ -79,7 +86,7 @@
   display: grid;
   gap: 6px;
   font-size: 14px;
-  font-weight: 600;
+  font-weight: 500;
 }
 
 .loan-quote-inputs input {
@@ -95,12 +102,18 @@
 }
 
 .loan-calculator .seo-tool-actions .loan-download {
-  border-color: #696971;
-  color: #fff !important;
-  background: #29292d;
+  border: 1px solid var(--apple-border-strong);
+  color: var(--apple-ink) !important;
+  background: rgba(255, 255, 255, .86);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
 }
 
-.loan-calculator .seo-tool-actions .loan-download:hover { background: #3a3a40; }
+.loan-calculator .seo-tool-actions .loan-download:hover {
+  background: var(--apple-bg);
+  border-color: var(--apple-blue);
+  color: var(--apple-blue) !important;
+}
 .loan-calculator .loan-download-status { min-height: 0; margin-top: 0; }
 
 .loan-model-note {
@@ -141,7 +154,7 @@
   background: var(--apple-bg);
   color: var(--apple-blue);
   font-size: 14px;
-  font-weight: 600;
+  font-weight: 500;
   list-style: none;
   cursor: pointer;
 }
@@ -178,10 +191,17 @@
 }
 
 .loan-model-link:hover { border-color: var(--apple-blue); }
-.loan-model-link span:first-child { font-weight: 650; }
+.loan-model-link span:first-child { font-weight: 500; }
 .loan-model-link span:last-child {
   color: var(--apple-ink-secondary);
   font-variant-numeric: tabular-nums;
+}
+
+.loan-inputs-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
 }
 
 .loan-dealer-badge {
@@ -189,13 +209,15 @@
   align-items: center;
   flex-wrap: wrap;
   gap: 6px;
-  margin: 0 0 12px;
   padding: 6px 12px;
   border-radius: 999px;
   background: var(--apple-blue-soft);
   color: var(--apple-blue);
   font-size: 13px;
+  overflow-wrap: anywhere;
 }
+
+.loan-dealer-badge strong { font-weight: 500; }
 
 .loan-share-row,
 .loan-embed-actions {
@@ -217,7 +239,7 @@
   background: var(--apple-bg-alt);
   color: var(--apple-ink);
   font-size: 13px;
-  font-weight: 600;
+  font-weight: 500;
   cursor: pointer;
 }
 
@@ -244,7 +266,7 @@
   align-items: center;
   gap: 8px;
   font-size: 15px;
-  font-weight: 600;
+  font-weight: 500;
   color: var(--apple-ink);
   cursor: pointer;
 }
@@ -300,23 +322,36 @@
   margin-top: 14px;
   padding: 12px 14px;
   border-radius: 12px;
-  border: 1px solid rgba(255, 255, 255, 0.22);
-  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, .9);
+  background: var(--glass-bg);
+  color: var(--apple-ink);
   font-size: 13px;
   line-height: 1.5;
 }
 
 .loan-post-download-nudge p {
   margin: 0 0 8px;
-  color: #f5f5f7;
+  color: var(--apple-ink-secondary);
 }
 
 .loan-post-download-nudge a {
-  color: #6ea8ff;
-  font-weight: 600;
+  color: var(--apple-blue);
+  font-weight: 500;
   text-decoration: none;
 }
 
 .loan-post-download-nudge a:hover {
   text-decoration: underline;
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .loan-calculator .seo-tool-actions .loan-download,
+  .loan-post-download-nudge {
+    background: var(--apple-bg);
+    border-color: var(--apple-border-strong);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+
+  .loan-calculator .seo-tool-actions .loan-download:hover { border-color: var(--apple-blue); }
 }

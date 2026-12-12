@@ -4,7 +4,7 @@ import { useState, type ReactNode } from 'react';
 import { ArrowRight, ChevronDown, Copy } from 'lucide-react';
 import QuickInquiryWidget from './quick-inquiry-widget';
 import Brand from './brand';
-import SeoToolLinks from './seo-tool-links';
+import SiteFooter from './site-footer';
 import { Language } from './site-shared';
 import type { Locale } from '../lib/types';
 import './public.css';
@@ -65,10 +65,14 @@ export function SeoToolScreen({ id, lang, onLanguageChange, copy, utmSource, cur
         <div className="calculator-workspace">{children}</div>
         {afterWorkspace}
         <section className="calculator-trial seo-tool-cta" aria-labelledby={`${id}-cta`}>
-          <h2 id={`${id}-cta`}>{copy.ctaTitle}</h2>
-          <p>{copy.ctaBody}</p>
-          <a className="site-button" href={pilotUrl}>{copy.ctaPrimary}<ArrowRight size={18} aria-hidden="true" /></a>
-          <p>{copy.ctaNote}</p>
+          <div className="seo-tool-cta-copy">
+            <h2 id={`${id}-cta`}>{copy.ctaTitle}</h2>
+            <p>{copy.ctaBody}</p>
+            <a className="site-button" href={pilotUrl}>{copy.ctaPrimary}<ArrowRight size={18} aria-hidden="true" /></a>
+            <p>{copy.ctaNote}</p>
+          </div>
+          <img className="seo-tool-cta-image" src="/images/visuals/ev-finance-glass.jpg" alt=""
+            width={1440} height={810} decoding="async" loading="lazy" />
         </section>
         <section className="calculator-faq" aria-labelledby={`${id}-faq`}>
           <h2 id={`${id}-faq`}>{copy.faqTitle}</h2>
@@ -82,19 +86,7 @@ export function SeoToolScreen({ id, lang, onLanguageChange, copy, utmSource, cur
           </div>
         </section>
       </main>
-      <footer className="calculator-footer">
-        <div>
-          <a href={`/${query}`} aria-label="MCar Lead"><Brand /></a>
-          <nav aria-label={copy.navLabel}>
-            <a href={`/${query}`}>{copy.home}</a>
-            <a href={`/guide${query}`}>{copy.guide}</a>
-            <SeoToolLinks lang={lang} currentPath={currentPath ?? `/${id}`} />
-            <a href={pilotUrl}>{copy.pilot}</a>
-            <a href={`/privacy${query}`}>{copy.privacy}</a>
-            <a href={`/terms${query}`}>{copy.terms}</a>
-          </nav>
-        </div>
-      </footer>
+      <SiteFooter lang={lang} currentPath={currentPath ?? `/${id}`} pilotUrl={pilotUrl} />
       <QuickInquiryWidget lang={lang} />
     </div>
   );

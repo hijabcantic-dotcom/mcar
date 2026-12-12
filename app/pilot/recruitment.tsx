@@ -3,7 +3,7 @@
 import ReferralCard from '../referral-card';
 import {referralCodeForDealership} from '../../lib/referral';
 import {referralCopy} from '../../lib/referral-copy';
-import SeoToolLinks from '../seo-tool-links';
+import SiteFooter from '../site-footer';
 import {
   useEffect, useRef, useState,
   type FocusEvent, type FormEvent, type KeyboardEvent, type MouseEvent,
@@ -101,7 +101,7 @@ function PilotPreview({c, site, lang}: {c: RecruitmentCopy; site: SiteCopy; lang
   }
 
   return (
-    <section className="recruit-band recruit-band-alt" id="preview" aria-labelledby="pilot-preview-title">
+    <section className="recruit-band recruit-band-alt recruit-band-preview" id="preview" aria-labelledby="pilot-preview-title">
       <div className="recruit-shell recruit-preview">
         <div className="recruit-section-heading">
           <p className="site-eyebrow">{c.previewEyebrow}</p>
@@ -398,7 +398,7 @@ export default function PilotRecruitment({initialLang, lineUrl, supportEmail, in
         </div>
       </header>
       <main>
-        <section className="recruit-band">
+        <section className="recruit-band recruit-band-hero">
           <div className="recruit-shell recruit-hero">
             <div>
               {invitedDealer ? (
@@ -608,25 +608,14 @@ export default function PilotRecruitment({initialLang, lineUrl, supportEmail, in
           </div>
         </section>
       </main>
-      <footer className={'recruit-footer' + (!received && outsideApplication ? ' recruit-footer-with-cta' : '')}>
-        <div className="recruit-shell">
-          <div className="recruit-footer-links">
-            <a href={'/?lang=' + lang}>{c.home}</a>
-            <a href={'/guide?lang=' + lang}>{c.guide}</a>
-            <a href={'/login?lang=' + lang}>{c.signIn}</a>
-            <SeoToolLinks lang={lang} />
-            <a href={'/privacy?lang=' + lang}>{c.privacyLink}</a>
-            <a href={'/terms?lang=' + lang}>{lang === 'zh' ? '服务条款' : lang === 'th' ? 'ข้อกำหนดการให้บริการ' : 'Terms'}</a>
-          </div>
-          <span>© {new Date().getUTCFullYear()} MCar Lead</span>
-          <div className="site-operator">
-            <span>{site.operator}</span>
-            <a href={'mailto:' + supportEmail}>{supportEmail}</a>
-            {lineUrl && <a href={lineUrl} target="_blank" rel="noopener noreferrer"
-              onClick={() => trackEvent('pilot_line_click', {lang, source: 'footer'})}>LINE</a>}
-          </div>
-        </div>
-      </footer>
+      <SiteFooter
+        lang={lang}
+        currentPath="/pilot"
+        supportEmail={supportEmail}
+        lineUrl={lineUrl}
+        onLineClick={() => trackEvent('pilot_line_click', {lang, source: 'footer'})}
+        className={!received && outsideApplication ? 'recruit-footer-with-cta' : undefined}
+      />
       {!received && outsideApplication && (
         <div className="recruit-mobile-cta">
           <strong>{c.mobileOffer}</strong>

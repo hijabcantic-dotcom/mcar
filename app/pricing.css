@@ -1,0 +1,276 @@
+.pricing-page {
+  --editorial-width: 1080px;
+  --pricing-card-padding: clamp(22px, 4vw, 38px);
+  --pricing-section-gap: clamp(24px, 5vw, 52px);
+  --pricing-link: #0066cc;
+}
+
+.pricing-page main :is(p, li) {
+  color: var(--apple-ink-secondary);
+  font-weight: 400;
+}
+
+.pricing-page main .site-eyebrow {
+  font-weight: 500;
+}
+
+.pricing-billing {
+  display: inline-flex;
+  gap: 3px;
+  max-width: 100%;
+  margin-top: 28px;
+  padding: 4px;
+  border: 1px solid var(--apple-border);
+  border-radius: var(--r-control);
+  background: var(--apple-surface-subtle);
+}
+
+.pricing-billing button {
+  min-height: 44px;
+  padding: 8px clamp(9px, 2.5vw, 18px);
+  border: 1px solid transparent;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--apple-ink-secondary);
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.pricing-billing button[aria-pressed="true"] {
+  border-color: var(--apple-border);
+  background: var(--apple-bg);
+  color: var(--apple-ink);
+  box-shadow: var(--shadow-card);
+}
+
+.pricing-billing button:focus-visible {
+  outline: 2px solid var(--apple-blue);
+  outline-offset: 3px;
+}
+
+.pricing-panel {
+  min-width: 0;
+  border: 1px solid var(--apple-border);
+  border-radius: var(--r-panel);
+  background: var(--apple-bg);
+  box-shadow: var(--shadow-card);
+}
+
+.pricing-wash {
+  border: 0;
+  background:
+    linear-gradient(135deg, rgba(232, 240, 255, 0.74), rgba(244, 249, 255, 0.78)),
+    var(--glass-ribbon) center / cover no-repeat;
+}
+
+.pricing-glass {
+  border: 1px solid rgba(255, 255, 255, 0.85);
+  border-radius: inherit;
+  background: rgba(255, 255, 255, 0.72);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  box-shadow: var(--shadow-glass);
+}
+
+.pricing-plan {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  padding: var(--pricing-card-padding);
+}
+
+.pricing-plan-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+}
+
+.pricing-plan-heading h2 {
+  font-size: 25px;
+  font-weight: 500;
+}
+
+.pricing-badge {
+  padding: 4px 12px;
+  border: 1px solid var(--apple-border);
+  border-radius: var(--r-pill);
+  background: var(--apple-blue-soft);
+  color: var(--pricing-link);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.pricing-plan-cost {
+  margin-top: 18px;
+}
+
+.pricing-price span {
+  display: block;
+  color: var(--apple-ink);
+  font-size: clamp(35px, 5.5vw, 56px);
+  font-weight: 600;
+  line-height: 1.12;
+  letter-spacing: -0.045em;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+.pricing-plan-cost p {
+  font-size: 15px;
+}
+
+.pricing-plan-cost .pricing-savings {
+  margin-top: 8px;
+  color: var(--apple-green);
+  font-size: 14px;
+}
+
+.pricing-features {
+  display: grid;
+  gap: 12px;
+  margin: 24px 0 28px;
+  padding: 22px 0 0;
+  border-top: 1px solid var(--apple-border);
+  list-style: none;
+}
+
+.pricing-features li {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  line-height: 1.6;
+}
+
+.pricing-features svg {
+  align-self: flex-start;
+  flex: none;
+  margin-top: 4px;
+  color: var(--pricing-link);
+}
+
+.pricing-plan-action {
+  margin-top: auto;
+}
+
+.pricing-plan-action .site-button {
+  width: 100%;
+  text-align: center;
+}
+
+.pricing-plan-action p {
+  margin-top: 11px;
+  text-align: center;
+  font-size: 13px;
+  line-height: 1.65;
+}
+
+.pricing-trust {
+  margin-top: var(--pricing-section-gap);
+}
+
+.pricing-assurances {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  padding: clamp(20px, 3vw, 32px);
+}
+
+.pricing-assurances section {
+  padding-inline: clamp(12px, 2vw, 26px);
+}
+
+.pricing-assurances section + section {
+  border-inline-start: 1px solid var(--apple-border-strong);
+}
+
+.pricing-assurances section > svg {
+  display: block;
+  margin-bottom: 12px;
+  color: var(--pricing-link);
+}
+
+.pricing-assurances h2,
+.pricing-tools h2 {
+  margin-bottom: 6px;
+  font-size: 18px;
+  font-weight: 580;
+  line-height: 1.4;
+}
+
+.pricing-assurances p,
+.pricing-tools p {
+  font-size: 15px;
+  line-height: 1.7;
+}
+
+.pricing-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+}
+
+.pricing-assurances .pricing-links {
+  margin-top: 10px;
+}
+
+.pricing-links a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 32px;
+  color: var(--pricing-link);
+  font-size: 14px;
+  font-weight: 500;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  overflow-wrap: anywhere;
+}
+
+.pricing-links svg {
+  flex: none;
+}
+
+.pricing-tools {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px 24px;
+  margin-top: 22px;
+  padding: 20px var(--pricing-card-padding);
+}
+
+.pricing-tools .pricing-links {
+  flex: 0 0 auto;
+}
+
+.pricing-faq {
+  margin-top: var(--editorial-rhythm);
+}
+
+.pricing-faq > h2 {
+  margin-bottom: 22px;
+  text-align: center;
+  font-size: clamp(26px, 3.5vw, 38px);
+  font-weight: 580;
+}
+
+@media (width < 820px) {
+  .pricing-tools { flex-direction: column; align-items: flex-start; }
+}
+
+@media (width < 720px) {
+  .pricing-assurances { grid-template-columns: minmax(0, 1fr); }
+  .pricing-assurances section { padding: 16px 0; }
+  .pricing-assurances section:first-child { padding-top: 0; }
+  .pricing-assurances section:last-child { padding-bottom: 0; }
+  .pricing-assurances section + section {
+    border-inline-start: 0;
+    border-top: 1px solid var(--apple-border-strong);
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .pricing-glass { background: var(--apple-bg); border-color: var(--apple-border); }
+}

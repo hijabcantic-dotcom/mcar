@@ -1,3 +1,4 @@
+import { REFUND_WINDOW_DAYS } from './pricing-config';
 import type { Locale } from './types';
 
 type TermsCopy = {
@@ -7,16 +8,20 @@ type TermsCopy = {
   sections: [string, string][];
   contact: string;
   privacyLink: string;
+  pricingLink: string;
+  refundLink: string;
 };
 
 export const termsCopy: Record<Locale, TermsCopy> = {
   th: {
     title: 'ข้อกำหนดการให้บริการของ MCar Lead',
-    updated: 'อัปเดต 30 พฤศจิกายน 2026',
+    updated: 'อัปเดต 12 ธันวาคม 2026',
     intro:
       'ข้อกำหนดฉบับนี้ใช้บังคับกับการเข้าใช้งานเว็บไซต์ mechanichead.com และการทดลองใช้หรือใช้งานระบบ MCar Lead โดยโชว์รูมรถยนต์ เต็นท์รถมือสอง ผู้จัดการ และพนักงานขาย หากมีข้อสงสัยโปรดติดต่อทีมงานที่ {supportEmail}',
     contact: 'ติดต่อทีมงาน MCar Lead',
     privacyLink: 'นโยบายความเป็นส่วนตัว',
+    pricingLink: 'ราคาและแพ็กเกจ',
+    refundLink: 'นโยบายการคืนเงิน',
     sections: [
       [
         'ขอบเขตบริการ',
@@ -24,7 +29,11 @@ export const termsCopy: Record<Locale, TermsCopy> = {
       ],
       [
         'เงื่อนไขโครงการทดลองใช้ฟรี 30 วัน',
-        'โชว์รูมที่ได้รับอนุมัติเข้าร่วมโครงการนำร่องจะได้รับพื้นที่ใช้งานแยกเฉพาะร้านฟรี 30 วัน พร้อมการแนะนำการใช้งานเบื้องต้น ไม่ต้องผูกบัตรเครดิต และไม่มีการตัดเงินอัตโนมัติเมื่อครบกำหนด หลังสิ้นสุดช่วงทดลองใช้ โชว์รูมสามารถเลือกสมัครใช้งานต่อตามเงื่อนไขที่ตกลงกัน หรือยุติการใช้งานได้ทันที',
+        'โชว์รูมที่ได้รับอนุมัติเข้าร่วมโครงการนำร่องจะได้รับพื้นที่ใช้งานแยกเฉพาะร้านฟรี 30 วัน พร้อมการแนะนำการใช้งานเบื้องต้น ไม่ต้องผูกบัตรเครดิต และไม่มีการตัดเงินอัตโนมัติเมื่อครบกำหนด หลังสิ้นสุดช่วงทดลองใช้ โชว์รูมสามารถเลือกสมัครแพ็กเกจแบบชำระเงิน หรือยุติการใช้งานได้ทันที',
+      ],
+      [
+        'แพ็กเกจสมาชิกแบบชำระเงิน การเรียกเก็บเงิน และการคืนเงิน',
+        `แพ็กเกจ Starter และ Pro คิดค่าบริการต่อโชว์รูมแบบรายเดือนหรือรายปีตามหน้าราคา โดยไม่มีค่าติดตั้ง ชำระค่าสมาชิกด้วยบัตรออนไลน์อย่างปลอดภัยผ่าน Paddle ซึ่งเป็นผู้ขายที่รับผิดชอบธุรกรรม (Merchant of Record) และออกใบแจ้งหนี้กับใบเสร็จอิเล็กทรอนิกส์ โชว์รูมขอคืนเงินเต็มจำนวนได้ภายใน ${REFUND_WINDOW_DAYS} วันปฏิทินนับจากการชำระครั้งแรกตามนโยบายการคืนเงิน และยกเลิกได้ทุกเมื่อก่อนวันต่ออายุเพื่อหยุดการเรียกเก็บครั้งถัดไป โดยยังใช้งานได้จนสิ้นสุดรอบที่ชำระแล้ว`,
       ],
       [
         'บัญชีผู้ใช้และสิทธิ์การเข้าถึง',
@@ -36,7 +45,7 @@ export const termsCopy: Record<Locale, TermsCopy> = {
       ],
       [
         'การเชื่อมต่อ LINE Official Account และบริการภายนอก',
-        'หากผู้จัดการเลือกเชื่อมต่อ LINE Official Account หรือบริการของบุคคลที่สาม โชว์รูมต้องเป็นผู้มีสิทธิ์ตามกฎหมายในบัญชีดังกล่าว และปฏิบัติตามข้อกำหนดของแพลตฟอร์มปลายทาง MCar Lead ไม่รับผิดชอบต่อการหยุดชะงักหรือการเปลี่ยนแปลงนโยบายจากผู้ให้บริการภายนอก',
+        'หากผู้จัดการเลือกเชื่อมต่อ LINE Official Account หรือบริการของบุคคลที่สาม โชว์รูมต้องเป็นผู้มีสิทธิ์ตามกฎหมายในบัญชีดังกล่าว และปฏิบัติตามข้อกำหนดของแพลตฟอร์มปลายทาง หากเปิดใช้ webhook ระบบจะรับเฉพาะข้อความใหม่ที่ส่งถึง LINE OA ที่เชื่อมต่อ ระบบไม่อ่านข้อความ LINE ส่วนตัว MCar Lead ไม่รับผิดชอบต่อการหยุดชะงักหรือการเปลี่ยนแปลงนโยบายจากผู้ให้บริการภายนอก',
       ],
       [
         'ความพร้อมใช้งานของบริการและการสำรองข้อมูล',
@@ -54,11 +63,13 @@ export const termsCopy: Record<Locale, TermsCopy> = {
   },
   en: {
     title: 'MCar Lead Terms of Service',
-    updated: 'Updated 30 November 2026',
+    updated: 'Updated 12 December 2026',
     intro:
       'These terms govern access to mechanichead.com and use of MCar Lead by car dealerships, managers and invited sales staff. For questions about these terms, contact {supportEmail}.',
     contact: 'Contact MCar Lead',
     privacyLink: 'Privacy Policy',
+    pricingLink: 'Pricing',
+    refundLink: 'Refund Policy',
     sections: [
       [
         'Service scope',
@@ -66,7 +77,11 @@ export const termsCopy: Record<Locale, TermsCopy> = {
       ],
       [
         '30-day free pilot terms',
-        'Approved dealerships receive an isolated workspace for a free 30-day pilot with onboarding assistance. No credit card is required and no automatic charge occurs when the pilot ends. After 30 days, the dealership may choose a paid plan on mutually agreed terms or stop using the service.',
+        'Approved dealerships receive an isolated workspace for a free 30-day pilot with onboarding assistance. No credit card is required and no automatic charge occurs when the pilot ends. After 30 days, the dealership may choose a paid plan or stop using the service.',
+      ],
+      [
+        'Paid subscriptions, billing, and refunds',
+        `MCar Lead offers Starter and Pro subscriptions billed monthly or annually per showroom at the rates on the Pricing page. There is no setup fee. Paddle securely processes online card payments as Merchant of Record and issues electronic invoices and receipts. Showrooms may request a full refund within ${REFUND_WINDOW_DAYS} calendar days of the first paid charge under our Refund Policy. Cancel anytime before renewal to stop future charges and keep workspace access through the current paid period.`,
       ],
       [
         'Accounts and workspace access',
@@ -78,7 +93,7 @@ export const termsCopy: Record<Locale, TermsCopy> = {
       ],
       [
         'LINE Official Account and third-party services',
-        'Where a manager connects a LINE Official Account or other third-party service, the dealership represents that it is authorized to connect that account and will comply with the provider’s terms. MCar Lead is not responsible for third-party outages or policy changes.',
+        'Where a manager connects a LINE Official Account or other third-party service, the dealership represents that it is authorized to connect that account and will comply with the provider’s terms. The optional LINE OA webhook receives new messages sent to the connected account. MCar Lead never reads personal LINE chats. MCar Lead is not responsible for third-party outages or policy changes.',
       ],
       [
         'Availability and backups',
@@ -96,11 +111,13 @@ export const termsCopy: Record<Locale, TermsCopy> = {
   },
   zh: {
     title: 'MCar Lead 服务条款',
-    updated: '更新于 2026 年 11 月 30 日',
+    updated: '更新于 2026 年 12 月 12 日',
     intro:
       '本条款适用于汽车经销商、门店经理及受邀销售人员访问 mechanichead.com 以及试用或使用 MCar Lead 服务。如对本条款有疑问，请联系 {supportEmail}。',
     contact: '联系 MCar Lead 团队',
     privacyLink: '隐私政策',
+    pricingLink: '方案与定价',
+    refundLink: '退款政策',
     sections: [
       [
         '服务范围',
@@ -108,7 +125,11 @@ export const termsCopy: Record<Locale, TermsCopy> = {
       ],
       [
         '30 天免费试用说明',
-        '审核通过的经销商将获得独立门店空间，免费试用 30 天并包含基础上手协助。试用期间无需绑定信用卡，到期不自动扣费；30 天结束后，门店可按双方确认的方案继续使用，或随时停止使用。',
+        '审核通过的经销商将获得独立门店空间，免费试用 30 天并包含基础上手协助。试用期间无需绑定信用卡，到期不自动扣费；30 天结束后，门店可选择付费方案继续使用，也可以停止使用。',
+      ],
+      [
+        '付费订阅、账单与退款',
+        `MCar Lead 的 Starter 和 Pro 方案按门店月付或年付，价格见定价页，免开通费。Paddle 作为名义商户（Merchant of Record），安全处理在线银行卡付款，并提供电子发票和收据。首次扣款后 ${REFUND_WINDOW_DAYS} 个自然日内可按退款政策申请全额退款。在续费日前可随时取消订阅，取消后仍可使用工作区至当前已付费周期结束。`,
       ],
       [
         '账号与权限管理',
@@ -120,7 +141,7 @@ export const termsCopy: Record<Locale, TermsCopy> = {
       ],
       [
         'LINE 官方账号与第三方服务',
-        '若店长选择接入 LINE Official Account 或其他第三方服务，门店须确认对该账号拥有合法管理权限，并遵守相应平台规则。MCar Lead 不对第三方平台的服务中断或政策变更承担责任。',
+        '若店长选择接入 LINE Official Account 或其他第三方服务，门店须确认对该账号拥有合法管理权限，并遵守相应平台规则。可选的 LINE OA Webhook 仅接收发送到已连接官方账号的新消息。MCar Lead 不会读取个人 LINE 聊天。MCar Lead 不对第三方平台的服务中断或政策变更承担责任。',
       ],
       [
         '服务可用性与备份',

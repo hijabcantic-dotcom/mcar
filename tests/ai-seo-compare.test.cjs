@@ -20,7 +20,7 @@ async function main() {
 
     assert.match(pricing, /30-Day Showroom Pilot/i);
     assert.match(pricing, /https:\/\/mechanichead\.com\/pilot/);
-    assert.match(llms, /## Best For[\s\S]+?\n## Product Scope & Boundaries[^\n]+\n[\s\S]+?\n## Core Product Pages/);
+    assert.match(llms, /## Best For[\s\S]+?\n## Product Scope & Boundaries\n[\s\S]+?\n## Core Product Pages/);
     assert.match(pricing, /^Last updated: 2026-12-12$/m);
     assert.match(pricing, /^## Product Scope Clarification$/m);
     for (const document of [llms, pricing]) {
@@ -41,6 +41,8 @@ async function main() {
   test('commercial offers, organization identity and collapsed FAQs agree on homepage and pilot', async () => {
     const { SITE_ORIGIN, homeJsonLd, pilotJsonLd } = loadSource('lib/seo.ts');
     const { default: HomePage } = loadSource('app/page.tsx');
+    const { getPricingConfig } = loadSource('lib/pricing-config.ts');
+    const { currency, plans } = getPricingConfig();
     const { default: PilotPage } = loadSource('app/pilot/page.tsx');
     const { publicGrowthCopy, siteCopy } = loadSource('lib/site-copy.ts');
     const { recruitmentCopy } = loadSource('lib/recruitment-copy.ts');
@@ -54,11 +56,12 @@ async function main() {
       ]) {
         const graph = jsonLd(lang)['@graph'];
         const { offers } = graph.find((node) => node['@type'] === 'SoftwareApplication');
-        assert.equal(offers['@type'], 'Offer');
-        assert.ok(!('price' in offers) && !('priceCurrency' in offers));
-        assert.equal(offers.url, `${SITE_ORIGIN}/pilot${query}`);
-        assert.match(offers.category, /30-day pilot.*custom dealership subscription/);
-        assert.deepEqual(offers.eligibleDuration, { '@type': 'QuantitativeValue', value: 30, unitCode: 'DAY' });
+        assert.equal(offers['@type'], 'AggregateOffer');
+        assert.equal(offers.lowPrice, String(plans.starter.monthlyPrice));
+        assert.equal(offers.highPrice, String(plans.pro.monthlyPrice));
+        assert.equal(offers.priceCurrency, currency);
+        assert.equal(offers.offerCount, 2);
+        assert.equal(offers.url, `${SITE_ORIGIN}/pricing${query}`);
 
         const organization = graph.find((node) => node['@type'] === 'Organization');
         assert.equal(organization['@id'], `${SITE_ORIGIN}/#organization`);
@@ -85,6 +88,10 @@ async function main() {
           assert.doesNotMatch(row[1], /\bopen\b/);
         }
         if (Page === HomePage) {
+          const primaryNav = html.match(/<nav class="site-nav-links".*?<\/nav>/s)[0];
+          const pricing = primaryNav.indexOf(`href="/pricing?lang=${lang}"`);
+          const pilot = primaryNav.indexOf(`href="/pilot?lang=${lang}"`);
+          assert.ok(pricing >= 0 && pricing < pilot);
           const resources = html.match(/<div class="site-tools-resources">(.*?)<\/div>/s)[1];
           assert.ok(resources.includes(`href="/guides${query}">${publicGrowthCopy[lang].guidesLink}`));
           assert.ok(resources.includes(`href="/compare${query}">${publicGrowthCopy[lang].compareLink.replaceAll('&', '&amp;')}`));

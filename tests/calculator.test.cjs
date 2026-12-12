@@ -10,7 +10,7 @@ after(() => fs.rmSync(out, { recursive: true, force: true }));
 
 for (const file of [
   'calculator-math', 'calculator-copy', 'seo', 'loan-calculator-copy', 'pdpa-template-copy', 'guide-copy',
-  'recruitment-copy', 'site-copy', 'loan-calculator-math', 'loan-model-copy', 'margin-calculator-copy',
+  'recruitment-copy', 'pricing-config', 'pricing-copy', 'refund-copy', 'site-copy', 'loan-calculator-math', 'loan-model-copy', 'margin-calculator-copy',
   'transfer-fee-copy', 'script-templates-copy',
 ]) {
   const source = fs.readFileSync(path.join(__dirname, '..', 'lib', file + '.ts'), 'utf8');

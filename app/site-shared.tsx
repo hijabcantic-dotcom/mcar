@@ -114,11 +114,14 @@ export function Language({lang,onChange}:{lang:Locale;onChange:(v:Locale)=>void}
   );
 }
 
+const pricingNav = { th: 'ราคา', en: 'Pricing', zh: '定价' };
+
 const contentNavigation = [
   { section: 'home', path: '/', label: { th: 'หน้าแรก', en: 'Home', zh: '首页' } },
   { section: 'loan', path: '/loan-calculator', label: { th: 'คำนวณค่างวดรถ', en: 'Loan Calculator', zh: '车贷计算器' } },
   { section: 'compare', path: '/compare', label: { th: 'เปรียบเทียบ', en: 'Compare', zh: '对比' } },
   { section: 'guides', path: '/guides', label: { th: 'คู่มือ', en: 'Guides', zh: '指南' } },
+  { section: 'pricing', path: '/pricing', label: pricingNav },
 ] as const;
 
 const contentPilot = {
@@ -131,7 +134,7 @@ export function SiteHeader({ lang, onChange, compact = false, contentNav }: {
   lang: Locale;
   onChange: (value: Locale) => void;
   compact?: boolean;
-  contentNav?: 'compare' | 'guides';
+  contentNav?: 'compare' | 'guides' | 'pricing';
 }) {
   const c = siteCopy[lang];
   const query = `?lang=${lang}`;
@@ -151,6 +154,7 @@ export function SiteHeader({ lang, onChange, compact = false, contentNav }: {
           <a href="#product">{c.navProduct}</a>
           <a href="#workflow">{c.navFlow}</a>
           <a href="#team">{c.navAccess}</a>
+          <a href={`/pricing${query}`}>{pricingNav[lang]}</a>
           <a href={`/pilot${query}`}>{recruitmentCopy[lang].nav}</a>
         </nav>}
         <div className="site-nav-actions">

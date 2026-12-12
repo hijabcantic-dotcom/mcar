@@ -9,6 +9,9 @@ import type { ThaiCarModel } from './thai-car-models';
 import { transferFeeCopy } from './transfer-fee-copy';
 import { pdpaCopy } from './pdpa-template-copy';
 import { recruitmentCopy } from './recruitment-copy';
+import { getPricingConfig, REFUND_WINDOW_DAYS } from './pricing-config';
+import { pricingCopy } from './pricing-copy';
+import { REFUND_EFFECTIVE_DATE, refundCopy } from './refund-copy';
 import { publicGrowthCopy, siteCopy } from './site-copy';
 import type { Locale } from './types';
 
@@ -50,6 +53,8 @@ const paths = {
   scriptTemplates: '/script-templates',
   privacy: '/privacy',
   terms: '/terms',
+  pricing: '/pricing',
+  refund: '/refund',
 } as const;
 const ogLocales = { th: 'th_TH', en: 'en_US', zh: 'zh_CN' } as const;
 const languageTags = { th: 'th', en: 'en', zh: 'zh-Hans' } as const;
@@ -140,18 +145,46 @@ const pageCopy: Record<PublicPage, Record<Locale, { title: string; description: 
       description: '了解 MCar Lead 如何收集、使用与保护您的账号、Google 登录授权与门店业务数据，以及如何申请查阅、更正或删除资料。',
     },
   },
+  pricing: {
+    th: {
+      title: pricingCopy.th.title,
+      description: 'เปรียบเทียบแพ็กเกจ Starter และ Pro ของ MCar Lead ดูราคารายเดือนและรายปี และเริ่มทดลองใช้ CRM สำหรับโชว์รูมฟรี 30 วัน',
+    },
+    en: {
+      title: pricingCopy.en.title,
+      description: 'Compare MCar Lead Starter and Pro pricing per showroom, see monthly and annual rates in Thai baht, and start a free 30-day pilot.',
+    },
+    zh: {
+      title: pricingCopy.zh.title,
+      description: '比较 MCar Lead Starter 和 Pro 的按门店月付、年付价格（泰铢），申请 30 天免费试用。',
+    },
+  },
+  refund: {
+    th: {
+      title: refundCopy.th.title,
+      description: `วิธีขอคืนเงินเต็มจำนวนภายใน ${REFUND_WINDOW_DAYS} วันหลังชำระค่า MCar Lead ครั้งแรก วิธียกเลิกก่อนต่ออายุ และระยะเวลาคืนเงินผ่าน Paddle`,
+    },
+    en: {
+      title: refundCopy.en.title,
+      description: `Request a full refund within ${REFUND_WINDOW_DAYS} days of your first paid MCar Lead charge. Learn how to cancel before renewal and when Paddle refunds arrive.`,
+    },
+    zh: {
+      title: refundCopy.zh.title,
+      description: `了解如何在 MCar Lead 首次扣款后 ${REFUND_WINDOW_DAYS} 天内申请全额退款、在续费前取消订阅，以及 Paddle 退款到账时间。`,
+    },
+  },
   terms: {
     th: {
       title: 'ข้อกำหนดการให้บริการ',
-      description: 'ข้อกำหนดการใช้งานระบบ MCar Lead เงื่อนไขโครงการทดลองใช้ฟรี 30 วัน สิทธิ์การเข้าถึงของโชว์รูม และกรรมสิทธิ์ข้อมูลลูกค้าภายใต้ PDPA',
+      description: 'ข้อกำหนดการใช้งานระบบ MCar Lead เงื่อนไขการทดลองใช้ แพ็กเกจแบบชำระเงิน การคืนเงิน สิทธิ์การเข้าถึง และกรรมสิทธิ์ข้อมูลลูกค้า',
     },
     en: {
       title: 'Terms of Service',
-      description: 'Terms governing use of MCar Lead, 30-day free dealership pilot terms, account access responsibilities and customer data ownership.',
+      description: 'MCar Lead terms for the free showroom pilot, paid subscriptions and refunds, account access, and customer data ownership.',
     },
     zh: {
       title: '服务条款',
-      description: 'MCar Lead 服务使用条款，包含 30 天免费试用说明、门店账号与权限规范、客户数据归属及终止导出流程。',
+      description: 'MCar Lead 服务使用条款，包含 免费试用、付费订阅与退款、门店账号权限及客户数据归属。',
     },
   },
 };
@@ -241,6 +274,8 @@ function breadcrumbs(page: Exclude<PublicPage, 'home'>, lang: Locale) {
 }
 
 function softwareApplication(lang: Locale) {
+  const { currency, plans: { starter, pro } } = getPricingConfig();
+
   return {
     '@type': 'SoftwareApplication',
     '@id': `${SITE_ORIGIN}/#software`,
@@ -252,13 +287,13 @@ function softwareApplication(lang: Locale) {
     inLanguage: siteLanguages,
     areaServed: 'TH',
     offers: {
-      '@type': 'Offer',
-      name: pageCopy.pilot[lang].title,
-      description: `${pageCopy.pilot[lang].description} ${recruitmentCopy[lang].trial}`,
-      url: pageUrl('pilot', lang),
-      category: 'Free 30-day pilot; custom dealership subscription after trial',
-      eligibleDuration: { '@type': 'QuantitativeValue', value: 30, unitCode: 'DAY' },
-      areaServed: 'TH',
+      '@type': 'AggregateOffer',
+      lowPrice: String(starter.monthlyPrice),
+      highPrice: String(pro.monthlyPrice),
+      priceCurrency: currency,
+      offerCount: 2,
+      url: pageUrl('pricing', lang),
+      description: pageCopy.pricing[lang].description,
     },
   };
 }
@@ -388,6 +423,49 @@ export function termsJsonLd(lang: Locale) {
         description,
         url: pageUrl('terms', lang),
         inLanguage: languageTags[lang],
+      },
+    ],
+  };
+}
+
+export function pricingJsonLd(lang: Locale) {
+  const { title, description } = pageCopy.pricing[lang];
+  const software = softwareApplication(lang);
+
+  return {
+    '@context': SCHEMA_CONTEXT,
+    '@graph': [
+      breadcrumbs('pricing', lang),
+      {
+        '@type': 'WebPage',
+        name: title,
+        description,
+        url: pageUrl('pricing', lang),
+        inLanguage: languageTags[lang],
+        mainEntity: { '@id': software['@id'] },
+      },
+      software,
+      faqPage(pricingCopy[lang].faq, lang),
+    ],
+  };
+}
+
+export function refundJsonLd(lang: Locale) {
+  const { title, description } = pageCopy.refund[lang];
+
+  return {
+    '@context': SCHEMA_CONTEXT,
+    '@graph': [
+      breadcrumbs('refund', lang),
+      siteOrganization,
+      {
+        '@type': 'WebPage',
+        name: title,
+        description,
+        url: pageUrl('refund', lang),
+        inLanguage: languageTags[lang],
+        dateModified: REFUND_EFFECTIVE_DATE,
+        publisher: { '@id': siteOrganization['@id'] },
       },
     ],
   };

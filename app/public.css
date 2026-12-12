@@ -330,3 +330,26 @@
 @media print {
   .site-footer { display: none !important; }
 }
+
+.site-legal h1 { margin-bottom: 0.45em; font-weight: 600; }
+.site-legal h2 { margin: 32px 0 10px; font-weight: 580; }
+.site-legal time { display: block; margin-bottom: 20px; color: var(--apple-ink-secondary); }
+
+.site-legal-links {
+  display: flex;
+  margin-top: 20px;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+}
+
+.site-legal a {
+  color: #0066cc;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  overflow-wrap: anywhere;
+}
+
+.site-legal a:focus-visible {
+  outline: 2px solid var(--apple-blue);
+  outline-offset: 3px;
+}

@@ -16,13 +16,14 @@ export default function TermsScreen({
 }) {
   const { lang, change } = useSiteLanguage(initialLang, { syncMetadata: true });
   const copy = termsCopy[lang];
+  const query = lang === 'th' ? '' : `?lang=${lang}`;
   const withEmail = (text: string) => text.replaceAll('{supportEmail}', () => supportEmail);
   const mailto = 'mailto:' + encodeURIComponent(supportEmail).replace('%40', '@');
 
   return (
     <div className="mcar-site" lang={lang}>
       <SiteHeader lang={lang} onChange={change} compact />
-      <main className="site-privacy">
+      <main className="site-privacy site-legal">
         <h1>{copy.title}</h1>
         <p>{copy.updated}</p>
         <p>{withEmail(copy.intro)}</p>
@@ -32,21 +33,15 @@ export default function TermsScreen({
             <p>{withEmail(body)}</p>
           </section>
         ))}
-        <p>
+        <div className="site-legal-links">
           <a href={mailto}>{copy.contact}</a>
-          {lineUrl && (
-            <>
-              {' · '}
-              <a href={lineUrl} target="_blank" rel="noopener noreferrer">
-                LINE
-              </a>
-            </>
-          )}
-          {' · '}
-          <a href={'/privacy?lang=' + lang}>{copy.privacyLink}</a>
-        </p>
+          {lineUrl && <a href={lineUrl} target="_blank" rel="noopener noreferrer">LINE</a>}
+          <a href={`/privacy${query}`}>{copy.privacyLink}</a>
+          <a href={`/pricing${query}`}>{copy.pricingLink}</a>
+          <a href={`/refund${query}`}>{copy.refundLink}</a>
+        </div>
       </main>
-      <SiteFooter lang={lang} currentPath="/terms" />
+      <SiteFooter lang={lang} currentPath="/terms" supportEmail={supportEmail} lineUrl={lineUrl} />
     </div>
   );
 }

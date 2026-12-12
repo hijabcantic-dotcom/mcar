@@ -8,6 +8,7 @@ const columns = [
     heading: { zh: '产品', en: 'Product', th: 'ผลิตภัณฑ์' },
     links: [
       { path: '/', zh: '首页', en: 'Home', th: 'หน้าแรก' },
+      { path: '/pricing', zh: '方案与定价', en: 'Pricing', th: 'ราคาและแพ็กเกจ' },
       { path: '/pilot', zh: '30 天免费试用', en: '30-Day Free Pilot', th: 'ทดลองฟรี 30 วัน' },
       { path: '/guide', zh: '使用指引', en: 'Getting Started Guide', th: 'คู่มือเริ่มต้นใช้งาน' },
       { path: '/login', zh: '登录', en: 'Sign in', th: 'เข้าสู่ระบบ' },
@@ -34,6 +35,7 @@ const columns = [
 ] as const;
 
 const terms = { zh: '服务条款', en: 'Terms', th: 'ข้อกำหนดการให้บริการ' };
+const refund = { zh: '退款政策', en: 'Refund Policy', th: 'นโยบายการคืนเงิน' };
 
 type SiteFooterProps = {
   lang: Locale;
@@ -87,6 +89,7 @@ export default function SiteFooter({
           <div>
             <a href={`/privacy${query}`} aria-current={currentPath === '/privacy' ? 'page' : undefined}>{copy.privacy}</a>
             <a href={`/terms${query}`} aria-current={currentPath === '/terms' ? 'page' : undefined}>{terms[lang]}</a>
+            <a href={`/refund${query}`} aria-current={currentPath === '/refund' ? 'page' : undefined}>{refund[lang]}</a>
           </div>
         </div>
       </div>

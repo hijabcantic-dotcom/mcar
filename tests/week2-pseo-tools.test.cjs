@@ -9,7 +9,7 @@ async function run() {
   after(() => fs.rmSync(out, { recursive: true, force: true }));
 
   for (const file of [
-    'seo', 'site-copy', 'guide-copy', 'recruitment-copy', 'calculator-copy', 'pdpa-template-copy',
+    'seo', 'site-copy', 'guide-copy', 'recruitment-copy', 'pricing-config', 'pricing-copy', 'refund-copy', 'calculator-copy', 'pdpa-template-copy',
     'loan-calculator-copy', 'loan-calculator-math', 'loan-model-copy', 'thai-car-models',
     'margin-calculator-copy', 'margin-calculator-math', 'transfer-fee-copy', 'transfer-fee-math', 'script-templates-copy',
   ]) {

@@ -1,5 +1,6 @@
 [
   {"path": "/", "changeFrequency": "weekly", "priority": 1.0},
+  {"path": "/pricing", "changeFrequency": "weekly", "priority": 0.9},
   {"path": "/pilot", "changeFrequency": "weekly", "priority": 0.95},
   {"path": "/guide", "changeFrequency": "monthly", "priority": 0.8},
   {"path": "/guides", "changeFrequency": "monthly", "priority": 0.85},
@@ -51,5 +52,6 @@
   {"path": "/loan-calculator/nissan-almera", "changeFrequency": "monthly", "priority": 0.75},
   {"path": "/loan-calculator/mitsubishi-xpander", "changeFrequency": "monthly", "priority": 0.75},
   {"path": "/privacy", "changeFrequency": "yearly", "priority": 0.4},
-  {"path": "/terms", "changeFrequency": "yearly", "priority": 0.4}
+  {"path": "/terms", "changeFrequency": "yearly", "priority": 0.4},
+  {"path": "/refund", "changeFrequency": "yearly", "priority": 0.4}
 ]

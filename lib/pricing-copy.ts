@@ -1,0 +1,179 @@
+import { ANNUAL_MONTHS_CHARGED, ANNUAL_MONTHS_FREE, PILOT_DAYS, REFUND_WINDOW_DAYS } from './pricing-config';
+import type { Locale } from './types';
+
+type PricingCopy = {
+  eyebrow: string;
+  title: string;
+  intro: string;
+  billingLabel: string;
+  billing: { monthly: string; annual: string };
+  perShowroom: { monthly: string; annual: string };
+  monthlyEquivalent: (price: string) => string;
+  annualSavings: (price: string) => string;
+  recommended: string;
+  features: { starter: (maxSalesStaff: number) => string[]; pro: string[] };
+  pilotCta: string;
+  pilotNote: string;
+  assurances: { id: 'pilot' | 'payment' | 'refund'; title: string; body: string }[];
+  refundLink: string;
+  termsLink: string;
+  tools: { title: string; body: string; calculator: string; guides: string };
+  faqTitle: string;
+  faq: { question: string; answer: string }[];
+};
+
+export const pricingCopy: Record<Locale, PricingCopy> = {
+  th: {
+    eyebrow: 'แพ็กเกจ MCar Lead',
+    title: 'ราคา CRM สำหรับโชว์รูมรถยนต์',
+    intro: 'จัดสรรลีด ติดตามลูกค้า และนัดทดลองขับในพื้นที่เดียว เลือกแพ็กเกจตามขนาดและวิธีทำงานของทีมขายในแต่ละโชว์รูม',
+    billingLabel: 'รอบการเรียกเก็บเงิน',
+    billing: { monthly: 'รายเดือน', annual: `รายปี · จ่าย ${ANNUAL_MONTHS_CHARGED} เดือน ฟรี ${ANNUAL_MONTHS_FREE} เดือน` },
+    perShowroom: { monthly: 'ต่อโชว์รูม / เดือน', annual: 'ต่อโชว์รูม / ปี' },
+    monthlyEquivalent: (price) => `เฉลี่ย ${price} / เดือน`,
+    annualSavings: (price) => `ประหยัด ${price} ต่อปี`,
+    recommended: 'แนะนำ',
+    features: {
+      starter: (maxSalesStaff) => [
+        'พื้นที่ทำงานแยกเฉพาะ 1 โชว์รูม',
+        `พนักงานขายที่ใช้งานได้สูงสุด ${maxSalesStaff} คน พร้อมแดชบอร์ดผู้จัดการ`,
+        'สลับภาษาไทย อังกฤษ และจีนได้ทันทีโดยใช้ข้อมูลลีดชุดเดียวกัน',
+        'กล่องรับลีด มอบหมายในคลิกเดียว ติดตามลูกค้าและนัดทดลองขับผ่านมือถือ',
+        'เพิ่มลีดด้วยตนเอง ส่งออก CSV และมีทีมช่วยเริ่มใช้งาน',
+      ],
+      pro: [
+        'ครบทุกฟีเจอร์ของ Starter',
+        'เพิ่มพนักงานขายได้ไม่จำกัดในพื้นที่ของโชว์รูม',
+        'รับลีดอัตโนมัติผ่าน webhook ของ LINE Official Account (LINE OA)',
+        'ทีมช่วยเริ่มใช้งานก่อน พร้อมตั้งค่าสิทธิ์พนักงานและช่วยย้ายข้อมูล',
+        'ให้คำปรึกษาในการเริ่มใช้งานหลายสาขา',
+      ],
+    },
+    pilotCta: `เริ่มทดลองใช้ฟรี ${PILOT_DAYS} วัน`,
+    pilotNote: 'ไม่ต้องใช้บัตรเครดิต ไม่มีการตัดเงินอัตโนมัติหรือค่าติดตั้ง',
+    assurances: [
+      { id: 'pilot', title: `ทดลองใช้ฟรี ${PILOT_DAYS} วัน`, body: 'ทดลองใช้โดยไม่ต้องใช้บัตรเครดิต ไม่มีการตัดเงินอัตโนมัติหรือค่าติดตั้ง' },
+      { id: 'payment', title: 'ชำระเงินและรับใบแจ้งหนี้ออนไลน์', body: 'ชำระค่าสมาชิกด้วยบัตรออนไลน์อย่างปลอดภัยผ่าน Paddle ผู้ขายที่รับผิดชอบธุรกรรม (Merchant of Record) พร้อมใบแจ้งหนี้และใบเสร็จอิเล็กทรอนิกส์' },
+      { id: 'refund', title: `คืนเงินภายใน ${REFUND_WINDOW_DAYS} วันและยกเลิกได้ทุกเมื่อ`, body: `ขอคืนเงินเต็มจำนวนภายใน ${REFUND_WINDOW_DAYS} วันนับจากการชำระครั้งแรก ยกเลิกก่อนรอบถัดไปได้ และส่งออกข้อมูลได้ทุกเมื่อระหว่างที่พื้นที่ยังเปิดใช้งาน` },
+    ],
+    refundLink: 'นโยบายการคืนเงิน',
+    termsLink: 'ข้อกำหนดการให้บริการ',
+    tools: {
+      title: 'เครื่องมือฟรีสำหรับโชว์รูม',
+      body: 'เครื่องคำนวณและเทมเพลตสาธารณะทั้ง 6 รายการใช้ฟรีตลอดไป (฿0) โดยไม่ต้องสมัครบัญชี',
+      calculator: 'เครื่องคำนวณค่างวดรถ',
+      guides: 'คู่มือโชว์รูม',
+    },
+    faqTitle: 'คำถามเกี่ยวกับราคา',
+    faq: [
+      { question: 'คิดค่าบริการต่อโชว์รูมหรือต่อผู้ใช้?', answer: 'ทั้งสองแพ็กเกจคิดราคาต่อพื้นที่ทำงานของโชว์รูม แต่ละพื้นที่มีข้อมูลของตัวเอง ราคาที่แสดงครอบคลุมจำนวนพนักงานขายที่กำหนดในแพ็กเกจ' },
+      { question: 'แพ็กเกจรายปีจ่ายอย่างไร?', answer: `ชำระล่วงหน้าครั้งเดียวสำหรับ 12 เดือน ในราคาเท่ากับค่าบริการรายเดือน ${ANNUAL_MONTHS_CHARGED} เดือน จึงประหยัดเท่ากับค่าบริการ ${ANNUAL_MONTHS_FREE} เดือน ราคาเฉลี่ยต่อเดือนใช้เพื่อเปรียบเทียบเท่านั้น` },
+      { question: `ครบช่วงทดลองใช้ฟรี ${PILOT_DAYS} วันแล้วจะเกิดอะไรขึ้น?`, answer: 'การทดลองใช้จะสิ้นสุดโดยไม่มีการต่ออายุหรือเรียกเก็บเงินอัตโนมัติ หากต้องการใช้ต่อ ให้เลือกสมัครแพ็กเกจแบบชำระเงิน หรือขอส่งออกข้อมูลก่อนปิดพื้นที่ใช้งาน' },
+      { question: 'ชำระเงินและรับใบเสร็จอย่างไร?', answer: 'ชำระค่าสมาชิกด้วยบัตรออนไลน์อย่างปลอดภัยผ่าน Paddle ในฐานะ Merchant of Record และรับใบแจ้งหนี้และใบเสร็จอิเล็กทรอนิกส์จาก Paddle' },
+      { question: 'ขอคืนเงินและยกเลิกสมาชิกได้อย่างไร?', answer: `ขอคืนเงินเต็มจำนวนได้ภายใน ${REFUND_WINDOW_DAYS} วันปฏิทินนับจากการชำระครั้งแรกของแพ็กเกจรายเดือนหรือรายปี ยกเลิกก่อนวันต่ออายุเพื่อหยุดการเรียกเก็บครั้งถัดไปและใช้งานได้จนสิ้นสุดรอบที่ชำระแล้ว` },
+      { question: 'อัปเกรดจาก Starter เป็น Pro แล้วข้อมูลจะเป็นอย่างไร?', answer: 'ติดต่อทีม MCar Lead เพื่อเปลี่ยนแพ็กเกจและใช้พื้นที่ทำงานเดิมต่อได้ ข้อมูลลูกค้าและลีดเป็นของโชว์รูม ผู้จัดการส่งออกข้อมูลได้ระหว่างที่พื้นที่ยังเปิดใช้งาน เครื่องมือครอบคลุมงานลีด การติดตาม และนัดทดลองขับ ส่วนสต็อกรถและงาน DMS หรือ ERP จัดการในระบบเดิมของโชว์รูม การเชื่อมต่อ LINE OA เป็นทางเลือกและระบบไม่อ่านข้อความ LINE ส่วนตัว' },
+    ],
+  },
+  en: {
+    eyebrow: 'MCar Lead plans',
+    title: 'CRM pricing for car showrooms',
+    intro: 'Assign leads, follow up with buyers, and book test drives in one workspace. Choose a plan that fits your showroom’s sales team.',
+    billingLabel: 'Billing period',
+    billing: { monthly: 'Monthly', annual: `Annual · ${ANNUAL_MONTHS_FREE} months free` },
+    perShowroom: { monthly: '/ showroom / month', annual: '/ showroom / year' },
+    monthlyEquivalent: (price) => `Equivalent to ${price} / mo`,
+    annualSavings: (price) => `Save ${price} per year`,
+    recommended: 'Recommended',
+    features: {
+      starter: (maxSalesStaff) => [
+        'One dedicated, isolated showroom workspace',
+        `Up to ${maxSalesStaff} active salespeople and a manager dashboard`,
+        'Instant Thai, English, and Simplified Chinese switching on shared leads',
+        'Lead inbox, one-click assignment, mobile follow-ups, and test-drive booking',
+        'Manual lead entry, CSV export, and guided onboarding',
+      ],
+      pro: [
+        'Everything in Starter',
+        'Unlimited salespeople in your showroom workspace',
+        'Automatic lead intake via a LINE Official Account (LINE OA) webhook',
+        'Priority onboarding, staff role setup, and migration support',
+        'Multi-branch rollout consultation',
+      ],
+    },
+    pilotCta: `Start ${PILOT_DAYS}-day free pilot`,
+    pilotNote: 'No credit card required. There’s no automatic charge or setup fee.',
+    assurances: [
+      { id: 'pilot', title: `${PILOT_DAYS}-day free pilot`, body: 'Try the CRM without a credit card. There’s no automatic charge or setup fee.' },
+      { id: 'payment', title: 'Online payment and invoicing', body: 'Paddle securely processes online card payments as Merchant of Record and issues electronic invoices and receipts.' },
+      { id: 'refund', title: `${REFUND_WINDOW_DAYS}-day refund and flexible cancellation`, body: `Request a full refund within ${REFUND_WINDOW_DAYS} days of your first paid charge. Cancel before your next billing cycle and export data anytime while your workspace is active.` },
+    ],
+    refundLink: 'Refund Policy',
+    termsLink: 'Terms of Service',
+    tools: {
+      title: 'Free showroom tools',
+      body: 'All six public calculators and templates stay free forever (฿0) and are available without signing up.',
+      calculator: 'Car loan calculator',
+      guides: 'Showroom guides',
+    },
+    faqTitle: 'Pricing questions',
+    faq: [
+      { question: 'Is pricing per showroom or per salesperson?', answer: 'Both plans are billed per showroom workspace. Each showroom has its own isolated workspace. The published price covers the number of active salespeople included in your plan.' },
+      { question: 'How does annual billing work?', answer: `You pay upfront for 12 months at the cost of ${ANNUAL_MONTHS_CHARGED} monthly payments, saving the cost of ${ANNUAL_MONTHS_FREE} months. The monthly equivalent is shown for comparison.` },
+      { question: `What happens when the ${PILOT_DAYS}-day pilot ends?`, answer: 'The pilot ends without an automatic renewal or charge. To keep using the CRM, choose a paid subscription. You can also request an export before closing the workspace.' },
+      { question: 'How do I pay and get a receipt?', answer: 'Paddle securely processes online subscription card payments as Merchant of Record and provides electronic invoices and receipts.' },
+      { question: 'How do refunds and cancellation work?', answer: `Request a full refund within ${REFUND_WINDOW_DAYS} calendar days of your first paid monthly or annual charge. Cancel anytime before renewal to stop future charges and keep access through the current paid period.` },
+      { question: 'Can I upgrade from Starter to Pro and keep my data?', answer: 'Contact MCar Lead to upgrade in your existing workspace. Your showroom owns its customer records and managers can export them while the workspace is active. Use MCar Lead for leads, follow-ups, and test drives, and keep inventory, DMS, and ERP records in your existing systems. The LINE OA connection is optional and never reads personal LINE chats.' },
+    ],
+  },
+  zh: {
+    eyebrow: 'MCar Lead 订阅方案',
+    title: '汽车门店 CRM 定价',
+    intro: '在同一个工作区分配购车线索、跟进客户并预约试驾。按门店销售团队的规模和需求选择方案。',
+    billingLabel: '计费周期',
+    billing: { monthly: '月付', annual: `年付 · 买 ${ANNUAL_MONTHS_CHARGED} 送 ${ANNUAL_MONTHS_FREE}` },
+    perShowroom: { monthly: '/ 门店 / 月', annual: '/ 门店 / 年' },
+    monthlyEquivalent: (price) => `折合 ${price} / 月`,
+    annualSavings: (price) => `每年节省 ${price}`,
+    recommended: '推荐',
+    features: {
+      starter: (maxSalesStaff) => [
+        '一个独立门店工作区，数据单独存放',
+        `最多 ${maxSalesStaff} 名在用销售人员，含店长看板`,
+        '共享同一批线索，随时切换泰语、英语和简体中文界面',
+        '线索收件箱、一键分配、手机跟进与试驾预约',
+        '手动录入线索、导出 CSV 和上手指导',
+      ],
+      pro: [
+        '包含 Starter 全部功能',
+        '门店工作区内销售人员数量不限',
+        '通过 LINE 官方账号（LINE OA）Webhook 自动接收线索',
+        '优先协助上手，支持员工权限配置和数据迁移',
+        '多门店上线咨询',
+      ],
+    },
+    pilotCta: `开始 ${PILOT_DAYS} 天免费试用`,
+    pilotNote: '无需信用卡，到期不会自动扣费，免开通费。',
+    assurances: [
+      { id: 'pilot', title: `${PILOT_DAYS} 天免费试用`, body: '试用无需信用卡，到期不会自动扣费，免开通费。' },
+      { id: 'payment', title: '在线付款与电子账单', body: '订阅通过 Paddle 安全处理在线银行卡付款。Paddle 作为名义商户（Merchant of Record）提供电子发票和收据。' },
+      { id: 'refund', title: `${REFUND_WINDOW_DAYS} 天退款，可随时取消`, body: `首次付款后 ${REFUND_WINDOW_DAYS} 天内可申请全额退款。在下一计费周期前可取消订阅，工作区开放期间可随时导出数据。` },
+    ],
+    refundLink: '退款政策',
+    termsLink: '服务条款',
+    tools: {
+      title: '免费门店工具',
+      body: '全部 6 项公开计算器和模板永久免费（฿0），无需注册。',
+      calculator: '车贷月供计算器',
+      guides: '门店实用指南',
+    },
+    faqTitle: '定价常见问题',
+    faq: [
+      { question: '按门店还是按销售人数收费？', answer: '两个方案均按门店工作区收费。每家门店使用独立工作区，所示价格已涵盖方案规定的销售人员名额。' },
+      { question: '年付如何扣款？', answer: `一次付清 12 个月，费用相当于 ${ANNUAL_MONTHS_CHARGED} 个月的月付金额，可省下 ${ANNUAL_MONTHS_FREE} 个月费用。页面所示折合月价仅供比较。` },
+      { question: `${PILOT_DAYS} 天试用结束后会怎样？`, answer: '试用到期后不会自动续订或扣款。需要继续使用时，可主动选择付费方案。也可以在关闭工作区前申请导出数据。' },
+      { question: '如何付款并取得收据？', answer: 'Paddle 作为名义商户（Merchant of Record），安全处理订阅的在线银行卡付款，并提供电子发票和收据。' },
+      { question: '如何申请退款或取消订阅？', answer: `月付和年付均可在首次付款后 ${REFUND_WINDOW_DAYS} 个自然日内申请全额退款。在续费日前可随时取消，取消后仍可用到当前已付费周期结束。` },
+      { question: '从 Starter 升级到 Pro 可以保留数据吗？', answer: '联系 MCar Lead 即可在现有工作区升级。客户记录归门店所有，店长可在工作区开放期间导出。MCar Lead 用于分配线索、跟进和预约试驾，库存、DMS 和 ERP 记录仍由门店原有系统管理。LINE OA 可按需接入，系统不会读取个人 LINE 聊天。' },
+    ],
+  },
+};

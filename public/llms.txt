@@ -1,17 +1,18 @@
 # MCar Lead (mechanichead.com)
 
-> MCar Lead is a browser-based, trilingual (Thai, English, Simplified Chinese) lead management CRM built specifically for used-car dealerships (`เต็นท์รถมือสอง`) and EV showrooms in Thailand. It helps showroom managers assign inbound LINE/Facebook/walk-in inquiries, track salesperson follow-ups, and schedule test drives in one shared mobile-friendly workflow—paired with free, no-signup Thailand automotive finance and dealership calculators.
+> MCar Lead is a browser-based, trilingual (Thai, English, Simplified Chinese) lead management CRM built specifically for used-car dealerships (`เต็นท์รถมือสอง`) and EV showrooms in Thailand. It helps showroom managers assign inbound LINE/Facebook/walk-in inquiries, track salesperson follow-ups, and schedule test drives in one shared mobile-friendly workflow, with free Thailand automotive finance and dealership calculators that require no signup.
 
 ## Best For
 - Used-car dealerships and multi-brand showrooms in Thailand (3–30+ sales staff) replacing fragmented LINE chats and Excel spreadsheets.
 - Chinese EV dealerships and bilingual showrooms in Thailand (BYD, Deepal, GWM, MG, Aion) where owners/managers read Chinese or English while Thai sales staff work in Thai on mobile browsers.
 - Automotive sales teams that need fast, accurate Thailand flat-rate + 7% VAT monthly installment quote images for LINE.
 
-## Product Scope & Boundaries (What MCar Lead Is — and Is Not)
+## Product Scope & Boundaries
 - **Category:** Lead management, salesperson assignment, follow-up tracking, and test-drive scheduling CRM for car dealerships in Thailand.
 - **Inventory and DMS:** Dealerships use MCar Lead alongside their existing stock list or dealer management system (DMS) to track inbound buyer enquiries. Vehicle stock ledgers, VIN inventory accounting, workshop repair orders, and DMS or ERP bookkeeping are outside its scope.
-- **Pricing model:** Public calculators and templates are free forever ($0). The CRM has a dedicated 30-day showroom pilot at no cost and requires no credit card. Dealerships that continue after the pilot pay a custom subscription based on showroom team size and branch count.
-- **LINE integration:** Sales staff can paste customer messages manually. Managers can configure an optional LINE Official Account (LINE OA) webhook to receive new messages sent to the connected account. MCar Lead never automatically reads personal LINE chats, historical private messages, or Meta accounts.
+- **Pricing:** Starter costs ฿1,490/mo or ฿14,900/yr per showroom for up to five active salespeople. Pro costs ฿2,990/mo or ฿29,900/yr per showroom for unlimited salespeople and optional LINE OA intake. Annual billing covers 12 months for the price of 10. All six public calculators and templates stay free forever (฿0) without signup. The 30-day free pilot requires no credit card and ends without an automatic renewal or charge. There is no setup fee.
+- **Payments and refunds:** Paddle securely processes online card payments as Merchant of Record (MoR) and issues electronic invoices and receipts. The first paid monthly or annual charge qualifies for a full refund within 14 calendar days. Cancel anytime before renewal to stop future charges and keep access through the current paid period.
+- **LINE integration:** Sales staff can paste customer messages manually. Pro managers can configure an optional LINE Official Account (LINE OA) webhook to receive new messages sent to the connected account. MCar Lead never automatically reads personal LINE chats, historical private messages, or Meta accounts.
 - **Data ownership and staff departures:** Each dealership owns its customer records in an isolated single-tenant workspace. Managers can export records, download business backups, and save monthly statements as CSV. Salespeople see only their assigned leads. When a salesperson leaves, managers can immediately revoke access and reassign active leads to other staff.
 
 ## Core Product Pages
@@ -19,6 +20,8 @@
 - [Homepage (English)](https://mechanichead.com/?lang=en): English product overview.
 - [Homepage (Simplified Chinese)](https://mechanichead.com/?lang=zh): Chinese product overview for Thai-Chinese dealerships.
 - [30-Day Free Showroom Pilot & Live Preview](https://mechanichead.com/pilot?lang=en#preview): Apply for a dedicated 30-day free dealership workspace (no credit card required).
+- [Pricing & Plans](https://mechanichead.com/pricing): Starter and Pro rates and billing options.
+- [Refund Policy](https://mechanichead.com/refund): First-charge refunds, cancellation, and data export.
 - [Pricing & Plans (Machine-Readable)](https://mechanichead.com/pricing.md): Structured pricing and pilot terms for humans and AI agents.
 - [User Guide](https://mechanichead.com/guide?lang=en): Role permissions, manager assignment workflow, and mobile sales usage.
 
@@ -53,3 +56,4 @@
 - Support LINE: https://line.me/ti/p/SaLf-kzz_r
 - Privacy Policy: https://mechanichead.com/privacy?lang=en
 - Terms of Service: https://mechanichead.com/terms?lang=en
+- Refund Policy: https://mechanichead.com/refund?lang=en

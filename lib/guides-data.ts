@@ -36,12 +36,12 @@ const table = (caption: Localized, columns: Localized[], rows: GuideCell[][]): G
   type: 'table', caption, columns, rows,
 });
 
-const loanSlug = 'thai-used-car-loan-flat-rate-vat-7';
-const transferSlug = 'thailand-dlt-used-car-transfer-fee-stamp-duty';
+export const loanSlug = 'thai-used-car-loan-flat-rate-vat-7';
+export const transferSlug = 'thailand-dlt-used-car-transfer-fee-stamp-duty';
 export const pdpaSlug = 'thai-car-dealership-pdpa-compliance-checklist';
 export const leadsSlug = 'stop-losing-line-car-buyer-leads-bilingual-showroom';
-const marginSlug = 'used-car-dealership-gross-margin-breakeven-thailand';
-const evSlug = 'thailand-chinese-ev-installment-comparison-2026';
+export const marginSlug = 'used-car-dealership-gross-margin-breakeven-thailand';
+export const evSlug = 'thailand-chinese-ev-installment-comparison-2026';
 
 const loanTool = link('/loan-calculator', 'เครื่องคำนวณค่างวดรถ', 'Car loan calculator', '汽车分期计算器');
 const attoTool = link('/loan-calculator/byd-atto-3', 'คำนวณค่างวด BYD ATTO 3', 'BYD ATTO 3 loan calculator', 'BYD ATTO 3 分期计算器');

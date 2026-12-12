@@ -1,6 +1,9 @@
 import { ArrowLeft, ArrowRight, ChevronDown } from 'lucide-react';
 import type { ReactNode } from 'react';
-import { getGuideEntry, guideEntries, guidesHubCopy, leadsSlug, pdpaSlug, type GuideBlock, type GuideEntry } from '../../lib/guides-data';
+import {
+  evSlug, getGuideEntry, guideEntries, guidesHubCopy, leadsSlug, loanSlug, marginSlug, pdpaSlug, transferSlug,
+  type GuideBlock, type GuideEntry,
+} from '../../lib/guides-data';
 import type { Locale } from '../../lib/types';
 import QuickInquiryWidget from '../quick-inquiry-widget';
 import SiteFooter from '../site-footer';
@@ -10,10 +13,17 @@ import '../public.css';
 import '../editorial.css';
 import './guides.css';
 
+const guideCoverBySlug: Record<string, string> = {
+  [loanSlug]: '/images/visuals/ev-finance-glass.jpg',
+  [transferSlug]: '/images/visuals/guide-dlt-transfer.jpg',
+  [pdpaSlug]: '/images/visuals/guide-pdpa-shield.jpg',
+  [leadsSlug]: '/images/visuals/showroom-glass.jpg',
+  [marginSlug]: '/images/visuals/guide-margin-bars.jpg',
+  [evSlug]: '/images/visuals/guide-ev-lineup.jpg',
+};
+
 function guideCover(slug: string) {
-  return slug === pdpaSlug || slug === leadsSlug
-    ? '/images/visuals/showroom-glass.jpg'
-    : '/images/visuals/ev-finance-glass.jpg';
+  return guideCoverBySlug[slug] ?? '/images/visuals/ev-finance-glass.jpg';
 }
 
 function GuidesLayout({ lang, currentPath, children }: { lang: Locale; currentPath: string; children: ReactNode }) {

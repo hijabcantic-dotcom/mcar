@@ -295,7 +295,16 @@
   }
 
   .site-nav-content .site-language {
-    max-width: 63px;
+    padding-inline: 24px 22px;
+    font-size: 12px !important;
+  }
+
+  .site-nav-content .site-language-globe {
+    left: 8px;
+  }
+
+  .site-nav-content .site-language-chevron {
+    right: 7px;
   }
 
   .site-nav-content .site-nav-login {

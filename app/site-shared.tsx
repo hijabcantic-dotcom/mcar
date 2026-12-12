@@ -1,6 +1,7 @@
 'use client';
 import {useCallback,useEffect,useState} from 'react';
 import {useRouter} from 'next/navigation';
+import {ChevronDown,Globe} from 'lucide-react';
 import Brand from './brand';
 import type {Locale} from '../lib/types';
 import {siteCopy} from '../lib/site-copy';
@@ -48,7 +49,19 @@ export function useSiteLanguage(initialLang: Locale = 'th', { syncMetadata = fal
 
   return { lang, change, c: siteCopy[lang] };
 }
-export function Language({lang,onChange}:{lang:Locale;onChange:(v:Locale)=>void}){return <select className="site-language" aria-label="Language / ภาษา / 语言" value={lang} onChange={e=>onChange(e.target.value as Locale)}><option value="th">ไทย</option><option value="en">English</option><option value="zh">中文</option></select>;}
+export function Language({lang,onChange}:{lang:Locale;onChange:(v:Locale)=>void}){
+  return (
+    <span className="site-language-wrap">
+      <Globe className="site-language-globe" size={14} aria-hidden="true" />
+      <select className="site-language" aria-label="Language / ภาษา / 语言" value={lang} onChange={e=>onChange(e.target.value as Locale)}>
+        <option value="th">ไทย</option>
+        <option value="en">English</option>
+        <option value="zh">中文</option>
+      </select>
+      <ChevronDown className="site-language-chevron" size={13} aria-hidden="true" />
+    </span>
+  );
+}
 
 const contentNavigation = [
   { section: 'home', path: '/', label: { th: 'หน้าแรก', en: 'Home', zh: '首页' } },

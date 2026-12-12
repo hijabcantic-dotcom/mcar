@@ -164,3 +164,14 @@ test('the hub and all guides are discoverable and have no retired URLs', () => {
     assert.ok(llms.includes(`(https://mechanichead.com${path}?lang=en)`), path);
   }
 });
+
+test('all six guide cards use six unique existing visual covers', () => {
+  const { GuidesHubScreen } = loadSource('app/guides/guides-screen.tsx');
+  const html = renderScreen(GuidesHubScreen, { initialLang: 'zh' });
+  const srcs = Array.from(html.matchAll(/src="(\/images\/visuals\/[^"]+\.jpg)"/g), (m) => m[1]);
+  assert.equal(srcs.length, 6);
+  assert.equal(new Set(srcs).size, 6, `Expected 6 unique covers, got: ${srcs.join(', ')}`);
+  for (const src of srcs) {
+    assert.ok(fs.existsSync(path.join(root, 'public', src)), `Missing image asset: ${src}`);
+  }
+});

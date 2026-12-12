@@ -49,16 +49,41 @@ export function useSiteLanguage(initialLang: Locale = 'th', { syncMetadata = fal
   return { lang, change, c: siteCopy[lang] };
 }
 export function Language({lang,onChange}:{lang:Locale;onChange:(v:Locale)=>void}){return <select className="site-language" aria-label="Language / ภาษา / 语言" value={lang} onChange={e=>onChange(e.target.value as Locale)}><option value="th">ไทย</option><option value="en">English</option><option value="zh">中文</option></select>;}
-export function SiteHeader({ lang, onChange, compact = false }: {
-  lang: Locale; onChange: (value: Locale) => void; compact?: boolean;
+
+const contentNavigation = [
+  { section: 'home', path: '/', label: { th: 'หน้าแรก', en: 'Home', zh: '首页' } },
+  { section: 'loan', path: '/loan-calculator', label: { th: 'คำนวณค่างวดรถ', en: 'Loan Calculator', zh: '车贷计算器' } },
+  { section: 'compare', path: '/compare', label: { th: 'เปรียบเทียบ', en: 'Compare', zh: '对比' } },
+  { section: 'guides', path: '/guides', label: { th: 'คู่มือ', en: 'Guides', zh: '指南' } },
+] as const;
+
+const contentPilot = {
+  th: 'ทดลองฟรี 30 วัน',
+  en: 'Start 30-day free pilot',
+  zh: '申请 30 天免费试用',
+};
+
+export function SiteHeader({ lang, onChange, compact = false, contentNav }: {
+  lang: Locale;
+  onChange: (value: Locale) => void;
+  compact?: boolean;
+  contentNav?: 'compare' | 'guides';
 }) {
   const c = siteCopy[lang];
   const query = `?lang=${lang}`;
   return (
-    <header className="site-nav">
+    <header className={contentNav ? 'site-nav site-nav-content' : 'site-nav'}>
       <div className="site-nav-inner">
         <a href={`/${query}`} aria-label="MCar Lead"><Brand /></a>
-        {!compact && <nav className="site-nav-links" aria-label={c.navProduct}>
+        {contentNav ? (
+          <nav className="site-nav-links" aria-label={c.navProduct}>
+            {contentNavigation.map(({ section, path, label }) => (
+              <a key={section} href={path + query} aria-current={contentNav === section ? 'true' : undefined}>
+                {label[lang]}
+              </a>
+            ))}
+          </nav>
+        ) : !compact && <nav className="site-nav-links" aria-label={c.navProduct}>
           <a href="#product">{c.navProduct}</a>
           <a href="#workflow">{c.navFlow}</a>
           <a href="#team">{c.navAccess}</a>
@@ -66,7 +91,9 @@ export function SiteHeader({ lang, onChange, compact = false }: {
         </nav>}
         <div className="site-nav-actions">
           <Language lang={lang} onChange={onChange} />
-          {!compact && <a className="site-nav-login" href={`/login${query}`}>{c.login}</a>}
+          {contentNav
+            ? <a className="site-nav-login" href={`/pilot${query}`}>{contentPilot[lang]}</a>
+            : !compact && <a className="site-nav-login" href={`/login${query}`}>{c.login}</a>}
         </div>
       </div>
     </header>

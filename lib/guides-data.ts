@@ -17,6 +17,8 @@ export type GuideEntry = {
   updatedAt: string;
   title: Localized;
   summary: Localized;
+  category: Localized;
+  cardSummary: Localized;
   sections: { heading: Localized; blocks: GuideBlock[] }[];
   references?: GuideLink[];
   relatedTools: GuideLink[];
@@ -86,6 +88,12 @@ const satang = new Intl.NumberFormat('en', { minimumFractionDigits: 2, maximumFr
 export const guideEntries: readonly GuideEntry[] = [
   {
     slug: loanSlug,
+    category: l('สินเชื่อและภาษี', 'Financing & Tax', '车贷与税费'),
+    cardSummary: l(
+      'คำนวณค่างวดจากดอกเบี้ยคงที่และดูว่า VAT 7% มีผลอย่างไร',
+      'Work through flat-rate interest and see how 7% VAT affects a car installment.',
+      '用实际算例了解平息与 7% 增值税如何影响车贷月供。',
+    ),
     updatedAt,
     title: l('คำนวณค่างวดรถมือสองแบบ Flat Rate และ VAT 7%', 'Thai Used-Car Loans: Flat Rate and 7% VAT', '泰国二手车分期怎么算：Flat Rate 平息与 7% VAT'),
     summary: l(
@@ -145,6 +153,12 @@ export const guideEntries: readonly GuideEntry[] = [
   },
   {
     slug: transferSlug,
+    category: l('การโอนรถและกรมการขนส่ง', 'DLT & Transfer', '车辆过户'),
+    cardSummary: l(
+      'คำนวณค่าโอนรถมือสองและอากรแสตมป์ก่อนโอนที่กรมการขนส่ง',
+      'Estimate used-car transfer fees and stamp duty before visiting the DLT.',
+      '到泰国陆路交通厅办理过户前，先估算过户费与印花税。',
+    ),
     updatedAt,
     title: l('ค่าโอนรถมือสองที่กรมการขนส่งทางบกและอากรแสตมป์', 'Thailand DLT Used-Car Transfer Fees and Stamp Duty', '泰国二手车过户费与 DLT 印花税计算'),
     summary: l(
@@ -196,6 +210,12 @@ export const guideEntries: readonly GuideEntry[] = [
   },
   {
     slug: pdpaSlug,
+    category: l('การปฏิบัติตาม PDPA', 'PDPA Compliance', 'PDPA 合规'),
+    cardSummary: l(
+      'เช็กลิสต์ PDPA สำหรับการเก็บข้อมูลลูกค้าและติดตามการขาย',
+      'Use a PDPA checklist for collecting and handling showroom lead data.',
+      '用清单核对展厅收集、使用和管理客户线索的流程。',
+    ),
     updatedAt,
     title: l('เช็กลิสต์ PDPA สำหรับโชว์รูมรถในไทย', 'Thailand PDPA Checklist for Car Dealerships', '泰国车行 PDPA 合规实务清单'),
     summary: l(
@@ -246,6 +266,12 @@ export const guideEntries: readonly GuideEntry[] = [
   },
   {
     slug: leadsSlug,
+    category: l('ขั้นตอนงานขาย', 'Sales Workflow', '销售流程'),
+    cardSummary: l(
+      'วางขั้นตอนรับลีดจาก LINE มอบหมายผู้ดูแล และติดตามลูกค้า',
+      'Set up a LINE lead handoff with a clear owner and follow-up.',
+      '建立 LINE 线索交接流程，明确负责人和下一次跟进。',
+    ),
     updatedAt,
     title: l('วิธีลดลีดซื้อรถตกหล่นใน LINE สำหรับโชว์รูมหลายภาษา', 'How Bilingual Showrooms Can Stop Losing LINE Leads', '泰国双语展厅如何减少 LINE 购车线索漏跟'),
     summary: l(
@@ -311,6 +337,12 @@ export const guideEntries: readonly GuideEntry[] = [
   },
   {
     slug: marginSlug,
+    category: l('กำไรของเต็นท์รถ', 'Dealership Margin', '车行毛利'),
+    cardSummary: l(
+      'คำนวณกำไรขั้นต้นและจุดคุ้มทุนของรถมือสองจากต้นทุนจริง',
+      'Calculate gross margin and break-even for a used car using its costs.',
+      '根据实际成本计算二手车毛利和盈亏平衡点。',
+    ),
     updatedAt,
     title: l('คำนวณกำไรต่อคันและราคาคุ้มทุนของเต็นท์รถมือสอง', 'Thai Used-Car Dealership Margin and Break-Even', '泰国二手车行单车毛利与保本价'),
     summary: l(
@@ -360,6 +392,12 @@ export const guideEntries: readonly GuideEntry[] = [
   },
   {
     slug: evSlug,
+    category: l('ตลาดรถไฟฟ้า', 'EV Market', '电动车市场'),
+    cardSummary: l(
+      'เทียบค่างวดรถไฟฟ้าแบรนด์จีนหกรุ่นภายใต้เงื่อนไขเดียวกัน',
+      'Compare monthly installments for six Chinese-brand EVs on the same terms.',
+      '在相同贷款条件下，对比六款中国品牌电动车的月供。',
+    ),
     updatedAt,
     title: l('เปรียบเทียบค่างวดรถ EV จีน 6 รุ่นในไทย ปี 2026', '2026 Thailand Chinese EV Installment Comparison', '2026 泰国六款中国品牌电动车月供对比'),
     summary: l(

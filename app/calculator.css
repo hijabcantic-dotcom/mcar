@@ -23,12 +23,12 @@
 }
 
 .calculator-shell {
-  padding-block: clamp(28px, 4vw, 54px) 80px;
+  padding-block: clamp(20px, 3vw, 38px) 80px;
 }
 
 .calculator-intro {
   max-width: 900px;
-  margin: 0 auto 32px;
+  margin: 0 auto 24px;
   text-align: center;
 }
 
@@ -38,7 +38,7 @@
 
 .calculator h1 {
   margin: 9px 0 14px;
-  font-size: clamp(29px, 4.6vw, 54px);
+  font-size: clamp(28px, 3.8vw, 46px);
   line-height: 1.22;
   letter-spacing: -0.035em;
   font-weight: 700;
@@ -50,6 +50,7 @@
   margin-inline: auto;
   font-size: clamp(16px, 2vw, 18px);
   color: var(--apple-ink-secondary);
+  line-height: 1.75;
 }
 
 .calculator-workspace {
@@ -299,6 +300,7 @@
 .calculator-faq details p {
   padding-bottom: 18px;
   max-width: 760px;
+  line-height: 1.75;
 }
 
 .calculator-footer {
@@ -341,7 +343,6 @@
 
   .calculator-intro {
     text-align: start;
-    margin-bottom: 22px;
   }
 }
 
@@ -365,18 +366,22 @@
 
 .seo-tool-cta {
   margin-top: clamp(28px, 5vw, 56px);
-  padding: clamp(24px, 4vw, 42px);
+  padding: clamp(32px, 5vw, 52px) clamp(20px, 4vw, 52px);
+  border: 1px solid rgb(0 113 227 / 14%);
   border-radius: var(--r-panel);
-  background: var(--apple-blue-soft);
+  background: var(--apple-bg);
+  box-shadow: var(--shadow-card);
 }
 
 .seo-tool-cta > p {
-  max-width: 720px;
-  margin-inline: auto;
+  max-width: 600px;
+  margin: 10px auto 0;
+  line-height: 1.75;
+  text-wrap: balance;
 }
 
 .seo-tool-cta > .site-button {
-  margin-top: 16px;
+  margin-top: 20px;
 }
 
 .seo-tool-copy {

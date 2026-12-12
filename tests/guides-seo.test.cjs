@@ -4,6 +4,7 @@ const os = require('node:os');
 const path = require('node:path');
 const { after, test } = require('node:test');
 const ts = require('typescript');
+const { loadSource, renderScreen } = require('./render-screen.cjs');
 
 const root = path.resolve(__dirname, '..');
 const read = (file) => fs.readFileSync(path.join(root, file), 'utf8');
@@ -53,6 +54,9 @@ test('all six guides have localized summaries, structured sections, tools and FA
       const checkText = (value) => assert.ok(value?.trim(), `${guide.slug} missing ${locale} text`);
       checkText(guide.title[locale]);
       checkText(guide.summary[locale]);
+      checkText(guide.category[locale]);
+      checkText(guide.cardSummary[locale]);
+      assert.ok(guide.cardSummary[locale].length < guide.summary[locale].length);
       const segmenter = new Intl.Segmenter(locale, { granularity: 'word' });
       const wordCount = Array.from(segmenter.segment(guide.summary[locale])).filter(({ isWordLike }) => isWordLike).length;
       assert.ok(wordCount >= 40 && wordCount <= 60, `${guide.slug} ${locale} summary has ${wordCount} words`);
@@ -85,6 +89,27 @@ test('all six guides have localized summaries, structured sections, tools and FA
       }
     }
   }
+});
+
+test('guide hub and detail render two footer columns and collapsed FAQs', () => {
+  const { GuidesHubScreen, GuideDetailScreen } = loadSource('app/guides/guides-screen.tsx');
+  const [entry] = guideEntries;
+  const hub = renderScreen(GuidesHubScreen, { initialLang: 'zh' });
+  const detail = renderScreen(GuideDetailScreen, { initialLang: 'zh', entry });
+  for (const html of [hub, detail]) {
+    const footer = html.match(/<footer class="site-footer">(.*?)<\/footer>/s)?.[1];
+    assert.ok(footer);
+    const columns = footer.match(/^<div>(.*?)<\/div><div>(.*?)<\/div>$/s);
+    assert.ok(columns);
+    assert.match(columns[1], /class="brand-identity"/);
+    assert.doesNotMatch(columns[1], /<a\b/);
+    assert.match(columns[2], /href="\/compare\?lang=zh"/);
+    assert.match(columns[2], /© \d{4} MCar Lead/);
+    assert.match(html, /href="\/guides\?lang=zh" aria-current="true">指南<\/a>/);
+  }
+  const faqRows = [...detail.matchAll(/<details\b([^>]*)>/g)];
+  assert.equal(faqRows.length, entry.faqs.length);
+  assert.ok(faqRows.every(([, attributes]) => !/\bopen\b/.test(attributes)));
 });
 
 test('the EV table uses the live loan calculator inputs and outputs for all six model rows', () => {

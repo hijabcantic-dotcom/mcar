@@ -1,5 +1,6 @@
 const assertPromise = import('node:assert/strict');
 const testPromise = import('node:test');
+const { loadSource, renderScreen } = require('./render-screen.cjs');
 
 async function main() {
   const [{ default: assert }, { test }, fs, path, os, { default: ts }] = await Promise.all([
@@ -47,6 +48,7 @@ async function main() {
       assert.ok(entry.rows.length >= 4);
       for (const locale of ['th', 'en', 'zh']) {
         assert.ok(entry.tldr[locale].length > 40);
+        assert.ok(entry.cardSummary[locale].length > 0 && entry.cardSummary[locale].length < entry.tldr[locale].length);
         assert.ok(entry.chooseMcar[locale].length >= 2);
         assert.ok(entry.chooseAlternative[locale].length >= 1);
       }
@@ -57,6 +59,28 @@ async function main() {
     assert.match(robots, /\/pricing\.md/);
     assert.match(robots, /\/compare/);
     assert.match(robots, /\/embed\//);
+  });
+
+  test('comparison hub and detail render two footer columns and collapsed FAQs', () => {
+    const { CompareHubScreen, CompareDetailScreen } = loadSource('app/compare/compare-screen.tsx');
+    const { compareEntries } = loadSource('lib/compare-data.ts');
+    const [entry] = compareEntries;
+    const hub = renderScreen(CompareHubScreen, { initialLang: 'en' });
+    const detail = renderScreen(CompareDetailScreen, { initialLang: 'en', entry });
+    for (const html of [hub, detail]) {
+      const footer = html.match(/<footer class="site-footer">(.*?)<\/footer>/s)?.[1];
+      assert.ok(footer);
+      const columns = footer.match(/^<div>(.*?)<\/div><div>(.*?)<\/div>$/s);
+      assert.ok(columns);
+      assert.match(columns[1], /class="brand-identity"/);
+      assert.doesNotMatch(columns[1], /<a\b/);
+      assert.match(columns[2], /href="\/guides\?lang=en"/);
+      assert.match(columns[2], /© \d{4} MCar Lead/);
+      assert.match(html, /href="\/compare\?lang=en" aria-current="true">Compare<\/a>/);
+    }
+    const faqRows = [...detail.matchAll(/<details\b([^>]*)>/g)];
+    assert.equal(faqRows.length, entry.faqs.length);
+    assert.ok(faqRows.every(([, attributes]) => !/\bopen\b/.test(attributes)));
   });
 }
 

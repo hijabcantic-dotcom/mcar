@@ -2,14 +2,14 @@
 
 import { useState } from 'react';
 import { captureAttribution, trackEvent } from '../../lib/analytics';
-import { Code2, Copy, Download, Link2 } from 'lucide-react';
+import { ChevronDown, Code2, Copy, Download, Link2 } from 'lucide-react';
 import { buildLoanQuoteCardData, buildLoanQuoteCardFilename, renderLoanQuoteCardPng } from '../../lib/loan-quote-card';
 import { loanCalculatorCopy } from '../../lib/loan-calculator-copy';
 import { buildLoanQuoteText, calculateThaiCarLoan, DEFAULT_LOAN_INPUT, LOAN_LIMITS } from '../../lib/loan-calculator-math';
 import { getLoanModelCopy, loanInputForModel, loanModelDirectoryCopy } from '../../lib/loan-model-copy';
 import { buildBrandedLoanUrl, buildLoanEmbedSnippet } from '../../lib/loan-prefill';
 import { SITE_ORIGIN } from '../../lib/seo';
-import { relatedThaiCarModels, thaiCarModels, type ThaiCarModel } from '../../lib/thai-car-models';
+import { getThaiCarModel, relatedThaiCarModels, thaiCarModels, type ThaiCarModel } from '../../lib/thai-car-models';
 import type { Locale } from '../../lib/types';
 import { SeoToolCopyAction, SeoToolScreen } from '../seo-tool-screen';
 import { useSiteLanguage } from '../site-shared';
@@ -99,7 +99,7 @@ export default function LoanCalculatorScreen({
 }) {
   const { lang, change } = useSiteLanguage(initialLang, { syncMetadata: !embed });
   const baseCopy = loanCalculatorCopy[lang];
-  const copy = model ? { ...baseCopy, ...getLoanModelCopy(model, lang) } : baseCopy;
+  const copy = model ? { ...baseCopy, ...getLoanModelCopy(model, lang) } : { ...baseCopy, title: baseCopy.heading };
   const [input, setInput] = useState(() => model ? loanInputForModel(model) : DEFAULT_LOAN_INPUT);
   const [meta, setMeta] = useState({ dealerName: initialDealer, modelName: model?.name ?? initialModel });
   const [download, setDownload] = useState<{ quote: string; ok: boolean } | null>(null);
@@ -160,7 +160,7 @@ export default function LoanCalculatorScreen({
           </p>
         )}
         <h2 id="loan-inputs-title">{copy.inputsTitle}</h2>
-        {model && <p className="loan-model-note">{model.note[lang]}</p>}
+        {embed && model && <p className="loan-model-note">{model.note[lang]}</p>}
         <div className="calculator-fields">
           {fields.map(({ field, label, step }) => (
             <LoanControl
@@ -277,6 +277,7 @@ export default function LoanCalculatorScreen({
       currentPath={currentPath}
       afterWorkspace={(
         <>
+          {model && <p className="loan-model-note">{model.note[lang]}</p>}
           <LoanModelDirectory lang={lang} model={model} />
           <details className="loan-embed-box">
             <summary><Code2 size={16} aria-hidden="true" />{copy.embedSummary}</summary>
@@ -302,28 +303,48 @@ export default function LoanCalculatorScreen({
   );
 }
 
-function LoanModelDirectory({ lang, model }: { lang: Locale; model?: ThaiCarModel }) {
-  const copy = loanModelDirectoryCopy[lang];
-  const models = model ? relatedThaiCarModels(model.slug) : thaiCarModels;
+const featuredModelSlugs = [
+  'byd-atto-3', 'byd-dolphin', 'deepal-s07', 'toyota-yaris', 'honda-civic', 'toyota-hilux-revo',
+];
+const featuredModels = featuredModelSlugs.map(getThaiCarModel).filter((model) => model !== undefined);
+const moreModels = thaiCarModels.filter(({ slug }) => !featuredModelSlugs.includes(slug));
+
+function LoanModelLinks({ models, lang }: { models: readonly ThaiCarModel[]; lang: Locale }) {
   const query = lang === 'th' ? '' : `?lang=${lang}`;
   const money = new Intl.NumberFormat(lang, {
     style: 'currency', currency: 'THB', maximumFractionDigits: 0,
   });
 
   return (
+    <ul className="site-tools-grid">
+      {models.map(({ slug, name, priceThb }) => (
+        <li key={slug}>
+          <a className="loan-model-link" href={`/loan-calculator/${slug}${query}`}>
+            <span>{name}</span>
+            <span>{money.format(priceThb)}</span>
+          </a>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+function LoanModelDirectory({ lang, model }: { lang: Locale; model?: ThaiCarModel }) {
+  const copy = loanModelDirectoryCopy[lang];
+  const query = lang === 'th' ? '' : `?lang=${lang}`;
+
+  return (
     <section className="loan-model-directory" aria-labelledby="loan-model-directory-title">
       <h2 id="loan-model-directory-title">{model ? copy.related : copy.popular}</h2>
-      <ul className="site-tools-grid">
-        {models.map(({ slug, name, priceThb }) => (
-          <li key={slug}>
-            <a className="loan-model-link" href={`/loan-calculator/${slug}${query}`}>
-              <span>{name}</span>
-              <span>{money.format(priceThb)}</span>
-            </a>
-          </li>
-        ))}
-      </ul>
-      {model && <a className="site-text-link" href={`/loan-calculator${query}`}>{copy.back}</a>}
+      <LoanModelLinks models={model ? relatedThaiCarModels(model.slug) : featuredModels} lang={lang} />
+      {model ? (
+        <a className="site-text-link" href={`/loan-calculator${query}`}>{copy.back}</a>
+      ) : (
+        <details className="loan-model-more">
+          <summary>{copy.more(moreModels.length)}<ChevronDown size={16} aria-hidden="true" /></summary>
+          <LoanModelLinks models={moreModels} lang={lang} />
+        </details>
+      )}
     </section>
   );
 }

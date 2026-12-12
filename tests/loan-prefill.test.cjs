@@ -1,5 +1,6 @@
 const assertPromise = import('node:assert/strict');
 const testPromise = import('node:test');
+const { loadSource, renderScreen } = require('./render-screen.cjs');
 
 async function main() {
   const [{ default: assert }, { test }, fs, path, os, { default: ts }] = await Promise.all([
@@ -48,6 +49,34 @@ async function main() {
     assert.match(snippet, /<iframe src="https:\/\/mechanichead\.com\/embed\/loan-calculator\?dealer=Target\+%22Car%22\+%3CCenter%3E&amp;model=toyota-camry&amp;lang=en"/);
     assert.match(snippet, /href="https:\/\/mechanichead\.com\/loan-calculator\/toyota-camry\?lang=en"/);
     assert.doesNotMatch(snippet, /<Center>/);
+  });
+
+  test('server-rendered model directory includes six featured and 24 collapsed links', () => {
+    const { default: LoanCalculatorScreen } = loadSource('app/loan-calculator/loan-calculator-screen.tsx');
+    const { thaiCarModels, relatedThaiCarModels } = loadSource('lib/thai-car-models.ts');
+    const featured = [
+      'byd-atto-3', 'byd-dolphin', 'deepal-s07', 'toyota-yaris', 'honda-civic', 'toyota-hilux-revo',
+    ];
+    const getDirectory = (html) => {
+      const directory = html.match(/<section class="loan-model-directory"[^>]*>(.*?)<\/section>/s)?.[1];
+      assert.ok(directory);
+      return directory;
+    };
+    const modelSlugs = (html) => [...html.matchAll(/href="\/loan-calculator\/([^?"]+)\?lang=en"/g)]
+      .map(([, slug]) => slug);
+
+    const directory = getDirectory(renderScreen(LoanCalculatorScreen, { initialLang: 'en' }));
+    const parts = directory.match(/^(.*?)<details class="loan-model-more">(.*?)<\/details>$/s);
+    assert.ok(parts);
+    assert.match(parts[2], /<summary>Show all 24 more models/);
+    assert.deepEqual(modelSlugs(parts[1]), featured);
+    assert.equal(modelSlugs(parts[2]).length, 24);
+    assert.deepEqual(modelSlugs(directory).sort(), thaiCarModels.map(({ slug }) => slug).sort());
+
+    const [model] = thaiCarModels;
+    const related = getDirectory(renderScreen(LoanCalculatorScreen, { initialLang: 'en', model }));
+    assert.doesNotMatch(related, /<details\b/);
+    assert.deepEqual(modelSlugs(related), relatedThaiCarModels(model.slug).map(({ slug }) => slug));
   });
 
   test('next.config.ts isolates frame-ancestors to /embed routes while keeping SAMEORIGIN elsewhere', () => {

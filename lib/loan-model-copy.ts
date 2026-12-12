@@ -8,9 +8,24 @@ export function loanInputForModel(model: ThaiCarModel): LoanInput {
 }
 
 export const loanModelDirectoryCopy = {
-  th: { popular: 'รุ่นรถยอดนิยมในไทย', related: 'เปรียบเทียบรถรุ่นใกล้เคียง', back: 'ดูรถทั้ง 30 รุ่นในเครื่องมือคำนวณค่างวด' },
-  en: { popular: 'Popular Thailand Car Models', related: 'Compare Related Models', back: 'See all 30 models in the Loan Calculator' },
-  zh: { popular: '泰国热门车型', related: '对比同类车型', back: '在车贷计算器中查看全部 30 款车型' },
+  th: {
+    popular: 'รุ่นรถยอดนิยมในไทย',
+    related: 'เปรียบเทียบรถรุ่นใกล้เคียง',
+    back: 'ดูรถทั้ง 30 รุ่นในเครื่องมือคำนวณค่างวด',
+    more: (count: number) => `ดูรุ่นรถทั้งหมดอีก ${count} รุ่น`,
+  },
+  en: {
+    popular: 'Popular Thailand Car Models',
+    related: 'Compare Related Models',
+    back: 'See all 30 models in the Loan Calculator',
+    more: (count: number) => `Show all ${count} more models`,
+  },
+  zh: {
+    popular: '泰国热门车型',
+    related: '对比同类车型',
+    back: '在车贷计算器中查看全部 30 款车型',
+    more: (count: number) => `展开其余 ${count} 款热门车型`,
+  },
 };
 
 export function getLoanModelCopy(model: ThaiCarModel, lang: Locale) {

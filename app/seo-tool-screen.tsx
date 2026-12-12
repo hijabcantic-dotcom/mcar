@@ -44,7 +44,7 @@ export function SeoToolScreen({ id, lang, onLanguageChange, copy, utmSource, cur
     + (lang === 'th' ? '' : `&lang=${lang}`);
 
   return (
-    <div className={`mcar-site calculator ${id}`}>
+    <div className={`mcar-site calculator ${id}`} lang={lang}>
       <a className="site-skip" href={`#${id}-main`}>{copy.navLabel}</a>
       <header className="site-nav">
         <div className="site-nav-inner calculator-header">

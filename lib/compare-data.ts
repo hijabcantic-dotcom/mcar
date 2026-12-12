@@ -26,6 +26,7 @@ export type CompareEntry = {
   eyebrow: Record<Locale, string>;
   h1: Record<Locale, string>;
   tldr: Record<Locale, string>;
+  cardSummary: Record<Locale, string>;
   rows: CompareRow[];
   chooseMcar: Record<Locale, string[]>;
   chooseAlternative: Record<Locale, string[]>;
@@ -148,6 +149,11 @@ export const compareEntries: CompareEntry[] = [
       en: 'Excel & LINE Chat vs MCar Lead for Car Dealerships in Thailand',
       zh: 'Excel + LINE 聊天群 vs MCar Lead：泰国车行什么时候该换 CRM？',
     },
+    cardSummary: {
+      th: 'เทียบการติดตามลีด สิทธิ์เข้าถึงข้อมูล และขั้นตอนออกใบเสนอราคา',
+      en: 'Compare lead follow-ups, data access and quoting across the two workflows.',
+      zh: '对比两种方案的线索跟进、数据权限与报价流程。',
+    },
     tldr: {
       th: 'Excel และกลุ่ม LINE ใช้ได้ดีและฟรีสำหรับร้านขนาดเล็กที่มีเซลส์ 1–2 คน แต่เมื่อมีลีดเกิน 25–30 ราย/สัปดาห์ หรือมีทีมขายหลายคน ปัญหาลีดค้างไม่มีคนรับ เซลส์เห็นเบอร์ลูกค้าของคนอื่น และสลับภาษาไทย-จีนไม่ทันจะเริ่มทำให้เสียยอดขาย MCar Lead แก้จุดนี้ด้วยการมอบหมายงานรายคน แยกสิทธิ์เซลส์ และสลับ 3 ภาษาบนข้อมูลชุดเดียวกัน',
       en: 'Excel and LINE groups are free and fast for solo traders or 1–2 person lots handling under 20 inquiries a week. Once a showroom runs multiple shifts or 3+ salespeople, shared sheets expose customer phone numbers to everyone and hide overdue follow-ups. MCar Lead enforces one-owner lead assignment, strict rep isolation, and instant Thai/English/Chinese views on the same record.',
@@ -243,6 +249,11 @@ export const compareEntries: CompareEntry[] = [
     },
     eyebrow: { th: 'HubSpot Alternative (โชว์รูมรถไทย)', en: 'HubSpot CRM vs MCar Lead', zh: 'HubSpot 替代方案对比' },
     h1: { th: 'HubSpot CRM vs MCar Lead: เลือกแบบไหนให้ทีมขายรถในไทยใช้จริง?', en: 'HubSpot CRM vs MCar Lead for Thailand Car Dealerships', zh: 'HubSpot CRM vs MCar Lead：泰国车行该怎么选？' },
+    cardSummary: {
+      th: 'เทียบระบบอัตโนมัติด้านการตลาดกับขั้นตอนขายและจัดไฟแนนซ์รถ',
+      en: 'Compare marketing automation, showroom workflows and Thai car loan quoting.',
+      zh: '对比营销自动化、展厅销售流程与泰国车贷报价功能。',
+    },
     tldr: {
       th: 'HubSpot CRM เป็นแพลตฟอร์มการตลาดและ CRM ระดับโลกที่ครบเครื่องมากสำหรับทีมที่มีฝ่าย IT และเน้น Email Marketing อัตโนมัติ แต่สำหรับเต็นท์รถมือสองและโชว์รูมรถไทย หน้าจอของ HubSpot มักซับซ้อนเกินไปจนเซลส์ไม่ยอมกรอกข้อมูล และไม่มีเครื่องมือไฟแนนซ์รถไทยในตัว MCar Lead ตัดฟีเจอร์ที่ไม่จำเป็นออกให้เหลือเฉพาะงานรับลีด-ติดตาม-นัดทดลองขับ พร้อม 3 ภาษาไทย/อังกฤษ/จีน',
       en: 'HubSpot CRM is a mature global marketing and sales suite suited to companies with dedicated ops staff running email sequences and multi-channel automation. For used-car lots and EV showrooms in Thailand, general B2B fields often feel too heavy for floor salespeople and lack Thai hire-purchase VAT quoting. MCar Lead focuses strictly on showroom lead handoffs, test-drive tracking, and instant Thai/English/Chinese switching.',
@@ -326,6 +337,11 @@ export const compareEntries: CompareEntry[] = [
     },
     eyebrow: { th: 'Zoho CRM Alternative (โชว์รูมรถไทย)', en: 'Zoho CRM vs MCar Lead', zh: 'Zoho CRM 替代方案对比' },
     h1: { th: 'Zoho CRM vs MCar Lead: เปรียบเทียบความคุ้มค่าและความง่ายสำหรับทีมขายรถไทย', en: 'Zoho CRM vs MCar Lead for Thailand Car Dealerships', zh: 'Zoho CRM vs MCar Lead：泰国车行怎么选更省心？' },
+    cardSummary: {
+      th: 'เทียบความยืดหยุ่นในการตั้งค่า CRM กับความง่ายในการเริ่มใช้งานของทีมขาย',
+      en: 'Compare CRM customization, setup and day-to-day work for your sales team.',
+      zh: '对比 CRM 自定义能力、配置成本与一线销售的日常操作。',
+    },
     tldr: {
       th: 'Zoho CRM โดดเด่นมากเรื่องความยืดหยุ่นและชุดแอปสำนักงาน (บัญชี อีเมล เอกสาร) ที่ปรับแต่งได้ละเอียด เหมาะกับองค์กรที่มีแอดมินคอยดูแลระบบ ส่วน MCar Lead เหมาะกับโชว์รูมรถในไทยที่ต้องการเปิดใช้งานทันทีโดยไม่ต้องตั้งค่าโมดูลเอง พร้อมแยกสิทธิ์เซลส์ ภาษาไทย/อังกฤษ/จีน และชุดเครื่องมือคำนวณค่างวดรถไทยฟรี',
       en: 'Zoho CRM offers broad customizability and tight links across the Zoho suite (Books, Mail, Desk) when you have an admin to configure modules and rules. MCar Lead is built for Thai dealerships that want zero-config lead assignment, strict rep isolation, trilingual Thai/English/Chinese screens, and Thailand vehicle finance tools out of the box.',
@@ -409,6 +425,11 @@ export const compareEntries: CompareEntry[] = [
     },
     eyebrow: { th: 'Kommo Alternative (โชว์รูมรถไทย)', en: 'Kommo vs MCar Lead', zh: 'Kommo 替代方案对比' },
     h1: { th: 'Kommo vs MCar Lead: เปรียบเทียบระบบจัดการลีดแชตสำหรับโชว์รูมรถในไทย', en: 'Kommo vs MCar Lead for Thailand Car Dealerships', zh: 'Kommo vs MCar Lead：泰国车行聊天获客选哪个？' },
+    cardSummary: {
+      th: 'เทียบการจัดการแชตกับขั้นตอนติดตามลีด นัดทดลองขับ และเสนอราคา',
+      en: 'Compare chat management, lead follow-ups, test drives and quoting.',
+      zh: '对比聊天管理、线索跟进、试驾预约与报价流程。',
+    },
     tldr: {
       th: 'Kommo เป็น CRM ที่เน้นการรวมแชตหลายช่องทางและสร้าง Salesbot อัตโนมัติ (WhatsApp / Instagram / Messenger) เหมาะกับทีมที่ต้องการวางบอทตอบแชตอัตโนมัติในระดับกว้าง ส่วน MCar Lead ออกแบบมาให้เรียบง่ายสำหรับโชว์รูมรถในไทยโดยเฉพาะ เน้นการกระจายลีดให้เซลส์แบบแยกสิทธิ์ รองรับภาษาไทย/อังกฤษ/จีน และมีเครื่องมือทำใบเสนอราคาค่างวดรถไทยส่ง LINE ได้ทันที',
       en: 'Kommo excels at multi-messenger inbox automation and no-code Salesbots across WhatsApp, Instagram, and Messenger when you want automated chat flows. MCar Lead is built specifically for Thailand car dealerships that want simple manager-to-sales lead assignment, strict rep privacy, trilingual Thai/English/Chinese views, and instant Thai car-loan PNG quote cards.',

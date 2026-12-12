@@ -74,6 +74,7 @@ test('self-hosted SQLite (WAL) + CRM_TRUST_PROXY + X-Real-IP + online backup ver
       CRM_MAIL_SETTINGS_KEY: mailKey,
       CRM_SUPPORT_LINE_URL: '',
       CRM_GA_MEASUREMENT_ID: '',
+      CRM_GTM_ID: '',
       CRM_GSC_VERIFICATION: '',
       RESEND_API_KEY: '',
     },
@@ -100,7 +101,7 @@ test('self-hosted SQLite (WAL) + CRM_TRUST_PROXY + X-Real-IP + online backup ver
 
     const pilot = await rawHttp(port, 'GET', '/pilot', { Host: publicHost });
     assert.equal(pilot.status, 200);
-    assert.doesNotMatch(pilot.body, /googletagmanager\.com\/gtag|mcar-ga4|recruit-line-link|google-site-verification/);
+    assert.doesNotMatch(pilot.body, /googletagmanager\.com\/(gtag|gtm)|mcar-ga4|mcar-gtm|recruit-line-link|google-site-verification/);
 
     const funnelEvent = await rawHttp(port, 'POST', '/api/recruit/events', {
       Host: publicHost, Origin: publicOrigin, 'Content-Type': 'application/json',

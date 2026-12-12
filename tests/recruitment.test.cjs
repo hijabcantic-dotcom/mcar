@@ -19,7 +19,7 @@ async function fixture(t){
  const out=fs.mkdtempSync(path.resolve('work/recruitment-qa-'));
  const sql=new DatabaseSync(':memory:');
  const envKeys=['CRM_MAIL_SETTINGS_KEY','CRM_PUBLIC_ORIGIN','RESEND_API_KEY','CRM_EMAIL_FROM',
-  'CRM_OWNER_EMAIL','CRM_PILOT_NOTIFY_EMAIL','CRM_NOTIFY_WEBHOOK_URL','CRM_SUPPORT_LINE_URL','CRM_SUPPORT_EMAIL','CRM_GA_MEASUREMENT_ID','CRM_GSC_VERIFICATION'];
+  'CRM_OWNER_EMAIL','CRM_PILOT_NOTIFY_EMAIL','CRM_NOTIFY_WEBHOOK_URL','CRM_SUPPORT_LINE_URL','CRM_SUPPORT_EMAIL','CRM_GA_MEASUREMENT_ID','CRM_GTM_ID','CRM_GSC_VERIFICATION'];
  const previousEnv=Object.fromEntries(envKeys.map(key=>[key,process.env[key]]));
  t.after(()=>{
   for(const key of envKeys){
@@ -266,6 +266,7 @@ test('public runtime settings only expose validated values',async t=>{
  const defaults=getPublicSiteConfig({});
  assert.equal(defaults.lineUrl,'');
  assert.equal(defaults.gaId,'');
+ assert.equal(defaults.gtmId,'');
  assert.equal(defaults.gscVerification,'');
  assert.equal(defaults.metaPixelId,'');
  assert.equal(defaults.lineTagId,'');
@@ -276,16 +277,20 @@ test('public runtime settings only expose validated values',async t=>{
   CRM_SUPPORT_LINE_URL:' '+lineUrl+' ',
   CRM_SUPPORT_EMAIL:' contact@example.invalid ',
   CRM_GA_MEASUREMENT_ID:' G-ABCD1234 ',
+  CRM_GTM_ID:' GTM-WDCGVRRH ',
   CRM_GSC_VERIFICATION:' '+gscVerification+' ',
   CRM_META_PIXEL_ID:' 123456789012345 ',
   CRM_LINE_TAG_ID:' '+lineTagId+' ',
- }),{lineUrl,supportEmail:'contact@example.invalid',gaId:'G-ABCD1234',gscVerification,metaPixelId:'123456789012345',lineTagId});
+ }),{lineUrl,supportEmail:'contact@example.invalid',gaId:'G-ABCD1234',gtmId:'GTM-WDCGVRRH',gscVerification,metaPixelId:'123456789012345',lineTagId});
  assert.equal(getPublicSiteConfig({CRM_SUPPORT_LINE_URL:'https://lin.ee/example-fixture'}).lineUrl,'https://lin.ee/example-fixture');
  for(const url of ['javascript:alert(1)','http://line.me/','https://example.invalid','https://line.me.example.invalid','https://line.me@evil.example','https:line.me','https:///line.me']){
   assert.equal(getPublicSiteConfig({CRM_SUPPORT_LINE_URL:url}).lineUrl,'',url);
  }
  for(const id of ['G-abc123','UA-1234','G-ABC','G-'+'A'.repeat(21),"G-ABCD';"]){
   assert.equal(getPublicSiteConfig({CRM_GA_MEASUREMENT_ID:id}).gaId,'',id);
+ }
+ for(const id of ['GTM-abc123','G-ABCD1234','GTM-ABC','GTM-'+'A'.repeat(21),"GTM-ABCD';"]){
+  assert.equal(getPublicSiteConfig({CRM_GTM_ID:id}).gtmId,'',id);
  }
  for(const id of ['1234567','1'.repeat(21),'1234abcd',"12345678';"]){
   assert.equal(getPublicSiteConfig({CRM_META_PIXEL_ID:id}).metaPixelId,'',id);

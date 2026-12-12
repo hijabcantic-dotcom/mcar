@@ -34,12 +34,23 @@ export function generateMetadata(): Metadata {
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const lang = resolveLang((await headers()).get('x-mcar-lang'));
-  const { gaId, metaPixelId, lineTagId } = getPublicSiteConfig();
+  const { gaId, gtmId, metaPixelId, lineTagId } = getPublicSiteConfig();
 
   return (
     <html lang={lang === 'zh' ? 'zh-CN' : lang} className={notoSansThai.variable}>
       <body>
         {children}
+        {gtmId && (
+          <>
+            <Script src={`https://www.googletagmanager.com/gtm.js?id=${gtmId}`} strategy="afterInteractive" />
+            <Script id="mcar-gtm" strategy="afterInteractive">{`
+              window.dataLayer = window.dataLayer || [];
+              function gtag(){window.dataLayer.push(arguments);}
+              window.gtag = gtag;
+              gtag('js', new Date());
+            `}</Script>
+          </>
+        )}
         {gaId && (
           <>
             <Script src={`https://www.googletagmanager.com/gtag/js?id=${gaId}`} strategy="afterInteractive" />

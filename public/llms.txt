@@ -32,6 +32,15 @@
 - [Zoho CRM vs MCar Lead for Thai Car Dealerships](https://mechanichead.com/compare/zoho-crm-vs-mcar-lead?lang=en): Configurable enterprise suite vs zero-setup dealership lead & test-drive tracking.
 - [Kommo vs MCar Lead for Thai Car Dealerships](https://mechanichead.com/compare/kommo-vs-mcar-lead?lang=en): Messenger-first sales pipelines vs trilingual Thailand dealership role isolation and finance tools.
 
+## Practical Guides & Reference Data
+- [Dealership Guides Hub](https://mechanichead.com/guides): Six practical guides for Thai dealerships, available in Thai, English, and Simplified Chinese.
+- [Thai Used-Car Loans: Flat Rate and 7% VAT](https://mechanichead.com/guides/thai-used-car-loan-flat-rate-vat-7?lang=en): Rounding rules and worked BYD ATTO 3 and used Toyota Yaris comparisons with and without added VAT.
+- [Thailand DLT Used-Car Transfer Fees and Stamp Duty](https://mechanichead.com/guides/thailand-dlt-used-car-transfer-fee-stamp-duty?lang=en): Official fee references, a ฿450,000 dutiable-value example, and a buyer and seller checklist.
+- [Thailand PDPA Checklist for Car Dealerships](https://mechanichead.com/guides/thai-car-dealership-pdpa-compliance-checklist?lang=en): Data collection, notices, marketing consent, and identity checks by showroom stage.
+- [How Bilingual Showrooms Can Stop Losing LINE Leads](https://mechanichead.com/guides/stop-losing-line-car-buyer-leads-bilingual-showroom?lang=en): Four-column handoffs, closing checks, and a worked weekly missed-lead estimate.
+- [Thai Used-Car Dealership Margin and Break-Even](https://mechanichead.com/guides/used-car-dealership-gross-margin-breakeven-thailand?lang=en): Per-car costs and a worked 30-day versus 60-day inventory financing comparison.
+- [2026 Thailand Chinese EV Installment Comparison](https://mechanichead.com/guides/thailand-chinese-ev-installment-comparison-2026?lang=en): Six preset-based EV payment estimates with links to each model calculator.
+
 ## Contact
 - Email: hello@mechanichead.com
 - Support LINE: https://line.me/ti/p/SaLf-kzz_r

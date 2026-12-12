@@ -1,0 +1,216 @@
+.guides-page {
+  max-width: 980px;
+  margin: 0 auto;
+  padding: clamp(28px, 5vw, 56px) clamp(16px, 4vw, 32px) clamp(48px, 7vw, 84px);
+}
+
+.guides-crumb {
+  margin-bottom: 18px;
+  font-size: 14px;
+}
+
+.guides-hero {
+  margin-bottom: 24px;
+}
+
+.guides-hero h1 {
+  margin: 8px 0 14px;
+  font-size: clamp(26px, 4vw, 40px);
+  line-height: 1.25;
+}
+
+.guides-hero > p:not(.site-eyebrow) {
+  color: var(--apple-ink-secondary);
+  line-height: 1.65;
+}
+
+.guides-updated {
+  font-size: 13px;
+}
+
+.guides-summary {
+  padding: 18px 22px;
+  border: 1px solid var(--apple-border);
+  border-left: 4px solid var(--apple-blue);
+  border-radius: 12px;
+  background: var(--apple-bg);
+  line-height: 1.65;
+}
+
+.guides-summary h2 {
+  margin: 0 0 6px;
+  font-size: 16px;
+}
+
+.guides-summary p {
+  margin: 0;
+}
+
+.guides-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr));
+  gap: 16px;
+  margin: 24px 0 36px;
+}
+
+.guides-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  height: 100%;
+  padding: 20px 22px;
+  border: 1px solid var(--apple-border);
+  border-radius: 18px;
+  background: var(--apple-bg);
+  text-decoration: none;
+  color: inherit;
+}
+
+.guides-card:hover {
+  border-color: var(--apple-blue);
+}
+
+.guides-card h2,
+.guides-card h3 {
+  margin: 0;
+  font-size: 19px;
+  line-height: 1.35;
+}
+
+.guides-card h3 {
+  font-size: 16px;
+}
+
+.guides-card p {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--apple-ink-secondary);
+}
+
+.guides-card-cta {
+  margin-top: auto;
+  padding-top: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--apple-blue);
+}
+
+.guides-section {
+  margin: 28px 0;
+  line-height: 1.65;
+}
+
+.guides-section h2 {
+  margin: 0 0 12px;
+  font-size: 20px;
+}
+
+.guides-section > h3 {
+  margin: 16px 0 0;
+  font-size: 16px;
+}
+
+.guides-section > ul,
+.guides-section > ol {
+  padding-inline-start: 24px;
+  display: grid;
+  gap: 8px;
+}
+
+.guides-table-wrap {
+  overflow-x: auto;
+  margin: 16px 0 20px;
+  border: 1px solid var(--apple-border);
+  border-radius: 16px;
+  background: var(--apple-bg);
+}
+
+.guides-table-wrap:focus-visible,
+.guides-card:focus-visible {
+  outline: 2px solid var(--apple-blue);
+  outline-offset: 3px;
+}
+
+.guides-table {
+  width: 100%;
+  min-width: 460px;
+  border-collapse: collapse;
+  font-size: 14px;
+  line-height: 1.55;
+}
+
+.guides-table caption {
+  padding: 12px clamp(10px, 2vw, 16px);
+  text-align: left;
+  font-weight: 600;
+}
+
+.guides-table th,
+.guides-table td {
+  padding: 12px clamp(10px, 2vw, 16px);
+  border-bottom: 1px solid var(--apple-border);
+  text-align: left;
+  vertical-align: top;
+}
+
+.guides-table thead th {
+  background: var(--apple-bg-alt);
+  font-weight: 700;
+}
+
+.guides-table td {
+  font-variant-numeric: tabular-nums;
+}
+
+.guides-table .site-text-link {
+  display: inline;
+  font-size: inherit;
+}
+
+.guides-table tbody tr:last-child > * {
+  border-bottom: none;
+}
+
+.guides-faq {
+  display: grid;
+  gap: 10px;
+}
+
+.guides-faq details {
+  padding: 14px 18px;
+  border: 1px solid var(--apple-border);
+  border-radius: 14px;
+  background: var(--apple-bg);
+}
+
+.guides-faq summary {
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.guides-faq p {
+  margin: 10px 0 0;
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--apple-ink-secondary);
+}
+
+.guides-cta {
+  margin-top: 36px;
+  padding: 28px 24px;
+  border-radius: 20px;
+  background: var(--apple-bg);
+  border: 1px solid var(--apple-border-strong);
+}
+
+.guides-cta h2 {
+  margin: 0 0 8px;
+  font-size: 22px;
+}
+
+.guides-cta p {
+  margin: 0 0 18px;
+  color: var(--apple-ink-secondary);
+  line-height: 1.6;
+}

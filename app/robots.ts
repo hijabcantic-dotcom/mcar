@@ -6,7 +6,7 @@ export default function robots(): MetadataRoute.Robots {
     rules: [{
       userAgent: '*',
       allow: [
-        '/', '/pilot', '/guide', '/compare', '/calculator', '/loan-calculator', '/pdpa-template',
+        '/', '/pilot', '/guide', '/guides', '/compare', '/calculator', '/loan-calculator', '/pdpa-template',
         '/margin-calculator', '/transfer-fee-calculator', '/script-templates', '/privacy', '/terms',
         '/llms.txt', '/pricing.md',
       ],

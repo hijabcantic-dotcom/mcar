@@ -5,7 +5,7 @@ import pages from '../lib/sitemap-pages.json';
 const changeFrequencies = { weekly: 'weekly', monthly: 'monthly', yearly: 'yearly' } as const;
 
 // Date of the latest substantive page update, independent of build time.
-const lastModified = '2026-12-11';
+const lastModified = '2026-12-12';
 
 export default function sitemap(): MetadataRoute.Sitemap {
   return pages.map(({ path, changeFrequency, priority }) => {

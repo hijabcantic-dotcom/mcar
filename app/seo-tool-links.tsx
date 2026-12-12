@@ -26,6 +26,12 @@ const compareLabels: Record<Locale, string> = {
   zh: '泰国车行 CRM 对比',
 };
 
+const guidesLabels: Record<Locale, string> = {
+  th: 'คู่มือธุรกิจโชว์รูมรถ',
+  en: 'Dealership guides',
+  zh: '泰国车行实战指南',
+};
+
 export default function SeoToolLinks({ lang, currentPath }: { lang: Locale; currentPath?: string }) {
   const query = lang === 'th' ? '' : `?lang=${lang}`;
   return (
@@ -34,6 +40,7 @@ export default function SeoToolLinks({ lang, currentPath }: { lang: Locale; curr
         <a key={path} href={path + query}>{title}</a>
       ))}
       {currentPath !== '/compare' && <a href={`/compare${query}`}>{compareLabels[lang]}</a>}
+      {currentPath !== '/guides' && <a href={`/guides${query}`}>{guidesLabels[lang]}</a>}
     </>
   );
 }

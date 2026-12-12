@@ -1,0 +1,210 @@
+import { ArrowLeft, ArrowRight } from 'lucide-react';
+import type { ReactNode } from 'react';
+import { getGuideEntry, guideEntries, guidesHubCopy, type GuideBlock, type GuideEntry } from '../../lib/guides-data';
+import { loanCalculatorCopy } from '../../lib/loan-calculator-copy';
+import { siteCopy } from '../../lib/site-copy';
+import type { Locale } from '../../lib/types';
+import Brand from '../brand';
+import QuickInquiryWidget from '../quick-inquiry-widget';
+import SeoToolLinks from '../seo-tool-links';
+import GuidesHeader from './guides-header';
+import { localizedGuideHref } from './guides-paths';
+import '../public.css';
+import './guides.css';
+
+function GuidesFooter({ lang, currentPath }: { lang: Locale; currentPath: string }) {
+  const labels = loanCalculatorCopy[lang];
+  return (
+    <footer className="site-footer">
+      <div>
+        <Brand />
+        <p>{siteCopy[lang].footer}</p>
+        <div className="site-footer-links">
+          <a href={localizedGuideHref('/', lang)}>{labels.home}</a>
+          <a href={localizedGuideHref('/pilot#preview', lang)}>{labels.pilot}</a>
+          <a href={localizedGuideHref('/guide', lang)}>{labels.guide}</a>
+          <SeoToolLinks lang={lang} currentPath={currentPath} />
+          <a href={localizedGuideHref('/privacy', lang)}>{labels.privacy}</a>
+          <a href={localizedGuideHref('/terms', lang)}>{labels.terms}</a>
+        </div>
+      </div>
+    </footer>
+  );
+}
+
+function GuidesLayout({ lang, currentPath, children }: { lang: Locale; currentPath: string; children: ReactNode }) {
+  return (
+    <div className="mcar-site">
+      <GuidesHeader initialLang={lang} />
+      <main id="main" className="guides-page">
+        {children}
+      </main>
+      <GuidesFooter lang={lang} currentPath={currentPath} />
+      <QuickInquiryWidget lang={lang} />
+    </div>
+  );
+}
+
+function GuidesCta({ lang }: { lang: Locale }) {
+  const copy = guidesHubCopy[lang];
+  return (
+    <section className="guides-cta">
+      <h2>{copy.ctaTitle}</h2>
+      <p>{copy.ctaBody}</p>
+      <a className="site-button" href={localizedGuideHref('/pilot#preview', lang)}>
+        {copy.ctaLabel}
+        <ArrowRight size={17} aria-hidden="true" />
+      </a>
+    </section>
+  );
+}
+
+export function GuidesHubScreen({ initialLang: lang }: { initialLang: Locale }) {
+  const copy = guidesHubCopy[lang];
+  return (
+    <GuidesLayout lang={lang} currentPath="/guides">
+      <header className="guides-hero">
+        <h1>{copy.title}</h1>
+        <p>{copy.description}</p>
+      </header>
+
+      <section className="guides-grid" aria-label={copy.eyebrow}>
+        {guideEntries.map((entry) => (
+          <article key={entry.slug}>
+            <a className="guides-card" href={localizedGuideHref(`/guides/${entry.slug}`, lang)}>
+              <h2>{entry.title[lang]}</h2>
+              <p>{entry.summary[lang]}</p>
+              <span className="guides-card-cta">{copy.readGuide} <span aria-hidden="true">→</span></span>
+            </a>
+          </article>
+        ))}
+      </section>
+      <GuidesCta lang={lang} />
+    </GuidesLayout>
+  );
+}
+
+function GuideBlockContent({ block, lang, id }: { block: GuideBlock; lang: Locale; id: string }) {
+  if (block.type === 'paragraph') return <p>{block.text[lang]}</p>;
+  if (block.type !== 'table') {
+    const List = block.type === 'steps' ? 'ol' : 'ul';
+    return (
+      <>
+        {block.heading && <h3>{block.heading[lang]}</h3>}
+        <List>{block.items.map((item) => <li key={item.en}>{item[lang]}</li>)}</List>
+      </>
+    );
+  }
+
+  const numbers = new Intl.NumberFormat(lang);
+  return (
+    <div className="guides-table-wrap" role="region" aria-labelledby={id} tabIndex={0}>
+      <table className="guides-table">
+        <caption id={id}>{block.caption[lang]}</caption>
+        <thead>
+          <tr>
+            {block.columns.map((column) => <th key={column.en} scope="col">{column[lang]}</th>)}
+          </tr>
+        </thead>
+        <tbody>
+          {block.rows.map((row, rowIndex) => (
+            <tr key={rowIndex}>
+              {row.map((cell, columnIndex) => {
+                const content = typeof cell === 'number' ? numbers.format(cell)
+                  : typeof cell === 'string' ? cell
+                  : 'href' in cell ? <a className="site-text-link" href={localizedGuideHref(cell.href, lang)}>{cell.label[lang]}</a>
+                  : cell[lang];
+                return columnIndex === 0
+                  ? <th key={columnIndex} scope="row">{content}</th>
+                  : <td key={columnIndex}>{content}</td>;
+              })}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
+export function GuideDetailScreen({ initialLang: lang, entry }: { initialLang: Locale; entry: GuideEntry }) {
+  const copy = guidesHubCopy[lang];
+  const related = entry.relatedGuides.map(getGuideEntry).filter((item) => item !== undefined);
+  return (
+    <GuidesLayout lang={lang} currentPath={`/guides/${entry.slug}`}>
+      <nav className="guides-crumb" aria-label={copy.breadcrumb}>
+        <a className="site-text-link" href={localizedGuideHref('/guides', lang)}>
+          <ArrowLeft size={15} aria-hidden="true" /> {copy.backToHub}
+        </a>
+      </nav>
+
+      <article>
+        <header className="guides-hero">
+          <p className="site-eyebrow">{copy.eyebrow}</p>
+          <h1>{entry.title[lang]}</h1>
+          <p className="guides-updated">{copy.updated} <time dateTime={entry.updatedAt}>{entry.updatedAt}</time></p>
+        </header>
+
+        <section className="guides-summary">
+          <h2>{copy.summary}</h2>
+          <p>{entry.summary[lang]}</p>
+        </section>
+
+        {entry.sections.map(({ heading, blocks }, sectionIndex) => (
+          <section key={heading.en} className="guides-section">
+            <h2>{heading[lang]}</h2>
+            {blocks.map((block, blockIndex) => (
+              <GuideBlockContent key={blockIndex} block={block} lang={lang} id={`guide-table-${sectionIndex}-${blockIndex}`} />
+            ))}
+          </section>
+        ))}
+
+        {entry.references && (
+          <section className="guides-section">
+            <h2>{copy.sources}</h2>
+            <ul>
+              {entry.references.map(({ href, label }) => (
+                <li key={href}><a className="site-text-link" href={href} target="_blank" rel="noopener noreferrer">{label[lang]}</a></li>
+              ))}
+            </ul>
+          </section>
+        )}
+
+        <section className="guides-section">
+          <h2>{copy.faq}</h2>
+          <div className="guides-faq">
+            {entry.faqs.map(({ q, a }) => (
+              <details key={q.en} open>
+                <summary>{q[lang]}</summary>
+                <p>{a[lang]}</p>
+              </details>
+            ))}
+          </div>
+        </section>
+
+        <section className="guides-section">
+          <h2>{copy.tools}</h2>
+          <div className="guides-grid">
+            {entry.relatedTools.map(({ href, label }) => (
+              <a className="guides-card" key={href} href={localizedGuideHref(href, lang)}>
+                <h3>{label[lang]}</h3>
+              </a>
+            ))}
+          </div>
+        </section>
+
+        <section className="guides-section">
+          <h2>{copy.related}</h2>
+          <div className="guides-grid">
+            {related.map((item) => (
+              <a className="guides-card" key={item.slug} href={localizedGuideHref(`/guides/${item.slug}`, lang)}>
+                <h3>{item.title[lang]}</h3>
+                <span className="guides-card-cta">{copy.readGuide} <span aria-hidden="true">→</span></span>
+              </a>
+            ))}
+          </div>
+        </section>
+        <GuidesCta lang={lang} />
+      </article>
+    </GuidesLayout>
+  );
+}

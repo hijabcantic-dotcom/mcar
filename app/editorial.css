@@ -295,16 +295,8 @@
   }
 
   .site-nav-content .site-language {
-    padding-inline: 24px 22px;
+    padding: 5px 9px;
     font-size: 12px !important;
-  }
-
-  .site-nav-content .site-language-globe {
-    left: 8px;
-  }
-
-  .site-nav-content .site-language-chevron {
-    right: 7px;
   }
 
   .site-nav-content .site-nav-login {

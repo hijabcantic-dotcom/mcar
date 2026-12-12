@@ -1,7 +1,7 @@
 'use client';
-import {useCallback,useEffect,useState} from 'react';
+import {useCallback,useEffect,useRef,useState} from 'react';
 import {useRouter} from 'next/navigation';
-import {ChevronDown,Globe} from 'lucide-react';
+import {Check,ChevronDown,Globe} from 'lucide-react';
 import Brand from './brand';
 import type {Locale} from '../lib/types';
 import {siteCopy} from '../lib/site-copy';
@@ -49,17 +49,68 @@ export function useSiteLanguage(initialLang: Locale = 'th', { syncMetadata = fal
 
   return { lang, change, c: siteCopy[lang] };
 }
+const languageOptions: readonly { value: Locale; label: string }[] = [
+  { value: 'th', label: 'ไทย' },
+  { value: 'en', label: 'English' },
+  { value: 'zh', label: '中文' },
+];
+
 export function Language({lang,onChange}:{lang:Locale;onChange:(v:Locale)=>void}){
+  const [open, setOpen] = useState(false);
+  const wrapRef = useRef<HTMLDivElement>(null);
+  const currentLabel = languageOptions.find((item) => item.value === lang)?.label ?? 'ไทย';
+
+  useEffect(() => {
+    if (!open) return;
+    const onPointerDown = (event: MouseEvent) => {
+      if (wrapRef.current && !wrapRef.current.contains(event.target as Node)) setOpen(false);
+    };
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setOpen(false);
+    };
+    document.addEventListener('mousedown', onPointerDown);
+    document.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.removeEventListener('mousedown', onPointerDown);
+      document.removeEventListener('keydown', onKeyDown);
+    };
+  }, [open]);
+
   return (
-    <span className="site-language-wrap">
-      <Globe className="site-language-globe" size={14} aria-hidden="true" />
-      <select className="site-language" aria-label="Language / ภาษา / 语言" value={lang} onChange={e=>onChange(e.target.value as Locale)}>
-        <option value="th">ไทย</option>
-        <option value="en">English</option>
-        <option value="zh">中文</option>
-      </select>
-      <ChevronDown className="site-language-chevron" size={13} aria-hidden="true" />
-    </span>
+    <div ref={wrapRef} className={open ? 'site-language-wrap is-open' : 'site-language-wrap'}>
+      <button
+        type="button"
+        className="site-language"
+        aria-label="Language / ภาษา / 语言"
+        aria-haspopup="listbox"
+        aria-expanded={open}
+        onClick={() => setOpen((prev) => !prev)}
+      >
+        <Globe className="site-language-globe" size={14} aria-hidden="true" />
+        <span>{currentLabel}</span>
+        <ChevronDown className="site-language-chevron" size={13} aria-hidden="true" />
+      </button>
+      {open && (
+        <div className="site-language-menu" role="listbox" aria-label="Language / ภาษา / 语言">
+          {languageOptions.map((option) => (
+            <button
+              key={option.value}
+              type="button"
+              role="option"
+              aria-selected={option.value === lang}
+              className={option.value === lang ? 'site-language-option is-selected' : 'site-language-option'}
+              onClick={() => {
+                setOpen(false);
+                if (option.value !== lang) onChange(option.value);
+              }}
+            >
+              <span>{option.label}</span>
+              {option.value === lang && <Check size={14} aria-hidden="true" />}
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
   );
 }
 

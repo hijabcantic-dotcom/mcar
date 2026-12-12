@@ -170,8 +170,36 @@ test('all six guide cards use six unique existing visual covers', () => {
   const html = renderScreen(GuidesHubScreen, { initialLang: 'zh' });
   const srcs = Array.from(html.matchAll(/src="(\/images\/visuals\/[^"]+\.jpg)"/g), (m) => m[1]);
   assert.equal(srcs.length, 6);
+  assert.deepEqual(srcs, guideEntries.map(({ coverImage }) => coverImage));
   assert.equal(new Set(srcs).size, 6, `Expected 6 unique covers, got: ${srcs.join(', ')}`);
   for (const src of srcs) {
     assert.ok(fs.existsSync(path.join(root, 'public', src)), `Missing image asset: ${src}`);
+  }
+});
+
+test('every guide publishes its rendered cover and organization attribution in localized metadata', async () => {
+  const { default: Page, generateMetadata } = loadSource('app/guides/[slug]/page.tsx');
+  const origin = 'https://mechanichead.com';
+  for (const entry of guideEntries) {
+    const lang = 'zh';
+    const props = { params: Promise.resolve({ slug: entry.slug }), searchParams: Promise.resolve({ lang }) };
+    const image = { url: origin + entry.coverImage, width: 1440, height: 810 };
+    const metadata = await generateMetadata(props);
+    assert.deepEqual(metadata.openGraph.images, [{ ...image, alt: entry.title[lang] }]);
+
+    const page = await Page(props);
+    const html = renderScreen(() => page);
+    assert.ok(html.includes(`src="${entry.coverImage}"`));
+    const schema = JSON.parse(html.match(/<script type="application\/ld\+json">(.*?)<\/script>/s)[1]);
+    const article = schema['@graph'].find((node) => node['@type'] === 'Article');
+    assert.deepEqual(article.image, { '@type': 'ImageObject', ...image });
+    assert.equal(article.datePublished, entry.updatedAt);
+    assert.equal(article.dateModified, entry.updatedAt);
+    assert.deepEqual(article.author, { '@type': 'Organization', name: 'MCar Lead', url: origin });
+    assert.deepEqual(article.publisher, {
+      ...article.author,
+      '@id': `${origin}/#organization`,
+      logo: { '@type': 'ImageObject', url: `${origin}/apple-touch-icon.png`, width: 180, height: 180 },
+    });
   }
 });

@@ -344,6 +344,27 @@
   }
 }
 
+.seo-tool-guide-note {
+  margin-top: 28px;
+  padding: 24px 28px;
+  background: var(--apple-bg);
+  border: 1px solid var(--apple-border);
+  border-radius: var(--r-card);
+}
+
+.seo-tool-guide-note h2 { font-size: 19px; font-weight: 580; }
+.seo-tool-guide-note p {
+  max-width: 68ch;
+  margin-top: 8px;
+  font-size: 15px;
+  line-height: 1.75;
+  color: var(--apple-ink-secondary);
+}
+
+.seo-tool-guide-links { display: flex; flex-wrap: wrap; gap: 10px 24px; margin-top: 14px; }
+.seo-tool-guide-links .site-text-link { gap: 6px; font-size: 14px; font-weight: 500; }
+.seo-tool-guide-links svg { flex: none; }
+
 .seo-tool-cta {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);

@@ -9,6 +9,7 @@ import {
 import type { Locale } from '../../lib/types';
 import SeoToolNumber from '../seo-tool-number';
 import { SeoToolCopyAction, SeoToolScreen } from '../seo-tool-screen';
+import { marginGuideStrip } from '../../lib/tool-guide-copy';
 import { useSiteLanguage } from '../site-shared';
 
 const fields = Object.keys(DEFAULT_MARGIN_INPUT) as (keyof MarginInput)[];
@@ -20,7 +21,8 @@ export default function MarginCalculatorScreen({ initialLang }: { initialLang: L
   const result = calculateDealershipMargin(input);
 
   return (
-    <SeoToolScreen id="margin-calculator" lang={lang} onLanguageChange={change} copy={copy} utmSource="seo_margin_calc">
+    <SeoToolScreen id="margin-calculator" lang={lang} onLanguageChange={change} copy={copy} utmSource="seo_margin_calc"
+      guideStrip={marginGuideStrip[lang]}>
       <section className="calculator-inputs" aria-labelledby="margin-inputs-title">
         <h2 id="margin-inputs-title">{copy.inputsTitle}</h2>
         <div className="calculator-fields">

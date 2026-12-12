@@ -21,12 +21,20 @@ export const siteCopy={
   sales:'销售顾问',salesBody:'手机端只看本人名下客户，随时记录沟通、试驾与交车进度。',
   languages:'中文 · English · ไทย',languagesBody:'团队成员可自选界面语言，在同一门店内协同跟进。',
   faqTitle:'常见问题',
-  faqQ:['注册账号后就能看到门店数据吗？','团队需要下载 App 吗？','如何录入或导入现有客户咨询？','Google 登录会读取我的邮件吗？'],
+  faqQ:[
+   '注册账号后就能看到门店数据吗？','团队需要下载 App 吗？','如何录入或导入现有客户咨询？','Google 登录会读取我的邮件吗？',
+   'MCar Lead 是车辆库存或经销商管理系统（DMS）吗？',
+   'MCar Lead 会读取个人 LINE 聊天吗？',
+   '销售离职后如何交接？客户数据归谁所有？',
+  ],
   faqA:[
    '注册仅建立个人账号；需由门店经理向同一邮箱发送邀请，受邀后登录即可进入门店。',
    '不需要。店长和销售直接用手机或电脑浏览器访问，数据实时同步。',
    '支持分享留资链接、手动录入、粘贴聊天文本及导入 CSV，核对后即可分配跟进。',
    '不会。系统仅读取您的 Google 姓名与已验证邮箱用于匹配门店邀请；也可随时改用邮箱验证码登录。',
+   'MCar Lead 为泰国车行提供客户线索管理、销售分配、跟进记录和试驾预约。门店可沿用现有库存表或 DMS，并在浏览器中开始处理买家咨询。车架号库存台账、维修工单与财务账目仍由门店现有系统管理。',
+   'MCar Lead 无权访问个人 LINE 账号或私聊记录。销售可以手动粘贴相关咨询内容，供门店核对和分配。店长也可以配置 LINE 官方账号（LINE OA）的 Webhook，接收连接后发给该官方账号的新消息。',
+   '每家门店拥有独立工作区内的客户记录，店长可随时导出门店业务数据。销售只能查看分配给自己的客户线索。销售离职时，店长可以立即停用其门店访问权限，并把尚在跟进的线索重新分配给其他销售。',
   ],
   endTitle:'为您的门店开启',endTitle2:'30 天免费试用。',
   endBody:'邀请销售团队体验线索分配、手机跟进与试驾预约完整流程，无需信用卡。',
@@ -55,12 +63,20 @@ export const siteCopy={
   sales:'For sales teams',salesBody:'Open your phone browser to see your own leads, log follow-ups and book test drives.',
   languages:'English · 中文 · ไทย',languagesBody:'Each team member can use their preferred language in the same dealership.',
   faqTitle:'Frequently asked questions',
-  faqQ:['Does creating an account grant store access?','Do salespeople need to install an app?','How do we bring enquiries into MCar Lead?','What does Google sign-in access?'],
+  faqQ:[
+   'Does creating an account grant store access?','Do salespeople need to install an app?','How do we bring enquiries into MCar Lead?','What does Google sign-in access?',
+   'Is MCar Lead a vehicle inventory or dealer management system (DMS)?',
+   'Does MCar Lead read personal LINE chats?',
+   'What happens when a salesperson leaves, and who owns the data?',
+  ],
   faqA:[
    'No. Creating an account only sets up your profile. Your dealership manager must invite the same email before you can enter the store.',
    'No app is needed. Managers and sales use a mobile or desktop browser with live shared data.',
    'Share customer enquiry links, enter leads manually, paste chat messages or import a CSV file.',
    'Only your verified email and name to match your store invitation. We never read Gmail. Email verification codes are also supported.',
+   'MCar Lead handles buyer enquiries, salesperson assignment, follow-ups and test drives for Thai dealerships. Teams can start handling enquiries in their browser alongside their existing stock list or dealer management system (DMS). Vehicle stock ledgers, workshop orders and accounting stay in the dealership’s existing systems.',
+   'MCar Lead never accesses personal LINE accounts or private chat history. Salespeople can paste the relevant details from a customer enquiry for review and assignment. A store manager can also configure a LINE Official Account (LINE OA) webhook to receive new messages sent to that official account.',
+   'Each dealership owns the customer records in its isolated workspace, and managers can export store records at any time. Salespeople can view only the leads assigned to them. When a salesperson leaves, a manager can immediately disable their store access and reassign active leads to other team members.',
   ],
   endTitle:'Start your dealership',endTitle2:'30-day free pilot.',
   endBody:'Try lead assignment, mobile follow-up and test-drive tracking with your team—no credit card required.',
@@ -89,12 +105,20 @@ export const siteCopy={
   sales:'สำหรับพนักงานฝ่ายขาย',salesBody:'เปิดมือถือเพื่อดูลีดของตนเอง บันทึกผลติดตาม และอัปเดตนัดทดลองขับได้ตลอดเวลา',
   languages:'ไทย · English · 中文',languagesBody:'พนักงานแต่ละคนเลือกภาษาที่ถนัดเพื่อทำงานร่วมกันในโชว์รูมเดียวได้',
   faqTitle:'คำถามที่พบบ่อย',
-  faqQ:['สมัครบัญชีแล้วเข้าดูข้อมูลโชว์รูมได้เลยหรือไม่?','ต้องดาวน์โหลดแอปลงมือถือหรือไม่?','นำรายชื่อลูกค้าเข้าสู่ระบบอย่างไร?','การเข้าสู่ระบบด้วย Google ใช้ข้อมูลอะไรบ้าง?'],
+  faqQ:[
+   'สมัครบัญชีแล้วเข้าดูข้อมูลโชว์รูมได้เลยหรือไม่?','ต้องดาวน์โหลดแอปลงมือถือหรือไม่?','นำรายชื่อลูกค้าเข้าสู่ระบบอย่างไร?','การเข้าสู่ระบบด้วย Google ใช้ข้อมูลอะไรบ้าง?',
+   'MCar Lead เป็นระบบจัดการสต็อกรถหรือระบบ DMS หรือไม่?',
+   'MCar Lead อ่านแชต LINE ส่วนตัวหรือไม่?',
+   'เมื่อพนักงานขายลาออก จะส่งต่องานอย่างไร และใครเป็นเจ้าของข้อมูล?',
+  ],
   faqA:[
    'ยังไม่ได้ครับ การสมัครเป็นเพียงการสร้างบัญชีส่วนตัว ต้องให้ผู้จัดการส่งคำเชิญไปยังอีเมลเดียวกันก่อนจึงจะเข้าโชว์รูมได้',
    'ไม่ต้องครับ ใช้งานผ่าน Safari หรือ Chrome บนมือถือและคอมพิวเตอร์ได้ทันที ข้อมูลซิงก์ตรงกัน',
    'แชร์ลิงก์รับข้อมูลให้ลูกค้ากรอก กรอกบันทึกเอง วางข้อความแชต หรือนำเข้าจากไฟล์ CSV แล้วแบ่งให้ฝ่ายขายได้ทันที',
    'ใช้เพียงชื่อและอีเมลจากบัญชี Google เพื่อยืนยันตัวตนและจับคู่คำเชิญของร้าน ไม่มีการอ่านอีเมลใน Gmail และเลือกเข้าด้วยรหัสอีเมลแทนได้',
+   'MCar Lead ช่วยโชว์รูมรถในไทยรับข้อมูลผู้สนใจ มอบหมายงานขาย บันทึกการติดตาม และนัดทดลองขับ ทีมเริ่มจัดการลีดผ่านเบราว์เซอร์ได้ควบคู่กับรายการรถหรือ DMS เดิม ส่วนทะเบียนสต็อกตามเลขตัวถัง ใบสั่งซ่อม และบัญชียังคงจัดการในระบบเดิมของโชว์รูม',
+   'MCar Lead ไม่เข้าถึงบัญชี LINE ส่วนตัวหรือประวัติแชตส่วนตัว พนักงานขายวางรายละเอียดจากข้อความที่ลูกค้าสอบถามให้ผู้จัดการตรวจสอบและมอบหมายได้ หากโชว์รูมใช้ LINE Official Account (LINE OA) ผู้จัดการสามารถตั้งค่า Webhook เพื่อรับข้อความใหม่ที่ส่งถึงบัญชีทางการหลังเชื่อมต่อ',
+   'โชว์รูมเป็นเจ้าของข้อมูลลูกค้าในพื้นที่ทำงานที่แยกจากร้านอื่น และผู้จัดการส่งออกข้อมูลของร้านได้ทุกเมื่อ พนักงานขายเห็นเฉพาะลีดที่ได้รับมอบหมาย เมื่อพนักงานลาออก ผู้จัดการระงับสิทธิ์เข้าใช้งานได้ทันทีและมอบหมายลีดที่ยังติดตามอยู่ให้พนักงานคนอื่น',
   ],
   endTitle:'เริ่มใช้งาน MCar Lead',endTitle2:'ทดลองฟรี 30 วัน',
   endBody:'ทดสอบระบบรับลีด แบ่งงาน และนัดทดลองขับร่วมกับทีมขายของคุณ โดยไม่ต้องใช้บัตรเครดิต',
@@ -106,6 +130,8 @@ export type SiteCopy=typeof siteCopy.en;
 export const publicGrowthCopy = {
   th: {
     demoNav: 'ลองเดโม', demoCta: 'ลองใช้เดโมแบบโต้ตอบ',
+    guidesLink: 'อ่านคู่มือธุรกิจโชว์รูมรถทั้งหมด',
+    compareLink: 'เปรียบเทียบ MCar Lead กับ Excel, HubSpot, Zoho และ Kommo',
     title: 'ทดลองใช้ CRM โชว์รูมรถแบบโต้ตอบ',
     intro: 'ลองมอบหมายลีด ติดตามลูกค้า นัดทดลองขับ และดูสรุปรายเดือนด้วยข้อมูลตัวอย่าง เข้าใช้ได้ทันทีโดยไม่ต้องสมัคร',
     tools: 'เครื่องมือฟรีสำหรับโชว์รูมรถ', toolDescriptions: [
@@ -116,6 +142,8 @@ export const publicGrowthCopy = {
   },
   en: {
     demoNav: 'Interactive demo', demoCta: 'Try the interactive demo',
+    guidesLink: 'Read all Thailand dealership guides',
+    compareLink: 'Compare MCar Lead vs Excel, HubSpot, Zoho & Kommo',
     title: 'Interactive Dealership CRM Demo',
     intro: 'Assign leads, follow up, book test drives, and review a monthly statement with sample dealership data. No signup required.',
     tools: 'Free dealership tools', toolDescriptions: [
@@ -126,6 +154,8 @@ export const publicGrowthCopy = {
   },
   zh: {
     demoNav: '互动演示', demoCta: '试用互动演示',
+    guidesLink: '阅读泰国车行实战指南',
+    compareLink: '对比 MCar Lead 与 Excel、HubSpot、Zoho、Kommo',
     title: '汽车经销商 CRM 互动演示',
     intro: '用门店示例数据体验线索分配、客户跟进、试驾预约和月度对账，无需注册。',
     tools: '车行免费工具', toolDescriptions: [

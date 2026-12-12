@@ -4,9 +4,11 @@ import { useState } from 'react';
 import { ArrowRight, ChevronDown, Download, FileSpreadsheet, LockKeyhole, Smartphone, UsersRound } from 'lucide-react';
 import Brand from '../brand';
 import QuickInquiryWidget from '../quick-inquiry-widget';
+import { SeoToolGuideNote } from '../seo-tool-screen';
 import SiteFooter from '../site-footer';
 import { Language, useSiteLanguage } from '../site-shared';
 import { calculatorCopy } from '../../lib/calculator-copy';
+import { leadGuideStrip } from '../../lib/tool-guide-copy';
 import { buildLeadTrackerCsv, calculateLeadLoss, CALCULATOR_LIMITS, DEFAULT_CALCULATOR_INPUT, type CalculatorInput } from '../../lib/calculator-math';
 import type { Locale } from '../../lib/types';
 import '../public.css';
@@ -160,6 +162,7 @@ export default function CalculatorScreen({ initialLang }: { initialLang: Locale 
             </dl>
           </section>
         </div>
+        <SeoToolGuideNote id="calculator" lang={lang} strip={leadGuideStrip[lang]} />
         <div className="calculator-trial">
           <a className="site-button" href={pilotUrl}>{copy.ctaPrimary}<ArrowRight size={18} aria-hidden="true" /></a>
           <p>{copy.ctaNote}</p>

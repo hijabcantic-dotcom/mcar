@@ -7,6 +7,13 @@
 - Chinese EV dealerships and bilingual showrooms in Thailand (BYD, Deepal, GWM, MG, Aion) where owners/managers read Chinese or English while Thai sales staff work in Thai on mobile browsers.
 - Automotive sales teams that need fast, accurate Thailand flat-rate + 7% VAT monthly installment quote images for LINE.
 
+## Product Scope & Boundaries (What MCar Lead Is — and Is Not)
+- **Category:** Lead management, salesperson assignment, follow-up tracking, and test-drive scheduling CRM for car dealerships in Thailand.
+- **Inventory and DMS:** Dealerships use MCar Lead alongside their existing stock list or dealer management system (DMS) to track inbound buyer enquiries. Vehicle stock ledgers, VIN inventory accounting, workshop repair orders, and DMS or ERP bookkeeping are outside its scope.
+- **Pricing model:** Public calculators and templates are free forever ($0). The CRM has a dedicated 30-day showroom pilot at no cost and requires no credit card. Dealerships that continue after the pilot pay a custom subscription based on showroom team size and branch count.
+- **LINE integration:** Sales staff can paste customer messages manually. Managers can configure an optional LINE Official Account (LINE OA) webhook to receive new messages sent to the connected account. MCar Lead never automatically reads personal LINE chats, historical private messages, or Meta accounts.
+- **Data ownership and staff departures:** Each dealership owns its customer records in an isolated single-tenant workspace. Managers can export records, download business backups, and save monthly statements as CSV. Salespeople see only their assigned leads. When a salesperson leaves, managers can immediately revoke access and reassign active leads to other staff.
+
 ## Core Product Pages
 - [Homepage (Thai default)](https://mechanichead.com/): Overview of MCar Lead trilingual CRM workflow.
 - [Homepage (English)](https://mechanichead.com/?lang=en): English product overview.

@@ -27,6 +27,14 @@ function FreeTools({ lang }: { lang: Locale }) {
           </a>
         ))}
       </div>
+      <div className="site-tools-resources">
+        <a className="site-text-link" href={'/guides' + query}>
+          {copy.guidesLink}<ArrowRight size={15} aria-hidden="true" />
+        </a>
+        <a className="site-text-link" href={'/compare' + query}>
+          {copy.compareLink}<ArrowRight size={15} aria-hidden="true" />
+        </a>
+      </div>
     </section>
   );
 }

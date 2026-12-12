@@ -5,6 +5,7 @@ import { Printer } from 'lucide-react';
 import { buildPdpaNotice, pdpaCopy, type PdpaNoticeInput } from '../../lib/pdpa-template-copy';
 import type { Locale } from '../../lib/types';
 import { SeoToolCopyAction, SeoToolScreen } from '../seo-tool-screen';
+import { pdpaGuideStrip } from '../../lib/tool-guide-copy';
 import { useSiteLanguage } from '../site-shared';
 import '../pdpa-template.css';
 
@@ -27,6 +28,7 @@ export default function PdpaTemplateScreen({ initialLang }: { initialLang: Local
       onLanguageChange={change}
       copy={copy}
       utmSource="seo_pdpa"
+      guideStrip={pdpaGuideStrip[lang]}
     >
       <section className="calculator-inputs pdpa-fields-panel" aria-labelledby="pdpa-form-title">
         <h2 id="pdpa-form-title">{copy.formTitle}</h2>

@@ -8,6 +8,7 @@ import {
 import type { Locale } from '../../lib/types';
 import SeoToolNumber from '../seo-tool-number';
 import { SeoToolCopyAction, SeoToolScreen } from '../seo-tool-screen';
+import { transferGuideStrip } from '../../lib/tool-guide-copy';
 import { useSiteLanguage } from '../site-shared';
 
 const fields = ['appraisedValueThb', 'serviceFeeThb'] as const;
@@ -23,6 +24,7 @@ export default function TransferFeeScreen({ initialLang }: { initialLang: Locale
   return (
     <SeoToolScreen
       id="transfer-fee-calculator" lang={lang} onLanguageChange={change} copy={copy} utmSource="seo_transfer_fee"
+      guideStrip={transferGuideStrip[lang]}
       afterWorkspace={(
         <section className="calculator-inputs seo-tool-documents" aria-labelledby="transfer-documents-title">
           <h2 id="transfer-documents-title">{copy.documentsTitle}</h2>

@@ -177,6 +177,15 @@
   gap: 16px;
   margin-top: 24px;
 }
+.site-tools-resources {
+  margin-top: 24px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px 28px;
+  align-items: center;
+}
+.site-tools-resources .site-text-link { gap: 6px; font-size: 15px; font-weight: 500; }
+.site-tools-resources svg { flex: none; }
 .mcar-site .site-tool-card {
   display: grid; align-content: start; gap: 10px;
   padding: 24px; border: 1px solid var(--apple-border); border-radius: var(--r-card);

@@ -14,6 +14,7 @@ export type GuideBlock =
 
 export type GuideEntry = {
   slug: string;
+  coverImage: string;
   updatedAt: string;
   title: Localized;
   summary: Localized;
@@ -88,6 +89,7 @@ const satang = new Intl.NumberFormat('en', { minimumFractionDigits: 2, maximumFr
 export const guideEntries: readonly GuideEntry[] = [
   {
     slug: loanSlug,
+    coverImage: '/images/visuals/ev-finance-glass.jpg',
     category: l('สินเชื่อและภาษี', 'Financing & Tax', '车贷与税费'),
     cardSummary: l(
       'คำนวณค่างวดจากดอกเบี้ยคงที่และดูว่า VAT 7% มีผลอย่างไร',
@@ -153,6 +155,7 @@ export const guideEntries: readonly GuideEntry[] = [
   },
   {
     slug: transferSlug,
+    coverImage: '/images/visuals/guide-dlt-transfer.jpg',
     category: l('การโอนรถและกรมการขนส่ง', 'DLT & Transfer', '车辆过户'),
     cardSummary: l(
       'คำนวณค่าโอนรถมือสองและอากรแสตมป์ก่อนโอนที่กรมการขนส่ง',
@@ -210,6 +213,7 @@ export const guideEntries: readonly GuideEntry[] = [
   },
   {
     slug: pdpaSlug,
+    coverImage: '/images/visuals/guide-pdpa-shield.jpg',
     category: l('การปฏิบัติตาม PDPA', 'PDPA Compliance', 'PDPA 合规'),
     cardSummary: l(
       'เช็กลิสต์ PDPA สำหรับการเก็บข้อมูลลูกค้าและติดตามการขาย',
@@ -266,6 +270,7 @@ export const guideEntries: readonly GuideEntry[] = [
   },
   {
     slug: leadsSlug,
+    coverImage: '/images/visuals/showroom-glass.jpg',
     category: l('ขั้นตอนงานขาย', 'Sales Workflow', '销售流程'),
     cardSummary: l(
       'วางขั้นตอนรับลีดจาก LINE มอบหมายผู้ดูแล และติดตามลูกค้า',
@@ -337,6 +342,7 @@ export const guideEntries: readonly GuideEntry[] = [
   },
   {
     slug: marginSlug,
+    coverImage: '/images/visuals/guide-margin-bars.jpg',
     category: l('กำไรของเต็นท์รถ', 'Dealership Margin', '车行毛利'),
     cardSummary: l(
       'คำนวณกำไรขั้นต้นและจุดคุ้มทุนของรถมือสองจากต้นทุนจริง',
@@ -392,6 +398,7 @@ export const guideEntries: readonly GuideEntry[] = [
   },
   {
     slug: evSlug,
+    coverImage: '/images/visuals/guide-ev-lineup.jpg',
     category: l('ตลาดรถไฟฟ้า', 'EV Market', '电动车市场'),
     cardSummary: l(
       'เทียบค่างวดรถไฟฟ้าแบรนด์จีนหกรุ่นภายใต้เงื่อนไขเดียวกัน',

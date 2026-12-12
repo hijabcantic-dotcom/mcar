@@ -6,6 +6,7 @@ import QuickInquiryWidget from './quick-inquiry-widget';
 import Brand from './brand';
 import SiteFooter from './site-footer';
 import { Language } from './site-shared';
+import type { ToolGuideStrip } from '../lib/tool-guide-copy';
 import type { Locale } from '../lib/types';
 import './public.css';
 import './calculator.css';
@@ -29,7 +30,27 @@ type ToolCopy = {
   terms: string;
 };
 
-export function SeoToolScreen({ id, lang, onLanguageChange, copy, utmSource, currentPath, afterWorkspace, children }: {
+export function SeoToolGuideNote({ id, lang, strip }: { id: string; lang: Locale; strip: ToolGuideStrip }) {
+  const query = lang === 'th' ? '' : `?lang=${lang}`;
+  return (
+    <section className="seo-tool-guide-note" aria-labelledby={`${id}-guide-note`}>
+      <h2 id={`${id}-guide-note`}>{strip.heading}</h2>
+      <p>{strip.summary}</p>
+      <div className="seo-tool-guide-links">
+        <a className="site-text-link" href={strip.guideHref + query}>
+          {strip.guideLabel}<ArrowRight size={14} aria-hidden="true" />
+        </a>
+        {strip.compareHref && strip.compareLabel && (
+          <a className="site-text-link" href={strip.compareHref + query}>
+            {strip.compareLabel}<ArrowRight size={14} aria-hidden="true" />
+          </a>
+        )}
+      </div>
+    </section>
+  );
+}
+
+export function SeoToolScreen({ id, lang, onLanguageChange, copy, utmSource, currentPath, afterWorkspace, guideStrip, children }: {
   id: string;
   lang: Locale;
   onLanguageChange: (lang: Locale) => void;
@@ -37,6 +58,7 @@ export function SeoToolScreen({ id, lang, onLanguageChange, copy, utmSource, cur
   utmSource: string;
   currentPath?: string;
   afterWorkspace?: ReactNode;
+  guideStrip?: ToolGuideStrip;
   children: ReactNode;
 }) {
   const query = lang === 'th' ? '' : `?lang=${lang}`;
@@ -64,6 +86,7 @@ export function SeoToolScreen({ id, lang, onLanguageChange, copy, utmSource, cur
         </header>
         <div className="calculator-workspace">{children}</div>
         {afterWorkspace}
+        {guideStrip && <SeoToolGuideNote id={id} lang={lang} strip={guideStrip} />}
         <section className="calculator-trial seo-tool-cta" aria-labelledby={`${id}-cta`}>
           <div className="seo-tool-cta-copy">
             <h2 id={`${id}-cta`}>{copy.ctaTitle}</h2>

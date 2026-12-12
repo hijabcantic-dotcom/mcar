@@ -1,7 +1,7 @@
 import { ArrowLeft, ArrowRight, ChevronDown } from 'lucide-react';
 import type { ReactNode } from 'react';
 import {
-  evSlug, getGuideEntry, guideEntries, guidesHubCopy, leadsSlug, loanSlug, marginSlug, pdpaSlug, transferSlug,
+  getGuideEntry, guideEntries, guidesHubCopy,
   type GuideBlock, type GuideEntry,
 } from '../../lib/guides-data';
 import type { Locale } from '../../lib/types';
@@ -12,19 +12,6 @@ import { localizedGuideHref } from './guides-paths';
 import '../public.css';
 import '../editorial.css';
 import './guides.css';
-
-const guideCoverBySlug: Record<string, string> = {
-  [loanSlug]: '/images/visuals/ev-finance-glass.jpg',
-  [transferSlug]: '/images/visuals/guide-dlt-transfer.jpg',
-  [pdpaSlug]: '/images/visuals/guide-pdpa-shield.jpg',
-  [leadsSlug]: '/images/visuals/showroom-glass.jpg',
-  [marginSlug]: '/images/visuals/guide-margin-bars.jpg',
-  [evSlug]: '/images/visuals/guide-ev-lineup.jpg',
-};
-
-function guideCover(slug: string) {
-  return guideCoverBySlug[slug] ?? '/images/visuals/ev-finance-glass.jpg';
-}
 
 function GuidesLayout({ lang, currentPath, children }: { lang: Locale; currentPath: string; children: ReactNode }) {
   return (
@@ -69,7 +56,7 @@ export function GuidesHubScreen({ initialLang: lang }: { initialLang: Locale }) 
             <article key={entry.slug}>
               <a className="editorial-card guides-card" href={localizedGuideHref(`/guides/${entry.slug}`, lang)}>
                 <div className="guides-card-media">
-                  <img src={guideCover(entry.slug)} alt="" width={1440} height={810} decoding="async" loading="lazy" />
+                  <img src={entry.coverImage} alt="" width={1440} height={810} decoding="async" loading="lazy" />
                   <span className="editorial-tag">{entry.category[lang]}</span>
                 </div>
                 <div className="guides-card-copy">
@@ -149,7 +136,7 @@ export function GuideDetailScreen({ initialLang: lang, entry }: { initialLang: L
         <div className="editorial-body">
           <div className="guides-article">
             <figure className="guides-cover">
-              <img src={guideCover(entry.slug)} alt="" width={1440} height={810} decoding="async" />
+              <img src={entry.coverImage} alt="" width={1440} height={810} decoding="async" />
             </figure>
             <section className="guides-summary">
               <h2>{copy.summary}</h2>

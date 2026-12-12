@@ -20,11 +20,81 @@ async function main() {
 
     assert.match(pricing, /30-Day Showroom Pilot/i);
     assert.match(pricing, /https:\/\/mechanichead\.com\/pilot/);
+    assert.match(llms, /## Best For[\s\S]+?\n## Product Scope & Boundaries[^\n]+\n[\s\S]+?\n## Core Product Pages/);
+    assert.match(pricing, /^Last updated: 2026-12-12$/m);
+    assert.match(pricing, /^## Product Scope Clarification$/m);
+    for (const document of [llms, pricing]) {
+      assert.match(document, /DMS.*bookkeeping/i);
+      assert.match(document, /LINE Official Account \(LINE OA\) webhook/);
+      assert.match(document, /never automatically reads personal LINE chats/i);
+      assert.match(document, /dealership.*own(?:s|ership of).*customer records/i);
+      assert.match(document, /managers can export records/i);
+    }
     const contextPath = path.join(root, '.agents/product-marketing.md');
     if (fs.existsSync(contextPath)) {
       const contextDoc = fs.readFileSync(contextPath, 'utf8');
       assert.match(contextDoc, /Document version/);
       assert.match(contextDoc, /Verified Learnings Log/);
+    }
+  });
+
+  test('commercial offers, organization identity and collapsed FAQs agree on homepage and pilot', async () => {
+    const { SITE_ORIGIN, homeJsonLd, pilotJsonLd } = loadSource('lib/seo.ts');
+    const { default: HomePage } = loadSource('app/page.tsx');
+    const { default: PilotPage } = loadSource('app/pilot/page.tsx');
+    const { publicGrowthCopy, siteCopy } = loadSource('lib/site-copy.ts');
+    const { recruitmentCopy } = loadSource('lib/recruitment-copy.ts');
+    const logo = fs.readFileSync(path.join(root, 'public/apple-touch-icon.png'));
+    assert.deepEqual([logo.readUInt32BE(16), logo.readUInt32BE(20)], [180, 180]);
+    for (const lang of ['th', 'en', 'zh']) {
+      const query = lang === 'th' ? '' : `?lang=${lang}`;
+      for (const [jsonLd, Page, copy, expectedCount] of [
+        [homeJsonLd, HomePage, siteCopy[lang], 7],
+        [pilotJsonLd, PilotPage, recruitmentCopy[lang], 6],
+      ]) {
+        const graph = jsonLd(lang)['@graph'];
+        const { offers } = graph.find((node) => node['@type'] === 'SoftwareApplication');
+        assert.equal(offers['@type'], 'Offer');
+        assert.ok(!('price' in offers) && !('priceCurrency' in offers));
+        assert.equal(offers.url, `${SITE_ORIGIN}/pilot${query}`);
+        assert.match(offers.category, /30-day pilot.*custom dealership subscription/);
+        assert.deepEqual(offers.eligibleDuration, { '@type': 'QuantitativeValue', value: 30, unitCode: 'DAY' });
+
+        const organization = graph.find((node) => node['@type'] === 'Organization');
+        assert.equal(organization['@id'], `${SITE_ORIGIN}/#organization`);
+        assert.equal(organization.email, 'hello@mechanichead.com');
+        assert.deepEqual(organization.logo, {
+          '@type': 'ImageObject', url: `${SITE_ORIGIN}/apple-touch-icon.png`, width: 180, height: 180,
+        });
+        assert.deepEqual(organization.sameAs, [
+          'https://github.com/hijabcantic-dotcom/thai-car-loan-vat-calculator',
+          'https://www.saashub.com/mcar-lead',
+          'https://alternativeto.net/software/mcar-lead/',
+        ]);
+
+        const faq = graph.find((node) => node['@type'] === 'FAQPage');
+        assert.equal(faq.mainEntity.length, expectedCount);
+        assert.deepEqual(faq.mainEntity.map(({ name, acceptedAnswer }) => [name, acceptedAnswer.text]),
+          copy.faqQ.map((question, i) => [question, copy.faqA[i]]));
+        const page = await Page({ searchParams: Promise.resolve({ lang }) });
+        const html = renderScreen(() => page);
+        const rows = [...html.matchAll(/<details\b([^>]*)><summary>(.*?)<\/details>/gs)];
+        for (const { name } of faq.mainEntity) {
+          const row = rows.find(([, , content]) => content.startsWith(name));
+          assert.ok(row, name);
+          assert.doesNotMatch(row[1], /\bopen\b/);
+        }
+        if (Page === HomePage) {
+          const resources = html.match(/<div class="site-tools-resources">(.*?)<\/div>/s)[1];
+          assert.ok(resources.includes(`href="/guides${query}">${publicGrowthCopy[lang].guidesLink}`));
+          assert.ok(resources.includes(`href="/compare${query}">${publicGrowthCopy[lang].compareLink.replaceAll('&', '&amp;')}`));
+          const segmenter = new Intl.Segmenter(lang, { granularity: 'word' });
+          for (const answer of copy.faqA.slice(4)) {
+            const count = [...segmenter.segment(answer)].filter(({ isWordLike }) => isWordLike).length;
+            assert.ok(count >= 40 && count <= 60, `${lang} FAQ has ${count} words`);
+          }
+        }
+      }
     }
   });
 
@@ -82,6 +152,22 @@ async function main() {
     const faqRows = [...detail.matchAll(/<details\b([^>]*)>/g)];
     assert.equal(faqRows.length, entry.faqs.length);
     assert.ok(faqRows.every(([, attributes]) => !/\bopen\b/.test(attributes)));
+  });
+
+  test('every comparison publishes the showroom cover in Open Graph and WebPage JSON-LD', async () => {
+    const { default: Page, generateMetadata } = loadSource('app/compare/[slug]/page.tsx');
+    const { compareEntries } = loadSource('lib/compare-data.ts');
+    const image = { url: 'https://mechanichead.com/images/visuals/showroom-glass.jpg', width: 1440, height: 810 };
+    for (const entry of compareEntries) {
+      const props = { params: Promise.resolve({ slug: entry.slug }), searchParams: Promise.resolve({ lang: 'en' }) };
+      const metadata = await generateMetadata(props);
+      assert.deepEqual(metadata.openGraph.images, [{ ...image, alt: entry.title.en }]);
+      const page = await Page(props);
+      const html = renderScreen(() => page);
+      const schema = JSON.parse(html.match(/<script type="application\/ld\+json">(.*?)<\/script>/s)[1]);
+      const webPage = schema['@graph'].find((node) => node['@type'] === 'WebPage');
+      assert.deepEqual(webPage.primaryImageOfPage, { '@type': 'ImageObject', ...image });
+    }
   });
 }
 

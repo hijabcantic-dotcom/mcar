@@ -19,6 +19,24 @@ export const THAI_HOME_DESCRIPTION =
 
 const SITE_NAME = 'MCar Lead';
 const SCHEMA_CONTEXT = 'https://schema.org';
+export const siteOrganization = {
+  '@type': 'Organization',
+  '@id': `${SITE_ORIGIN}/#organization`,
+  name: SITE_NAME,
+  url: SITE_ORIGIN,
+  logo: { '@type': 'ImageObject', url: `${SITE_ORIGIN}/apple-touch-icon.png`, width: 180, height: 180 },
+};
+
+const organization = {
+  ...siteOrganization,
+  url: `${SITE_ORIGIN}/`,
+  email: 'hello@mechanichead.com',
+  sameAs: [
+    'https://github.com/hijabcantic-dotcom/thai-car-loan-vat-calculator',
+    'https://www.saashub.com/mcar-lead',
+    'https://alternativeto.net/software/mcar-lead/',
+  ],
+};
 const paths = {
   home: '/',
   pilot: '/pilot',
@@ -238,8 +256,8 @@ function softwareApplication(lang: Locale) {
       name: pageCopy.pilot[lang].title,
       description: `${pageCopy.pilot[lang].description} ${recruitmentCopy[lang].trial}`,
       url: pageUrl('pilot', lang),
-      price: '0',
-      priceCurrency: 'THB',
+      category: 'Free 30-day pilot; custom dealership subscription after trial',
+      eligibleDuration: { '@type': 'QuantitativeValue', value: 30, unitCode: 'DAY' },
       areaServed: 'TH',
     },
   };
@@ -247,24 +265,18 @@ function softwareApplication(lang: Locale) {
 
 export function homeJsonLd(lang: Locale) {
   const { faqQ, faqA } = siteCopy[lang];
-  const organizationId = `${SITE_ORIGIN}/#organization`;
 
   return {
     '@context': SCHEMA_CONTEXT,
     '@graph': [
-      {
-        '@type': 'Organization',
-        '@id': organizationId,
-        name: SITE_NAME,
-        url: pageUrl('home', 'th'),
-      },
+      organization,
       {
         '@type': 'WebSite',
         '@id': `${SITE_ORIGIN}/#website`,
         name: SITE_NAME,
         url: pageUrl('home', 'th'),
         inLanguage: siteLanguages,
-        publisher: { '@id': organizationId },
+        publisher: { '@id': organization['@id'] },
       },
       softwareApplication(lang),
       faqPage(faqQ.map((question, index) => ({ question, answer: faqA[index] })), lang),
@@ -278,6 +290,7 @@ export function pilotJsonLd(lang: Locale) {
     '@context': SCHEMA_CONTEXT,
     '@graph': [
       breadcrumbs('pilot', lang),
+      organization,
       softwareApplication(lang),
       faqPage(faqQ.map((question, index) => ({ question, answer: faqA[index] })), lang),
     ],

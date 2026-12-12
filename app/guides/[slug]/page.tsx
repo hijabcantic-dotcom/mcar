@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import JsonLd from '../../../components/json-ld';
 import { getGuideEntry, guideEntries, guidesHubCopy } from '../../../lib/guides-data';
-import { SITE_ORIGIN, resolveLang, type LocalizedPageProps } from '../../../lib/seo';
+import { SITE_ORIGIN, resolveLang, siteOrganization, type LocalizedPageProps } from '../../../lib/seo';
 import { guideAlternates, guideLanguageTags, localizedGuideHref } from '../guides-paths';
 import { GuideDetailScreen } from '../guides-screen';
 
@@ -30,6 +30,7 @@ export async function generateMetadata({ params, searchParams }: PageProps): Pro
       siteName: 'MCar Lead',
       type: 'article',
       modifiedTime: entry.updatedAt,
+      images: [{ url: `${SITE_ORIGIN}${entry.coverImage}`, width: 1440, height: 810, alt: title }],
     },
   };
 }
@@ -52,9 +53,12 @@ export default async function Page({ params, searchParams }: PageProps) {
         description: entry.summary[lang],
         url: pageUrl,
         mainEntityOfPage: pageUrl,
+        image: { '@type': 'ImageObject', url: `${SITE_ORIGIN}${entry.coverImage}`, width: 1440, height: 810 },
+        datePublished: entry.updatedAt,
         dateModified: entry.updatedAt,
         inLanguage: guideLanguageTags[lang],
         author: { '@type': 'Organization', name: 'MCar Lead', url: SITE_ORIGIN },
+        publisher: siteOrganization,
         ...(entry.references && { citation: entry.references.map(({ href }) => href) }),
       },
       {

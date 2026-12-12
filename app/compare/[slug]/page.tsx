@@ -8,6 +8,8 @@ import { CompareDetailScreen } from '../compare-screen';
 
 type PageProps = LocalizedPageProps & { params: Promise<{ slug: string }> };
 
+const coverImage = { url: `${SITE_ORIGIN}/images/visuals/showroom-glass.jpg`, width: 1440, height: 810 };
+
 export function generateStaticParams() {
   return compareEntries.map(({ slug }) => ({ slug }));
 }
@@ -40,6 +42,7 @@ export async function generateMetadata({ params, searchParams }: PageProps): Pro
       url: canonical,
       siteName: 'MCar Lead',
       type: 'article',
+      images: [{ ...coverImage, alt: entry.title[lang] }],
     },
   };
 }
@@ -61,6 +64,7 @@ export default async function Page({ params, searchParams }: PageProps) {
         name: entry.title[lang],
         description: entry.metaDescription[lang],
         url: pageUrl,
+        primaryImageOfPage: { '@type': 'ImageObject', ...coverImage },
         dateModified: entry.updatedAt,
       },
       {

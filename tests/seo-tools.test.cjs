@@ -4,6 +4,7 @@ const os = require('node:os');
 const path = require('node:path');
 const { after, test } = require('node:test');
 const ts = require('typescript');
+const { loadSource, renderScreen } = require('./render-screen.cjs');
 
 const out = fs.mkdtempSync(path.join(os.tmpdir(), 'mcar-seo-tools-'));
 after(() => fs.rmSync(out, { recursive: true, force: true }));
@@ -24,6 +25,58 @@ const { DEFAULT_LOAN_INPUT, calculateThaiCarLoan, buildLoanQuoteText } = require
 const { loanCalculatorCopy } = require(path.join(out, 'loan-calculator-copy'));
 const { buildPdpaNotice, pdpaCopy } = require(path.join(out, 'pdpa-template-copy'));
 const { buildPageMetadata, loanCalculatorJsonLd, pdpaTemplateJsonLd, SITE_ORIGIN } = require(path.join(out, 'seo'));
+
+test('all free public tools and the loan model pages retain their zero-baht WebApplication offers', () => {
+  const seo = loadSource('lib/seo.ts');
+  const { thaiCarModels } = loadSource('lib/thai-car-models.ts');
+  const schemas = [seo.calculatorJsonLd, seo.loanCalculatorJsonLd, seo.transferFeeCalculatorJsonLd,
+    seo.pdpaTemplateJsonLd, seo.marginCalculatorJsonLd, seo.scriptTemplatesJsonLd, seo.demoJsonLd];
+  for (const lang of ['th', 'en', 'zh']) {
+    const pages = [...schemas.map((jsonLd) => jsonLd(lang)), ...thaiCarModels.map((model) => seo.loanModelJsonLd(model, lang))];
+    for (const page of pages) {
+      const application = page['@graph'].find((node) => node['@type'] === 'WebApplication');
+      assert.deepEqual(application.offers, { '@type': 'Offer', price: '0', priceCurrency: 'THB' }, application.url);
+    }
+  }
+});
+
+test('tool methodology renders after each workspace and its supporting content, before the CTA', () => {
+  const loanFile = 'app/loan-calculator/loan-calculator-screen.tsx';
+  const { thaiCarModels } = loadSource('lib/thai-car-models.ts');
+  const loanGuide = '/guides/thai-used-car-loan-flat-rate-vat-7';
+  const evGuide = '/guides/thailand-chinese-ev-installment-comparison-2026';
+  const leadsGuide = '/guides/stop-losing-line-car-buyer-leads-bilingual-showroom';
+  const excelComparison = '/compare/excel-line-vs-mcar-lead';
+  const screens = [
+    [loanFile, [loanGuide, evGuide], {}, 'loan-embed-box'],
+    [loanFile, [loanGuide, evGuide], { model: thaiCarModels[0] }, 'loan-embed-box'],
+    ['app/transfer-fee-calculator/transfer-fee-screen.tsx', ['/guides/thailand-dlt-used-car-transfer-fee-stamp-duty'], {}, 'calculator-inputs seo-tool-documents'],
+    ['app/pdpa-template/pdpa-template-screen.tsx', ['/guides/thai-car-dealership-pdpa-compliance-checklist']],
+    ['app/margin-calculator/margin-calculator-screen.tsx', ['/guides/used-car-dealership-gross-margin-breakeven-thailand']],
+    ['app/script-templates/script-templates-screen.tsx', [leadsGuide, excelComparison]],
+    ['app/calculator/calculator-screen.tsx', [leadsGuide, excelComparison]],
+  ];
+
+  for (const [file, links, props, afterWorkspace] of screens) {
+    const { default: Screen } = loadSource(file);
+    for (const lang of ['th', 'en', 'zh']) {
+      const query = lang === 'th' ? '' : `?lang=${lang}`;
+      const html = renderScreen(Screen, { initialLang: lang, ...props });
+      const note = html.match(/<section class="seo-tool-guide-note"[^>]*>(.*?)<\/section>/s);
+      assert.ok(note, file);
+      const workspace = html.indexOf('class="calculator-workspace"');
+      assert.ok(workspace !== -1 && workspace < note.index, file);
+      if (afterWorkspace) {
+        const extra = html.indexOf(`class="${afterWorkspace}"`);
+        assert.ok(extra > workspace && extra < note.index, file);
+      }
+      assert.ok(html.indexOf('class="calculator-trial') > note.index, file);
+      assert.match(note[1], /<h2[^>]*>[^<]+<\/h2><p>[^<]+<\/p>/);
+      assert.deepEqual([...note[1].matchAll(/href="([^"]+)"/g)].map(([, href]) => href), links.map((href) => href + query));
+      if (file === loanFile && lang === 'en') assert.match(note[1], /principal.*annual flat rate.*nearest baht.*7% VAT/);
+    }
+  }
+});
 
 const defaultResult = {
   input: { carPriceThb: 550000, downPaymentPct: 10, termMonths: 72, annualFlatRatePct: 3.79, includeVat7: true },

@@ -12,6 +12,7 @@ import { SITE_ORIGIN } from '../../lib/seo';
 import { getThaiCarModel, relatedThaiCarModels, thaiCarModels, type ThaiCarModel } from '../../lib/thai-car-models';
 import type { Locale } from '../../lib/types';
 import { SeoToolCopyAction, SeoToolScreen } from '../seo-tool-screen';
+import { loanGuideStrip } from '../../lib/tool-guide-copy';
 import { useSiteLanguage } from '../site-shared';
 import '../loan-calculator.css';
 
@@ -277,6 +278,7 @@ export default function LoanCalculatorScreen({
       copy={copy}
       utmSource="seo_loan_calc"
       currentPath={currentPath}
+      guideStrip={loanGuideStrip[lang]}
       afterWorkspace={(
         <>
           {model && <p className="loan-model-note">{model.note[lang]}</p>}

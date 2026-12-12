@@ -1,6 +1,6 @@
 # Pricing — MCar Lead
 
-Last updated: 2026-12-11
+Last updated: 2026-12-12
 Canonical URL: https://mechanichead.com/pricing.md
 Apply for pilot: https://mechanichead.com/pilot?lang=en
 
@@ -30,4 +30,9 @@ Apply for pilot: https://mechanichead.com/pilot?lang=en
 ## Commercial Dealership Plan (Post-Pilot)
 - Price: Custom quote per showroom (contact hello@mechanichead.com or https://mechanichead.com/pilot?lang=en)
 - Billing model: Dedicated single-tenant showroom workspace (isolated database and subdomain) sized by dealership team and branch count
-- Data ownership: Dealership retains ownership of its customer records and can export data on termination (see https://mechanichead.com/terms?lang=en)
+- Data ownership: The dealership retains ownership of its customer records in its isolated workspace. Managers can export records during service and request an export before workspace closure (see https://mechanichead.com/terms?lang=en).
+
+## Product Scope Clarification
+MCar Lead CRM covers lead intake, salesperson assignment, follow-ups, and test-drive scheduling. Dealerships keep vehicle inventory, DMS bookkeeping, and other accounting in their existing systems.
+
+Staff can paste customer enquiry details manually. A manager can connect a LINE Official Account (LINE OA) webhook for incoming messages. MCar Lead never automatically reads personal LINE chats, private message history, or Meta accounts.

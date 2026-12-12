@@ -7,6 +7,7 @@ import {
 } from '../../lib/script-templates-copy';
 import type { Locale } from '../../lib/types';
 import { SeoToolCopyAction, SeoToolScreen } from '../seo-tool-screen';
+import { leadGuideStrip } from '../../lib/tool-guide-copy';
 import { useSiteLanguage } from '../site-shared';
 import '../script-templates.css';
 
@@ -18,7 +19,8 @@ export default function ScriptTemplatesScreen({ initialLang }: { initialLang: Lo
   const templates = scenario === 'all' ? scriptTemplates : scriptTemplates.filter((template) => template.scenario === scenario);
 
   return (
-    <SeoToolScreen id="script-templates" lang={lang} onLanguageChange={change} copy={copy} utmSource="seo_line_scripts">
+    <SeoToolScreen id="script-templates" lang={lang} onLanguageChange={change} copy={copy} utmSource="seo_line_scripts"
+      guideStrip={leadGuideStrip[lang]}>
       <section className="calculator-inputs" aria-labelledby="script-inputs-title">
         <h2 id="script-inputs-title">{copy.inputsTitle}</h2>
         <div className="script-fields">

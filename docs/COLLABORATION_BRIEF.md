@@ -14,12 +14,19 @@
 | **开发工程师（Engineering）** | **Codex CLI** | 严格按 Antigravity 的 Spec 编写代码、样式与自动化测试，保证 TypeScript 与单测通过 | 不擅自改产品方向、不擅自推 `main` 或操作生产服务器 |
 | **项目经理 + 营销负责人（PMO & Head of Marketing）** | **MUSE（缪斯）** | 1. **项目管理**：维护里程碑、优先级排期、任务拆解与交接清单、暴露阻塞点、推动周度复盘；<br>2. **营销与增长**：SEO / AI-SEO 选题与关键词策略、免费工具/对比页/指南的流量与转化策划、CRO 漏斗优化提案、内容日历、免费渠道分发方案与 GA4/GSC 归因复盘 | 不直接修改生产代码、不擅自改动视觉设计规范、不操作服务器；所有营销/产品提案交由 Antigravity（CEO/PM/Designer）评审拍板后再由 Codex 落地 |
 
-### 标准协作流（端到端闭环）
-1. **立项与规划（MUSE → Antigravity）**：MUSE 基于 GSC/GA4 数据与增长目标，提出营销选题、CRO 优化建议、排期与优先级清单。
-2. **拍板与设计（Antigravity）**：Antigravity 作为 CEO/PM/Designer 审核方案可行性，定产品范围、文案基调与 Apple HIG 视觉/交互 Spec。
+### 标准协作流（端到端闭环，零复制粘贴）
+> **共享异步通信目录（Git-Native Mailbox）**：Antigravity 与 MUSE 不再依赖老板手动转发长文本，所有提案、评审回执、数据复盘和排期统一通过本仓库的 `docs/collab/` 目录异步读写同步：
+> - `docs/collab/STATUS.md`：全团队实时任务状态与里程碑看板（MUSE 与 Antigravity 共同维护）。
+> - `docs/collab/proposals/YYYY-MM-DD-<topic>.md`：MUSE 提交完整提案、选题清单、文案草稿与排期表（**MUSE 可直接提交到 `docs/collab/` 目录，但不得修改 `app/`、`lib/`、`public/`、`tests/` 等生产代码目录**）。
+> - `docs/collab/reviews/YYYY-MM-DD-<topic>-review.md`：Antigravity（CEO+PM+Designer）读取提案后，在此写明评审裁决、Codex Spec 拆解与上线 Commit 回执。
+> - `docs/collab/reports/YYYY-MM-DD-<topic>.md`：MUSE 提交周度 GSC / GA4 数据复盘报告。
+> - GitHub Issues 仅作为轻量通知索引（指向 `docs/collab/` 下的具体文件），完整内容始终落盘在仓库中。
+
+1. **立项与规划（MUSE → `docs/collab/proposals/`）**：MUSE 基于 GSC/GA4 数据与增长目标，将完整提案与排期写入 `docs/collab/proposals/` 并更新 `docs/collab/STATUS.md` 后推送仓库。
+2. **拍板与设计（Antigravity → `docs/collab/reviews/`）**：Antigravity `git pull` 读取提案，给出评审结论、产品范围与 Apple HIG 视觉/交互 Spec。
 3. **开发实现（Codex）**：Antigravity 将明确 Spec 派发给 Codex 执行本地开发与单元测试。
-4. **终审与上线（Antigravity）**：Antigravity 逐项验收样式、文案、逻辑与浏览器实测截图，通过后合并 `main` 并部署至生产服务器。
-5. **数据复盘（MUSE）**：MUSE 跟踪上线后的 GSC 索引/曝光词、GA4 关键事件与漏斗转化，提出下一轮迭代议题。
+4. **终审与上线（Antigravity）**：Antigravity 逐项验收样式、文案、逻辑与浏览器实测，通过后合入 `main` 部署至生产服务器，并将上线回执写入 `docs/collab/reviews/`、更新 `docs/collab/STATUS.md` 推送仓库。
+5. **数据复盘（MUSE → `docs/collab/reports/`）**：MUSE `git pull` 读取最新回执与状态，跟踪上线后的 GSC/GA4 数据并输出下一轮提案。
 
 ---
 

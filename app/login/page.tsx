@@ -1,5 +1,23 @@
 import type { Metadata } from 'next';
 import AccountScreen from '../account-screen';
-export const dynamic='force-dynamic';
-export const metadata: Metadata = { robots: { index: false, follow: false } };
-export default async function Page({searchParams}:{searchParams:Promise<Record<string,string|string[]|undefined>>}){const q=await searchParams;return <AccountScreen mode="login" initialLang={q.lang==='zh'||q.lang==='en'?q.lang:'th'}/>;}
+import { resolveLang } from '../../lib/seo';
+import { siteCopy } from '../../lib/site-copy';
+
+export const dynamic = 'force-dynamic';
+
+type Props = {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+};
+
+export async function generateMetadata({ searchParams }: Props): Promise<Metadata> {
+  const lang = resolveLang((await searchParams).lang);
+  return {
+    title: siteCopy[lang].login,
+    robots: { index: false, follow: false },
+  };
+}
+
+export default async function Page({ searchParams }: Props) {
+  const lang = resolveLang((await searchParams).lang);
+  return <AccountScreen mode="login" initialLang={lang} />;
+}

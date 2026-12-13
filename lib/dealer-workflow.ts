@@ -43,6 +43,21 @@ export function leadMatchesFilter(lead:Lead,filter:LeadFilter,now:number){
  }
 }
 
+export function salesLeadTabs(leads:Lead[],now:number){
+ const today=thaiDay(now);
+ const all=[...leads].sort((a,b)=>
+  Number(dueFollowUp(b,now))-Number(dueFollowUp(a,now))||
+  Number(!!a.acceptedAt)-Number(!!b.acceptedAt)||
+  (a.nextFollowUpAt??Infinity)-(b.nextFollowUpAt??Infinity)||
+  a.createdAt-b.createdAt);
+ return {
+  todo:all.filter(l=>(openLead(l)&&(!l.acceptedAt||!hasFirstContact(l)))||
+    (canFollow(l)&&l.nextFollowUpAt!=null&&thaiDay(l.nextFollowUpAt)<=today)),
+  active:all.filter(l=>leadMatchesFilter(l,'active',now)),
+  all,
+ };
+}
+
 export function appointmentGroups(appointments:Appointment[],now:number){
  const today=thaiDay(now);
  const groups={today:[] as Appointment[],upcoming:[] as Appointment[],overdue:[] as Appointment[],history:[] as Appointment[]};
@@ -58,12 +73,17 @@ export function appointmentGroups(appointments:Appointment[],now:number){
  return groups;
 }
 
-export function canUndoArrival(lead:Lead,actor:Actor,now:number){
+export function undoableArrival(lead:Lead,now:number){
  const correction=lead.statusCorrection;
  const event=lead.activities.find(item=>item.id===correction?.activityId);
- return !actor.isTest&&actor.role==='sales'&&lead.owner===actor.employeeId&&!!lead.acceptedAt&&
-  lead.stage==='visited'&&correction?.to==='visited'&&event?.key==='arrived'&&event.values?.actorUserId===actor.userId&&
-  now>=event.at&&now-event.at<=5*60000;
+ if(lead.acceptedAt&&lead.stage==='visited'&&correction?.to==='visited'&&event?.key==='arrived'&&
+  now>=event.at&&now-event.at<=5*60000)return event;
+}
+
+export function canUndoArrival(lead:Lead,actor:Actor,now:number){
+ if(actor.isTest||actor.role!=='sales'||lead.owner!==actor.employeeId)return false;
+ const event=undoableArrival(lead,now);
+ return !!event&&event.values?.actorUserId===actor.userId;
 }
 
 const stageEvents:Record<string,string>={created:'new',accepted:'following',assigned:'assigned',booked:'scheduled',arrived:'visited',tested:'tested',ordered:'ordered',delivered:'delivered',lost:'lost'};

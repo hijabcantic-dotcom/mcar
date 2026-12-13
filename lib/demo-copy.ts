@@ -1,4 +1,6 @@
 import { publicGrowthCopy } from './site-copy';
+import { demoSalespeople, type DemoLead, type DemoSalesperson } from './demo-state';
+import type { Locale } from './types';
 
 export const demoCopy = {
   th: {
@@ -13,11 +15,12 @@ export const demoCopy = {
     add: 'เพิ่มลีดตัวอย่าง', name: 'ชื่อลูกค้า', model: 'รุ่นรถ', paste: 'วางข้อความแชตตัวอย่าง (ไม่บังคับ)',
     pasteHint: 'เช่น ชื่อ: นิดา และ รุ่นรถ: BYD ATTO 3 คนละบรรทัด',
     importChat: 'ดึงข้อมูลจากแชต', addButton: 'เพิ่มลีด', leads: 'ลีดในโชว์รูม', myLeads: 'ลีดของฉัน',
-    empty: 'ยังไม่มีลีดในมุมมองนี้', assign: 'มอบหมายให้', accept: 'รับลีด', contacted: 'บันทึกว่าติดต่อแล้ว',
+    empty: 'ยังไม่มีลีดในมุมมองนี้', assign: 'มอบหมายให้', accept: 'รับงาน', contacted: 'บันทึกว่าติดต่อแล้ว',
     note: 'บันทึกการติดตาม', saveNote: 'บันทึกโน้ต', driveTime: 'วันและเวลาทดลองขับ (เวลาไทย)',
     book: 'บันทึกนัดทดลองขับ', deliver: 'บันทึกว่าส่งมอบแล้ว', selectSales: 'เลือกพนักงานขาย',
     pilot: 'สมัครทดลองใช้ฟรี 30 วัน',
-    stages: { new: 'ใหม่', assigned: 'มอบหมายแล้ว', contacted: 'ติดต่อแล้ว', test_drive: 'นัดทดลองขับแล้ว', delivered: 'ส่งมอบแล้ว' },
+    tabTodo: 'ต้องทำ', tabActive: 'กำลังติดตาม', tabAll: 'ทั้งหมด', awaitingAcceptance: 'รอรับงาน',
+    stages: { new: 'ใหม่', assigned: 'กำลังติดตาม', contacted: 'ติดต่อแล้ว', test_drive: 'นัดทดลองขับแล้ว', delivered: 'ส่งมอบแล้ว' },
   },
   en: {
     ...publicGrowthCopy.en,
@@ -35,7 +38,8 @@ export const demoCopy = {
     note: 'Follow-up note', saveNote: 'Save note', driveTime: 'Test drive date and time (Thailand time)',
     book: 'Save test drive', deliver: 'Mark delivered', selectSales: 'Choose a salesperson',
     pilot: 'Apply for a free 30-day pilot',
-    stages: { new: 'New', assigned: 'Assigned', contacted: 'Contacted', test_drive: 'Test drive booked', delivered: 'Delivered' },
+    tabTodo: 'To do', tabActive: 'Active', tabAll: 'All', awaitingAcceptance: 'Awaiting acceptance',
+    stages: { new: 'New', assigned: 'Following up', contacted: 'Contacted', test_drive: 'Test drive booked', delivered: 'Delivered' },
   },
   zh: {
     ...publicGrowthCopy.zh,
@@ -49,11 +53,12 @@ export const demoCopy = {
     add: '添加示例线索', name: '客户姓名', model: '意向车型', paste: '粘贴示例聊天（选填）',
     pasteHint: '例如，分两行输入「姓名：小丽」和「车型：BYD ATTO 3」。',
     importChat: '从聊天填入资料', addButton: '添加线索', leads: '门店线索', myLeads: '我的线索',
-    empty: '此视图暂无线索。', assign: '分配给', accept: '接收线索', contacted: '标记已联系',
+    empty: '此视图暂无线索。', assign: '分配给', accept: '确认接单', contacted: '标记已联系',
     note: '跟进备注', saveNote: '保存备注', driveTime: '试驾日期与时间（泰国时间）',
     book: '保存试驾预约', deliver: '标记已交车', selectSales: '选择销售顾问',
     pilot: '申请 30 天免费试用',
-    stages: { new: '新线索', assigned: '已分配', contacted: '已联系', test_drive: '已约试驾', delivered: '已交车' },
+    tabTodo: '待处理', tabActive: '进行中', tabAll: '全部', awaitingAcceptance: '待接单',
+    stages: { new: '新线索', assigned: '跟进中', contacted: '已联系', test_drive: '已约试驾', delivered: '已交车' },
   },
 } as const;
 
@@ -62,3 +67,21 @@ export const demoAreaCopy: Record<keyof typeof demoCopy, Record<string, string>>
   en: {},
   zh: { Bangkok: '曼谷', Nonthaburi: '暖武里', 'Samut Prakan': '北榄', 'Pathum Thani': '巴吞他尼' },
 };
+
+const thaiSalespeople: Record<DemoSalesperson, string> = { mali: 'มะลิ', arun: 'อรุณ', somchai: 'สมชาย' };
+const thaiSampleNames = new Map([
+  ['sample-1', { original: 'Narin P.', localized: 'นรินทร์ พ.' }],
+  ['sample-2', { original: 'Pim S.', localized: 'พิม ส.' }],
+  ['sample-3', { original: 'Kanya T.', localized: 'กัญญา ท.' }],
+  ['sample-4', { original: 'Wichai K.', localized: 'วิชัย ก.' }],
+  ['sample-5', { original: 'Suda R.', localized: 'สุดา ร.' }],
+]);
+
+export function demoSalespersonLabel(lang: Locale, id: DemoSalesperson) {
+  return lang === 'th' ? thaiSalespeople[id] : demoSalespeople[id];
+}
+
+export function demoLeadName(lang: Locale, lead: Pick<DemoLead, 'id' | 'name'>) {
+  const sample = thaiSampleNames.get(lead.id);
+  return lang === 'th' && sample?.original === lead.name ? sample.localized : lead.name;
+}

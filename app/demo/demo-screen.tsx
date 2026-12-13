@@ -5,7 +5,7 @@ import { useEffect, useReducer, useRef, useState, type Dispatch } from 'react';
 import { ArrowRight, LayoutDashboard, RotateCcw, ShieldCheck, Smartphone } from 'lucide-react';
 import { captureAttribution, trackEvent } from '../../lib/analytics';
 import ReferralCard from '../referral-card';
-import { demoAreaCopy, demoCopy } from '../../lib/demo-copy';
+import { demoAreaCopy, demoCopy, demoLeadName, demoSalespersonLabel } from '../../lib/demo-copy';
 import {
   DEMO_STORAGE_KEY, createDemoState, demoMonth, demoMonthlyStatement, demoReducer, demoSalespeople,
   managerDemoKpis, parseDemoChat, restoreDemoState, visibleDemoLeads,
@@ -19,7 +19,9 @@ import './demo.css';
 
 type Copy = typeof demoCopy[Locale];
 type Send = Dispatch<Parameters<typeof demoReducer>[1]>;
-const people = Object.entries(demoSalespeople) as [DemoSalesperson, string][];
+const people = Object.keys(demoSalespeople) as DemoSalesperson[];
+const salesTabs = [['todo', 'tabTodo'], ['active', 'tabActive'], ['all', 'tabAll']] as const;
+type SalesTab = typeof salesTabs[number][0];
 
 function AddLead({ copy, send }: { copy: Copy; send: Send }) {
   const [name, setName] = useState('');
@@ -56,31 +58,39 @@ function SalesActions({ lead, copy, salesperson, send }: { lead: DemoLead; copy:
   const [note, setNote] = useState('');
   const action = { id: lead.id, salesperson };
   if (!lead.accepted) {
-    return <button className="site-button" type="button" onClick={() => send({ ...action, type: 'accept' })}>{copy.accept}</button>;
+    return <button className="site-button demo-primary-action" type="button" onClick={() => send({ ...action, type: 'accept' })}>{copy.accept}</button>;
   }
 
+  const bookingForm = (primary: boolean) => (
+    <form className="demo-inline" onSubmit={(event) => {
+      event.preventDefault();
+      const time = new FormData(event.currentTarget).get('testDrive');
+      if (typeof time === 'string') send({ ...action, type: 'book', time });
+    }}>
+      <label>{copy.driveTime}<input type="datetime-local" name="testDrive" defaultValue={lead.testDrive} required /></label>
+      <button className={primary ? 'site-button' : 'site-button site-button-secondary'} type="submit">{copy.book}</button>
+    </form>
+  );
+
   return (
-    <div className="demo-form">
-      {lead.stage === 'assigned' && <button className="site-button" type="button" onClick={() => send({ ...action, type: 'advance' })}>{copy.contacted}</button>}
-      <form className="demo-inline" onSubmit={(event) => {
-        event.preventDefault();
-        send({ ...action, type: 'note', note });
-        setNote('');
-      }}>
-        <label>{copy.note}<input value={note} onChange={(event) => setNote(event.target.value)} maxLength={1000} required /></label>
-        <button className="site-button site-button-secondary" type="submit" disabled={!note.trim()}>{copy.saveNote}</button>
-      </form>
-      {(lead.stage === 'contacted' || lead.stage === 'test_drive') && (
+    <div className="demo-sales-actions">
+      {lead.stage === 'assigned' && <button className="site-button demo-primary-action" type="button" onClick={() => send({ ...action, type: 'advance' })}>{copy.contacted}</button>}
+      {lead.stage === 'contacted' && bookingForm(true)}
+      {lead.stage === 'test_drive' && <button className="site-button demo-primary-action" type="button" onClick={() => send({ ...action, type: 'advance' })}>{copy.deliver}</button>}
+      <details className="demo-action-form">
+        <summary>{copy.note}</summary>
         <form className="demo-inline" onSubmit={(event) => {
           event.preventDefault();
-          const time = new FormData(event.currentTarget).get('testDrive');
-          if (typeof time === 'string') send({ ...action, type: 'book', time });
+          send({ ...action, type: 'note', note });
+          setNote('');
         }}>
-          <label>{copy.driveTime}<input type="datetime-local" name="testDrive" defaultValue={lead.testDrive} required /></label>
-          <button className="site-button site-button-secondary" type="submit">{copy.book}</button>
+          <label>{copy.note}<input value={note} onChange={(event) => setNote(event.target.value)} maxLength={1000} required /></label>
+          <button className="site-button site-button-secondary" type="submit" disabled={!note.trim()}>{copy.saveNote}</button>
         </form>
+      </details>
+      {lead.stage === 'test_drive' && (
+        <details className="demo-action-form"><summary>{copy.book}</summary>{bookingForm(false)}</details>
       )}
-      {lead.stage === 'test_drive' && <button className="site-button" type="button" onClick={() => send({ ...action, type: 'advance' })}>{copy.deliver}</button>}
     </div>
   );
 }
@@ -92,6 +102,7 @@ export default function DemoScreen({ initialLang, period }: { initialLang: Local
   const copy = demoCopy[lang];
   const [role, setRole] = useState<'manager' | 'sales'>('manager');
   const [salesperson, setSalesperson] = useState<DemoSalesperson>('mali');
+  const [salesTab, setSalesTab] = useState<SalesTab>('todo');
   const [formVersion, setFormVersion] = useState(0);
   const [saved, send] = useReducer((state: ReturnType<typeof createDemoState> | null, action: Parameters<Send>[0]) => {
     return demoReducer(state ?? createDemoState(period), action);
@@ -120,6 +131,12 @@ export default function DemoScreen({ initialLang, period }: { initialLang: Local
   }, [saved]);
 
   const leads = visibleDemoLeads(state, manager ? 'manager' : salesperson);
+  const salesLeads = {
+    todo: leads.filter(lead => !lead.accepted || lead.stage === 'assigned'),
+    active: leads.filter(lead => lead.accepted && lead.stage !== 'delivered'),
+    all: leads,
+  };
+  const visibleLeads = manager ? leads : salesLeads[salesTab];
   const kpis = managerDemoKpis(state);
   const statement = demoMonthlyStatement(state);
   const dateLocale = { th: 'th-TH', en: 'en-TH', zh: 'zh-CN' }[lang];
@@ -140,6 +157,7 @@ export default function DemoScreen({ initialLang, period }: { initialLang: Local
             setFormVersion((version) => version + 1);
             setRole('manager');
             setSalesperson('mali');
+            setSalesTab('todo');
           }}><RotateCcw size={16} aria-hidden="true" />{copy.reset}</button>
         </header>
         <div className="demo-controls">
@@ -153,38 +171,45 @@ export default function DemoScreen({ initialLang, period }: { initialLang: Local
           {Object.entries(kpis).map(([key, value]) => <div key={key}><dt>{copy[key as keyof typeof kpis]}</dt><dd>{value}</dd></div>)}
         </dl>}
         <div className={manager ? 'demo-workspace' : 'demo-workspace demo-sales'} key={formVersion}>
-          <section className="demo-panel demo-leads" aria-labelledby="demo-leads">
+          <section className={manager ? 'demo-panel demo-leads' : 'demo-leads'} aria-labelledby="demo-leads">
+            <h2 id="demo-leads">{manager ? copy.leads : copy.myLeads}</h2>
             {!manager && (
               <>
                 <label className="demo-sales-choice">{copy.salesperson}
                   <select value={salesperson} onChange={(event) => setSalesperson(event.target.value as DemoSalesperson)}>
-                    {people.map(([id, name]) => <option value={id} key={id}>{name}</option>)}
+                    {people.map(id => <option value={id} key={id}>{demoSalespersonLabel(lang, id)}</option>)}
                   </select>
                 </label>
                 <div className="demo-isolation"><ShieldCheck size={20} aria-hidden="true" />{copy.isolation}</div>
+                <div className="demo-sales-tabs" role="group" aria-label={copy.myLeads}>
+                  {salesTabs.map(([tab, label]) => <button key={tab} type="button" aria-pressed={salesTab === tab} onClick={() => setSalesTab(tab)}>
+                    {copy[label]}<span>{salesLeads[tab].length}</span>
+                  </button>)}
+                </div>
               </>
             )}
-            <h2 id="demo-leads">{manager ? copy.leads : copy.myLeads}</h2>
-            {leads.length === 0 && <p>{copy.empty}</p>}
-            {leads.map((lead) => (
-              <article className="demo-lead" key={lead.id}>
+            {visibleLeads.length === 0 && <p className={manager ? undefined : 'demo-empty'}>{copy.empty}</p>}
+            {visibleLeads.map((lead) => {
+              const awaiting = lead.stage === 'assigned' && !lead.accepted;
+              return <article className={manager ? 'demo-lead' : 'demo-lead-card'} key={lead.id}>
                 <div className="demo-lead-head">
-                  <div><h3>{lead.name}</h3><p>{[lead.model, demoAreaCopy[lang][lead.area] ?? lead.area].filter(Boolean).join(' · ')}</p></div>
-                  <span className="demo-stage" data-stage={lead.stage}>{copy.stages[lead.stage]}</span>
+                  <div><h3>{demoLeadName(lang, lead)}</h3><p>{[lead.model, demoAreaCopy[lang][lead.area] ?? lead.area].filter(Boolean).join(' · ')}</p></div>
+                  <span className="demo-stage" data-stage={awaiting ? 'awaiting' : lead.stage}>{awaiting ? copy.awaitingAcceptance : copy.stages[lead.stage]}</span>
                 </div>
+                {!manager && <SalesActions lead={lead} salesperson={salesperson} copy={copy} send={send} />}
                 {lead.testDrive && <p className="demo-time">{copy.booked} · <time dateTime={lead.testDrive + '+07:00'}>{dateTime.format(new Date(lead.testDrive + '+07:00'))}</time></p>}
                 {lead.notes.length > 0 && <details className="demo-notes"><summary>{copy.note} ({lead.notes.length})</summary><ul>{lead.notes.map((note, i) => <li key={i}>{note}</li>)}</ul></details>}
-                {manager ? (lead.salesperson
-                  ? <p className="demo-owner">{demoSalespeople[lead.salesperson]} · {lead.accepted ? copy.accepted : copy.pending}</p>
+                {manager && (lead.salesperson
+                  ? <p className="demo-owner">{demoSalespersonLabel(lang, lead.salesperson)} · {lead.accepted ? copy.accepted : copy.pending}</p>
                   : <label className="demo-assign">{copy.assign}
                     <select value="" onChange={(event) => send({ type: 'assign', id: lead.id, salesperson: event.target.value as DemoSalesperson })}>
                       <option value="" disabled>{copy.selectSales}</option>
-                      {people.map(([id, name]) => <option value={id} key={id}>{name}</option>)}
+                      {people.map(id => <option value={id} key={id}>{demoSalespersonLabel(lang, id)}</option>)}
                     </select>
                   </label>
-                ) : <SalesActions lead={lead} salesperson={salesperson} copy={copy} send={send} />}
-              </article>
-            ))}
+                )}
+              </article>;
+            })}
           </section>
           {manager && <aside className="demo-sidebar">
             <AddLead copy={copy} send={send} />

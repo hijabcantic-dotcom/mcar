@@ -19,7 +19,7 @@ type RecognitionProps = {
 
 const taskLinks = [
   ['accept', 'taskAccept', 'todo'],
-  ['follow', 'taskFollow', 'due'],
+  ['follow', 'taskFollow', 'todo'],
   ['drive', 'taskDrive', 'drive'],
 ] as const;
 
@@ -68,7 +68,7 @@ export function SalesDailyRingBanner({
   data: BusinessState;
   employeeId: string | null;
   salesName: string;
-  onNavigateTab: (tab: 'todo' | 'due' | 'drive') => void;
+  onNavigateTab: (tab: 'todo' | 'drive') => void;
   now: number;
 }) {
   const [expanded, setExpanded] = useState(false);
@@ -105,12 +105,8 @@ export function SalesDailyRingBanner({
         <span aria-hidden="true">{cleared ? <Check size={17}/> : `${ring.ringPct}%`}</span>
       </span>
       <div className="ring-summary-text">
+        <p className="ring-sales-name" title={salesName}>{salesName}</p>
         <h2 title={title}>{title}</h2>
-        <div className="ring-streak-line">
-          {live && <span className="ring-streak-pill">{live}</span>}
-          {(streak.streakDays > 0 || !live) &&
-            <span className={streak.streakDays ? 'ring-streak-pill' : 'ring-hint'}>{streakText}</span>}
-        </div>
       </div>
       <button type="button" className="ring-toggle" aria-label={expanded ? copy.collapseLabel : copy.expandLabel}
         aria-expanded={expanded} aria-controls={detailsId} onClick={() => setExpanded(!expanded)}>
@@ -118,6 +114,11 @@ export function SalesDailyRingBanner({
       </button>
     </div>
     <div className="ring-details" id={detailsId} hidden={!expanded}>
+      <div className="ring-streak-line">
+        {live && <span className="ring-streak-pill">{live}</span>}
+        {(streak.streakDays > 0 || !live) &&
+          <span className={streak.streakDays ? 'ring-streak-pill' : 'ring-hint'}>{streakText}</span>}
+      </div>
       <ul className="ring-tasks">
         {taskLinks.map(([key, label, tab]) => {
           const task = ring.tasks[key];

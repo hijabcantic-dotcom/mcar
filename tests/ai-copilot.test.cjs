@@ -382,7 +382,10 @@ test('copilot and follow-up form render their localized entry points without a b
   for (const lang of ['th', 'en', 'zh']) {
     const copy = aiCopy[lang];
     const props = { lang, lead: customer, onToast() {} };
-    assert.ok(renderScreen(LeadDraftPanel, { ...props, followDisabled: true, onUse() {} }).includes(copy.draftBtn));
+    const draft = renderScreen(LeadDraftPanel, { ...props, followDisabled: true, unacceptedHint: copy.acceptToFillHint, onUse() {} });
+    assert.ok(draft.includes(copy.draftBtn));
+    assert.ok(draft.includes(`<label class="ai-lang-field"><span>${copy.replyLangLabel}</span><select`));
+    assert.ok(!draft.includes(copy.acceptToFillHint));
     const noNotes = renderScreen(ManagerLeadSummary, props);
     assert.ok(noNotes.includes(copy.summaryEmpty));
     assert.ok(!noNotes.includes(copy.summaryBtn));

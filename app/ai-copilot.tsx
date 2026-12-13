@@ -73,8 +73,9 @@ function CopyButton({ copy, text, onCopied, onError }: {
   </button>;
 }
 
-export function LeadDraftPanel({ lead, lang, followDisabled, onUse, onToast }: {
-  lead: Lead; lang: Locale; followDisabled: boolean; onUse?: (note: string) => void; onToast: Notify;
+export function LeadDraftPanel({ lead, lang, followDisabled, onUse, unacceptedHint, onToast }: {
+  lead: Lead; lang: Locale; followDisabled: boolean; onUse?: (note: string) => void;
+  unacceptedHint?: string; onToast: Notify;
 }) {
   const copy = aiCopy[lang];
   const [targetLang, setTargetLang] = useState<Locale>('th');
@@ -96,12 +97,15 @@ export function LeadDraftPanel({ lead, lang, followDisabled, onUse, onToast }: {
       {result?.demoPreview && <span className="ai-meta">{copy.demoPreview}</span>}
     </div>
     <div className="ai-controls">
-      <select aria-label={copy.language} value={targetLang} disabled={busy} onChange={event => {
-        setTargetLang(event.target.value as Locale);
-        setResult(null);
-      }}>
-        <option value="th" lang="th">ไทย</option><option value="zh" lang="zh">中文</option><option value="en" lang="en">EN</option>
-      </select>
+      <label className="ai-lang-field">
+        <span>{copy.replyLangLabel}</span>
+        <select value={targetLang} disabled={busy} onChange={event => {
+          setTargetLang(event.target.value as Locale);
+          setResult(null);
+        }}>
+          <option value="th" lang="th">ไทย</option><option value="zh" lang="zh">中文</option><option value="en" lang="en">EN</option>
+        </select>
+      </label>
       {targetLang === 'th' && <div className="ai-segment" role="group" aria-label={copy.particle} lang="th">
         {([['khrap', 'ครับ'], ['kha', 'ค่ะ']] as const).map(([value, label]) => <button type="button" key={value}
           disabled={busy} aria-pressed={particle === value} onClick={() => chooseParticle(value)}>{label}</button>)}
@@ -124,6 +128,7 @@ export function LeadDraftPanel({ lead, lang, followDisabled, onUse, onToast }: {
         </div>
       </article>;
     })}
+    {unacceptedHint && !!result?.drafts.length && <p className="ai-meta">{unacceptedHint}</p>}
     {error && <p className="ai-meta" role="status">{error}</p>}
     <p className="ai-meta">{copy.privacyHint}</p>
   </section>;
@@ -190,7 +195,7 @@ export function ManagerDailyBriefCard({ lang, leads, onSelect }: {
     </div>
     {result ? <>
       <p className="ai-meta">
-        {copy.updated} <time dateTime={new Date(result.generatedAt).toISOString()}>{updated} ICT</time>
+        {copy.updated} <time dateTime={new Date(result.generatedAt).toISOString()}>{updated}{lang === 'en' ? ' ICT' : ''}</time>
         {result.demoPreview && <> · {copy.demoPreview}</>}
       </p>
       <p role="status">{result.healthy ? copy.briefHealthy : result.headline}</p>

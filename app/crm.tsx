@@ -1,6 +1,6 @@
 'use client';
 import React,{useEffect,useRef,useState} from 'react';
-import {LayoutDashboard,ContactRound,CalendarDays,ReceiptText,UsersRound,History,Inbox,Plus,Search,ArrowLeft,ArrowRight,RefreshCw,LogOut,Check,X,Download,Car,Clock3,ShieldCheck,Loader2,Copy,Settings,MoreHorizontal} from 'lucide-react';
+import {LayoutDashboard,ContactRound,CalendarDays,ReceiptText,UsersRound,History,Inbox,Plus,Search,ArrowLeft,ArrowRight,RefreshCw,LogOut,Check,X,Download,Car,Clock3,ShieldCheck,Loader2,Copy,Settings,MoreHorizontal,Pencil} from 'lucide-react';
 import Brand from './brand';
 import {SalesDailyRingBanner,ShowroomTop3Card} from './gamification-panel';
 import {LeadDraftPanel,ManagerLeadSummary,ManagerDailyBriefCard} from './ai-copilot';
@@ -15,7 +15,7 @@ import IntakePanel,{type IntakeRefresh} from './intake-panel';
 import CustomerCapture from './customer-capture';
 import {CustomerEditFields} from './customer-fields';
 import {dealerCopy} from '../lib/dealer-copy';
-import {appointmentGroups,assignableLead,businessMinutes,canFollow,canOrder,canUndoArrival,correctionTarget,hasFirstContact,leadMatchesFilter,openAppointment,openLead,statusHistory,type LeadFilter} from '../lib/dealer-workflow';
+import {appointmentGroups,assignableLead,businessMinutes,canFollow,canOrder,canUndoArrival,correctionTarget,leadMatchesFilter,openAppointment,openLead,salesLeadTabs,statusHistory,undoableArrival,type LeadFilter} from '../lib/dealer-workflow';
 import {StatusFollowUpFields} from './dealer-fields';
 import {workspaceCopy} from '../lib/workspace-copy';
 import {statementView} from '../lib/statement';
@@ -32,6 +32,7 @@ import {translate} from '../lib/i18n';
 import {ApiError,request,sendMutation,mutationScope,readPending,storePending,clearPending,needsSession,authenticatedPending,type PendingMutation} from '../lib/mutation-client';
 import type {Locale,SessionState,Lead,Appointment,Activity,Invoice} from '../lib/types';
 
+type SalesTab=keyof ReturnType<typeof salesLeadTabs>|'drive'|'intake';
 type Page='intake'|'overview'|'leads'|'appointments'|'billing'|'team'|'audit'|'settings'|'more';
 type ModalState={kind:string;id?:string;title?:string;action?:string;payload?:Record<string,unknown>;url?:string;requestId?:string;mail?:MailStatus;error?:string};
 type TeamData={members:{user_id:string;name:string;email:string;role:string;employee_id:string|null;active:number}[];invites:{id:string;name:string;email:string;employee_id:string;expires_at:number;used_by:string|null;revoked:number;mail_status:string|null;mail_code:string|null}[]};
@@ -43,7 +44,7 @@ function Pill({children,color=''}:{children:React.ReactNode;color?:string}){retu
 const nav:[Page,React.ElementType,string][]=[['overview',LayoutDashboard,'workspace'],['leads',ContactRound,'leads'],['intake',Inbox,'intake'],['appointments',CalendarDays,'appointments'],['billing',ReceiptText,'billing'],['team',UsersRound,'team'],['audit',History,'audit'],['settings',Settings,'settings']];
 const formErrors=new Set(['BAD_INPUT','CUSTOMER_FIELDS','CONTACT_INVALID','CONTACT_DUPLICATE','CONSENT_REQUIRED','CONSENT_EVIDENCE','NOTE_REQUIRED','REASON_REQUIRED','FUTURE_TIME','APPT_EXISTS','VERIFY_FIRST','PILOT_SETTINGS','OWN_LEAD','INVALID_STAGE','BAD_EMPLOYEE','PERIOD_CURRENT_ONLY']);
 export default function Crm(){
- const [session,setSession]=useState<SessionState|null>(null),[lang,setLang]=useState<Locale>('th'),[gate,setGate]=useState<string|null>(null),[booting,setBooting]=useState(true),[busy,setBusy]=useState(false),[page,setPage]=useState<Page>('overview'),[filter,setFilter]=useState<LeadFilter>('all'),[search,setSearch]=useState(''),[selected,setSelected]=useState<string|null>(null),[modal,setModal]=useState<ModalState|null>(null),[toast,setToast]=useState<string|null>(null),[team,setTeam]=useState<TeamData|null>(null),[mobileTab,setMobileTab]=useState('todo'),[salesSearch,setSalesSearch]=useState('');
+ const [session,setSession]=useState<SessionState|null>(null),[lang,setLang]=useState<Locale>('th'),[gate,setGate]=useState<string|null>(null),[booting,setBooting]=useState(true),[busy,setBusy]=useState(false),[page,setPage]=useState<Page>('overview'),[filter,setFilter]=useState<LeadFilter>('all'),[search,setSearch]=useState(''),[selected,setSelected]=useState<string|null>(null),[modal,setModal]=useState<ModalState|null>(null),[toast,setToast]=useState<string|null>(null),[team,setTeam]=useState<TeamData|null>(null),[mobileTab,setMobileTab]=useState<SalesTab>('todo'),[salesSearch,setSalesSearch]=useState('');
  const [statementMonth,setStatementMonth]=useState(''),[auditSearch,setAuditSearch]=useState('');
  const [refreshing,setRefreshing]=useState(false),[refreshTrigger,setRefreshTrigger]=useState<IntakeRefresh|null>(null),[signingOut,setSigningOut]=useState(false),[teamLoading,setTeamLoading]=useState(true);
  const refreshingRef=useRef(false);
@@ -97,7 +98,7 @@ export default function Crm(){
   }
  }
  const goPage=(next:Page)=>{setPage(next);setSelected(null);window.scrollTo({top:0});};
- const goSalesTab=(next:string)=>{setMobileTab(next);setSelected(null);window.scrollTo({top:0});};
+ const goSalesTab=(next:SalesTab)=>{setMobileTab(next);setSelected(null);window.scrollTo({top:0});};
  useEffect(()=>{
   let saved:string|null=null;try{saved=localStorage.getItem('siam-language');}catch{}
   const queryLang=new URLSearchParams(location.search).get('lang');
@@ -114,6 +115,7 @@ export default function Crm(){
  useEffect(()=>{document.documentElement.lang=lang==='zh'?'zh-CN':lang;},[lang]);
  const u=workspaceCopy[lang];
  const manager=session?.viewer.role==='manager';
+ const intakeVisible=!!session&&(manager?page==='intake':!session.viewer.isTest&&mobileTab==='intake'&&!selected);
  const pageTitle=(id:Page)=>id==='settings'?u.settings:id==='intake'?intakeCopy[lang].title:id==='more'?u.more:t(id==='overview'?'workspace':id);
  const currentTitle=!session||gate?t('loginTitle'):manager?pageTitle(page):t('leads');
  useEffect(()=>{
@@ -162,14 +164,14 @@ export default function Crm(){
   finally{if(id===teamSerial.current)setTeamLoading(false);}
  }
  useEffect(()=>{if(page!=='team'||session?.viewer.role!=='manager')return;loadTeam();const timer=setInterval(()=>{if(!busyRef.current&&!refreshingRef.current&&document.visibilityState==='visible')loadTeam();},12000);return()=>clearInterval(timer);},[page,session?.viewer.role,session?.revision]);
- useEffect(()=>{if(refreshTrigger&&(page!=='intake'||gate))refreshTrigger.complete(!gate);},[refreshTrigger,page,gate]);
+ useEffect(()=>{if(refreshTrigger&&(!intakeVisible||gate))refreshTrigger.complete(!gate);},[refreshTrigger,intakeVisible,gate]);
  async function refresh(){
   if(refreshingRef.current||busyRef.current)return;
   refreshingRef.current=true;setRefreshing(true);
   try{
    const requests=[load(true)];
-   if(page==='team')requests.push(loadTeam());
-   if(page==='intake')requests.push(new Promise<boolean>(complete=>setRefreshTrigger({complete})));
+   if(manager&&page==='team')requests.push(loadTeam());
+   if(intakeVisible)requests.push(new Promise<boolean>(complete=>setRefreshTrigger({complete})));
    const results=await Promise.all(requests);
    notify(results.every(Boolean)?'refreshed':'error.refreshFailed');
   }finally{refreshingRef.current=false;setRefreshing(false);setRefreshTrigger(null);}
@@ -184,6 +186,7 @@ export default function Crm(){
   return numbers.every(Number.isFinite)?numbers.map(money).join(' – '):value;
  }
  const date=(value:number|string,full=true)=>new Intl.DateTimeFormat(lang==='th'?'th-TH':lang==='zh'?'zh-CN':'en-GB',{timeZone:'Asia/Bangkok',...(full?{month:'short',day:'numeric'}:{}),hour:'2-digit',minute:'2-digit',hour12:false}).format(new Date(value));
+ const formatZone=(formatted:string)=>lang==='en'?`${formatted} ICT`:formatted;
  const correctionDate=(value:number)=>new Intl.DateTimeFormat(lang==='th'?'th-TH':lang==='zh'?'zh-CN':'en-GB',{timeZone:'Asia/Bangkok',dateStyle:'medium',timeStyle:'short',hourCycle:'h23'}).format(value);
  const defaultTime=()=>{const dt=new Date(Date.now()+3600000+7*3600000);return dt.toISOString().slice(0,16);};
  const fromThai=(s:FormDataEntryValue|null)=>String(s||'')+':00+07:00';
@@ -204,11 +207,18 @@ export default function Crm(){
  const onGamificationExported=()=>notify(gamificationCopy[lang].exportSuccess);
  const {viewer,data}=session;const ls=data.leads;const selectedLead=ls.find(l=>l.id===selected);const employee=(id:string|null)=>data.employees.find(e=>e.id===id);const name=(l:Lead)=>lang==='th'&&l.thai?l.thai:l.name;
  const employeeName=(id:string|null)=>{const e=employee(id);return e?(lang==='th'&&e.thai?e.thai:e.name):'';};
+ const salesDisplayName = employeeName(viewer.employeeId) || viewer.name;
+ const salesDisabled=busy||viewer.isTest;
+ const readOnlyTitle=viewer.isTest?u.noWrite:undefined;
  const sourceLabel=(l:Lead)=>l.intake?(intakeCopy[lang].channels as Record<string,string>)[l.intake.channel]||t(sourceKey(l.source)):t(sourceKey(l.source));
- const stagePill=(l:Lead)=> <Pill color={['visited','tested','delivered'].includes(l.stage)?'green':['new','assigned'].includes(l.stage)?'orange':l.stage==='lost'?'':'blue'}>{t('stage.'+l.stage)}</Pill>;
+ const stagePill=(l:Lead)=>{
+  const stage=l.stage==='assigned'&&l.acceptedAt?'following':l.stage;
+  return <Pill color={['visited','tested','delivered'].includes(stage)?'green':['new','assigned'].includes(stage)?'orange':stage==='lost'?'':'blue'}>{t('stage.'+stage)}</Pill>;
+ };
  const now=Date.now();
  const filtered=ls.filter(l=>matchesLead(l,search)&&leadMatchesFilter(l,filter,now));
  const overdue=(l:Lead)=>leadMatchesFilter(l,'first',now)||dueFollowUp(l,now);
+ const salesLeadDetails=(id:string)=>{setSelected(id);window.scrollTo({top:0});};
  const queues:LeadFilter[]=['unassigned','verify','first','due'];
  const filterName=(key:LeadFilter)=>key==='unassigned'||key==='verify'||key==='first'||key==='due'?d[key]:t(key);
  const showLeads=(key:LeadFilter='all')=>{setSearch('');setFilter(key);goPage('leads');};
@@ -223,11 +233,14 @@ export default function Crm(){
  const leadDraft=(lead:Lead)=>session.aiEnabled&&openLead(lead)&&<LeadDraftPanel
   key={JSON.stringify([mutationScope(session),lead.id,lang])} lead={lead} lang={lang}
   followDisabled={viewer.isTest||(!manager&&!lead.acceptedAt)||busy}
-  onUse={manager?undefined:note=>setModal({kind:'follow',id:lead.id,payload:{aiNote:note.slice(0,600)}})} onToast={notify}/>;
+  onUse={manager||viewer.isTest?undefined:note=>setModal({kind:'follow',id:lead.id,payload:{aiNote:note.slice(0,600)}})}
+  unacceptedHint={!manager&&!viewer.isTest&&!lead.acceptedAt?aiCopy[lang].acceptToFillHint:undefined} onToast={notify}/>;
  const orderImpact=(id:string|undefined)=>data.appointments.filter(a=>a.leadId===id&&openAppointment(a)).map(a=>({id:a.id,at:a.at,status:a.status}));
  const open=(kind:string,id?:string,draft?:Record<string,unknown>)=>setModal({kind,id,...(kind==='invite'?{requestId:crypto.randomUUID()}:{}),...(kind==='criticalOrder'?{payload:{appointments:orderImpact(id),draft}}:kind==='criticalDeliver'?{payload:{draft}}:{})});
  const correctStatus=(lead:Lead)=>setModal({kind:'correctStatus',id:lead.id,payload:{eventId:lead.statusCorrection?.activityId}});
- const arrivalCorrection=(lead:Lead)=>lead.statusCorrection&&lead.stage===lead.statusCorrection.to&&lead.activities.some(e=>e.id===lead.statusCorrection?.activityId&&e.key==='arrived')&&(manager||canUndoArrival(lead,viewer,Date.now()));
+ const arrivalCorrection=(lead:Lead)=>lead.statusCorrection&&lead.stage===lead.statusCorrection.to&&lead.activities.some(e=>e.id===lead.statusCorrection?.activityId&&e.key==='arrived')&&(manager||(viewer.isTest
+  ? lead.owner===viewer.employeeId&&typeof undoableArrival(lead,now)?.values?.actorUserId==='string'
+  : canUndoArrival(lead,viewer,now)));
  const highlight=(id:string)=>requestAnimationFrame(()=>requestAnimationFrame(()=>{
   const row=document.getElementById('activity-'+id);
   row?.scrollIntoView({block:'center'});
@@ -238,7 +251,7 @@ export default function Crm(){
   const correction=history.corrected.get(e.id),original=history.originals.get(e.id),previous=history.repeated.get(e.id);
   const choice=e.values?.followUp;
   return <>{correction&&<><Pill color="orange">{d.corrected}</Pill>{auditLink(d.viewCorrection,correction.id)}</>}{original&&auditLink(d.viewOriginal,original.id)}{previous&&<><Pill color="blue">{d.repeated}</Pill>{auditLink(d.viewPreviousCorrection,previous.id)}</>}
-   {(choice==='keep'||choice==='complete'||choice==='update')&&<div>{d[choice]}{e.values?.nextTask?' · '+e.values.nextTask:''}{e.values?.nextAt?' · '+date(Number(e.values.nextAt))+' ICT':''}</div>}
+   {(choice==='keep'||choice==='complete'||choice==='update')&&<div>{d[choice]}{e.values?.nextTask?' · '+e.values.nextTask:''}{e.values?.nextAt?' · '+formatZone(date(Number(e.values.nextAt))):''}</div>}
   </>;
  };
 
@@ -254,7 +267,7 @@ export default function Crm(){
   const history=statusHistory(l.activities);
   const effective=l.stage==='delivered'?l.activities.find(e=>e.key==='delivered'&&!history.corrected.has(e.id)):undefined;
   return <section className="phone-info"><h3>{t('history')}</h3>
-   {effective&&<p className="notice"><strong>{d.effectiveDelivery}</strong> · {date(effective.at)} ICT · {effective.actor}</p>}
+   {effective&&<p className="notice"><strong>{d.effectiveDelivery}</strong> · {formatZone(date(effective.at))} · {effective.actor}</p>}
    {l.activities.map(e=><div key={e.id} id={'activity-'+e.id} tabIndex={-1} className="activity">
     <small>{date(e.at)} · {e.actor}</small><div>{eventText(e,l)}</div>{statusEventDetails(e,history)}
     {e.changes&&<dl className="customer-change-list">{e.changes.map(change=><div key={change.field}><dt>{(u as Record<string,string>)[change.field]||change.field}</dt><dd>{change.before||'—'} → {change.after||'—'}</dd></div>)}</dl>}
@@ -262,11 +275,46 @@ export default function Crm(){
    </div>)}
   </section>;
  };
- const followSummary=(lead:Lead)=>canFollow(lead)&&(lead.nextTask||lead.nextFollowUpAt)?<section className="phone-info"><h3>{lead.postDeliveryFollowUp?d.followAfter:t('nextTask')}</h3>{lead.nextTask&&<div>{lead.nextTask}</div>}{lead.nextFollowUpAt&&<time>{date(lead.nextFollowUpAt)} · ICT</time>}</section>:null;
- const attention=(lead:Lead)=>leadMatchesFilter(lead,'first',now)?d.waiting+' '+Math.floor(businessMinutes(lead.createdAt,now))+' '+d.minutes:dueFollowUp(lead,now)?d.nextDue+' · '+date(lead.nextFollowUpAt!)+' ICT':'';
- const info=(l:Lead)=> <><section className="phone-info"><h3>{t('details')}</h3>{[[t('model'),l.model],[t('budget'),formatBudget(l.budget)],[t('purchaseWindow'),l.purchaseWindow?l.purchaseWindow+' '+t('days'):t('unknown')],[t('contact'),l.contact],[t('source'),sourceLabel(l)],[t('consent'),t(l.consent?'consentYes':'consentNo')],...(l.consentEvidence?[[pilotCopy[lang].evidence,l.consentEvidence]]:[]),[t('quality'),t('quality.'+l.quality)]].map(([label,value])=><div className="kv" key={label}><span>{label}</span><b>{value}</b></div>)}</section>{l.intake&&<section className="phone-info intake-source-detail"><h3>{intakeCopy[lang].rawNote}</h3>{l.contacts?.map(contact=><div className="kv" key={contact.kind}><span>{contact.kind==='lineUser'?lineCopy[lang].lineUser:intakeCopy[lang][contact.kind]}</span><b>{contact.kind==='phone'?<a href={'tel:'+contact.value.replace(/[^+0-9]/g,'')}>{contact.value}</a>:contact.kind==='email'?<a href={'mailto:'+encodeURIComponent(contact.value)}>{contact.value}</a>:contact.value}</b></div>)}{l.intake.campaign&&<div className="kv"><span>{intakeCopy[lang].campaign}</span><b>{l.intake.campaign}</b></div>}{l.intake.adId&&<div className="kv"><span>{intakeCopy[lang].adId}</span><b>{l.intake.adId}</b></div>}{l.intake.formId&&<div className="kv"><span>{intakeCopy[lang].formId}</span><b>{l.intake.formId}</b></div>}{l.intake.note&&<p>{l.intake.note}</p>}{l.intake.raw&&<pre>{l.intake.raw}</pre>}{l.contacts?.some(c=>c.kind==='lineUser')&&<LineConversation intakeId={l.intake.id} lang={lang}/>}</section>}</>;
- const contactActions=(l:Lead)=>{if(viewer.isTest)return null;const contacts=l.contacts?.length?l.contacts:l.contactKind?[{kind:l.contactKind,value:l.contact}]:[];return <div className="contact-actions">{contacts.filter(c=>c.kind==='phone'||c.kind==='email').map(c=><a className="btn" key={c.kind} href={c.kind==='phone'?'tel:'+c.value.replace(/[^+0-9]/g,''):'mailto:'+encodeURIComponent(c.value)}>{c.kind==='phone'?mobileCopy[lang].call:mobileCopy[lang].email}</a>)}</div>;};
- const salesButtons=(l:Lead)=>{if(viewer.isTest||!canFollow(l))return null;if(!l.acceptedAt)return <Button kind="primary wide-btn" disabled={busy} onClick={()=>act('accept',{id:l.id})}><Check className="icon"/>{t('acceptLead')}</Button>;if(l.stage==='delivered')return <Button kind="primary wide-btn" onClick={()=>open('follow',l.id)}>{d.followAfter}</Button>;const ap=data.appointments.find(a=>a.leadId===l.id&&['booked','arrived'].includes(a.status));return <div className="detail-actions"><Button kind="primary" onClick={()=>open('follow',l.id)}>{t('follow')}</Button>{!ap&&!['tested','ordered'].includes(l.stage)?<Button onClick={()=>open('book',l.id)}>{t('book')}</Button>:data.appointments.some(a=>a.leadId===l.id)?<Button onClick={()=>{goSalesTab('drive');}}>{t('viewAppointment')}</Button>:null}{ap?.status==='booked'&&<Button kind="soft wide" disabled={busy} onClick={()=>act('appt.arrive',{id:ap.id})}>{t('arrive')}</Button>}{ap?.status==='arrived'&&<Button kind="soft wide" disabled={busy} onClick={()=>open('criticalComplete',ap.id)}>{t('completeDrive')}</Button>}{arrivalCorrection(l)&&<Button onClick={()=>correctStatus(l)}>{d.undoArrival}</Button>}{l.stage==='ordered'?<Button kind="soft" disabled={busy} onClick={()=>open('criticalDeliver',l.id)}>{t('deliver')}</Button>:canOrder(l)?<Button kind="soft" disabled={busy} onClick={()=>open('criticalOrder',l.id)}>{t('order')}</Button>:null}<Button kind="text" onClick={()=>open('lost',l.id)}>{t('lost')}</Button></div>;};
+ const followSummary=(lead:Lead)=>canFollow(lead)&&(lead.nextTask||lead.nextFollowUpAt)?<section className="phone-info"><h3>{lead.postDeliveryFollowUp?d.followAfter:t('nextTask')}</h3>{lead.nextTask&&<div>{lead.nextTask}</div>}{lead.nextFollowUpAt&&<time>{formatZone(date(lead.nextFollowUpAt))}</time>}</section>:null;
+ const attention=(lead:Lead)=>leadMatchesFilter(lead,'first',now)?d.waiting+' '+Math.floor(businessMinutes(lead.createdAt,now))+' '+d.minutes:dueFollowUp(lead,now)?d.nextDue+' · '+formatZone(date(lead.nextFollowUpAt!)):'';
+ const info=(l:Lead)=> <><section className="phone-info"><h3>{t('details')}</h3>{[[u.leadId,l.id],[t('model'),l.model],[t('budget'),formatBudget(l.budget)],[t('purchaseWindow'),l.purchaseWindow?l.purchaseWindow+' '+t('days'):t('unknown')],[t('contact'),l.contact],[t('source'),sourceLabel(l)],[t('consent'),t(l.consent?'consentYes':'consentNo')],...(l.consentEvidence?[[pilotCopy[lang].evidence,l.consentEvidence]]:[]),[t('quality'),t('quality.'+l.quality)]].map(([label,value])=><div className="kv" key={label}><span>{label}</span><b>{value}</b></div>)}</section>{l.intake&&<section className="phone-info intake-source-detail"><h3>{intakeCopy[lang].rawNote}</h3>{l.contacts?.map(contact=><div className="kv" key={contact.kind}><span>{contact.kind==='lineUser'?lineCopy[lang].lineUser:intakeCopy[lang][contact.kind]}</span><b>{viewer.isTest?contact.value:contact.kind==='phone'?<a href={'tel:'+contact.value.replace(/[^+0-9]/g,'')}>{contact.value}</a>:contact.kind==='email'?<a href={'mailto:'+encodeURIComponent(contact.value)}>{contact.value}</a>:contact.value}</b></div>)}{l.intake.campaign&&<div className="kv"><span>{intakeCopy[lang].campaign}</span><b>{l.intake.campaign}</b></div>}{l.intake.adId&&<div className="kv"><span>{intakeCopy[lang].adId}</span><b>{l.intake.adId}</b></div>}{l.intake.formId&&<div className="kv"><span>{intakeCopy[lang].formId}</span><b>{l.intake.formId}</b></div>}{l.intake.note&&<p>{l.intake.note}</p>}{l.intake.raw&&<pre>{l.intake.raw}</pre>}{l.contacts?.some(c=>c.kind==='lineUser')&&<LineConversation intakeId={l.intake.id} lang={lang}/>}</section>}</>;
+ const contactActions=(l:Lead)=>{
+  const contacts=l.contacts?.length?l.contacts:l.contactKind?[{kind:l.contactKind,value:l.contact}]:[];
+  const actions=contacts.filter(c=>c.value&&(c.kind==='phone'||c.kind==='email'));
+  if(!actions.length)return null;
+  return <div className="contact-actions">{actions.map(c=>{
+   const label=c.kind==='phone'?mobileCopy[lang].call:mobileCopy[lang].email;
+   return viewer.isTest
+    ? <button type="button" className="btn" key={c.kind} disabled title={u.noWrite}>{label}</button>
+    : <a className="btn" key={c.kind} href={c.kind==='phone'?'tel:'+c.value.replace(/[^+0-9]/g,''):'mailto:'+encodeURIComponent(c.value)}>{label}</a>;
+  })}</div>;
+ };
+ const salesActionCard=(l:Lead)=>{
+  if(!canFollow(l))return null;
+  if(!l.acceptedAt)return <section className="sales-action-card">
+   <Button kind="primary wide-btn" disabled={salesDisabled} title={readOnlyTitle} onClick={()=>act('accept',{id:l.id})}><Check className="icon"/>{t('acceptLead')}</Button>
+  </section>;
+
+  const appointments=data.appointments.filter(a=>a.leadId===l.id);
+  const ap=appointments.find(openAppointment);
+  const stageActions:{label:string;run:()=>void;readOnly?:boolean}[]=[];
+  if(l.stage!=='delivered'){
+   if(!ap&&!['tested','ordered'].includes(l.stage))stageActions.push({label:t('book'),run:()=>open('book',l.id)});
+   else if(appointments.length)stageActions.push({label:t('viewAppointment'),run:()=>goSalesTab('drive'),readOnly:true});
+   if(ap?.status==='booked')stageActions.push({label:t('arrive'),run:()=>act('appt.arrive',{id:ap.id})});
+   if(ap?.status==='arrived')stageActions.push({label:t('completeDrive'),run:()=>open('criticalComplete',ap.id)});
+   if(arrivalCorrection(l))stageActions.push({label:d.undoArrival,run:()=>correctStatus(l)});
+   if(l.stage==='ordered')stageActions.push({label:t('deliver'),run:()=>open('criticalDeliver',l.id)});
+   else if(canOrder(l))stageActions.push({label:t('order'),run:()=>open('criticalOrder',l.id)});
+  }
+  return <section className="sales-action-card">
+   <Button kind="primary wide-btn" disabled={salesDisabled} title={readOnlyTitle} onClick={()=>open('follow',l.id)}>{l.stage==='delivered'?d.followAfter:t('follow')}</Button>
+   {!!stageActions.length&&<div className="sales-stage-actions">{stageActions.map(({label,run,readOnly})=>
+    <Button key={label} disabled={readOnly?busy:salesDisabled} title={readOnly?undefined:readOnlyTitle} onClick={run}>{label}</Button>
+   )}</div>}
+   {contactActions(l)}
+  </section>;
+ };
  const leadTable=(items:Lead[],compact=false,reset?:()=>void)=> <><div className="manager-lead-cards">{items.map(l=><article className="manager-lead-card" key={l.id}><button className="lead-card-open" onClick={()=>setSelected(l.id)}><div className="flex-between"><strong>{name(l)}</strong>{stagePill(l)}</div><p>{l.model}</p><div className="flex-between"><span>{employee(l.owner)?(lang==='th'&&employee(l.owner)?.thai?employee(l.owner)?.thai:employee(l.owner)?.name):t('noOwner')}</span><span>{sourceLabel(l)}</span></div>{attention(l)&&<div className="due-label">{attention(l)}</div>}</button><div className="lead-card-actions"><Button kind="soft" disabled={busy||!assignableLead(l)} onClick={()=>open('assign',l.id)}>{t(l.owner?'reassign':'assign')}</Button><Button kind="text" onClick={()=>setSelected(l.id)}>{t('details')}</Button>{leadMatchesFilter(l,'verify',now)&&<Button kind="text" onClick={()=>open('verify',l.id)}>{t('verify')}</Button>}</div></article>)}</div><div className="table-wrap manager-lead-table"><table><thead><tr><th>{t('customer')}</th><th>{t('model')}</th><th>{t('stage')}</th><th>{t('owner')}</th>{!compact&&<th>{t('quality')}</th>}<th>{t('actions')}</th></tr></thead><tbody>{items.map(l=><tr key={l.id} data-testid={'lead-'+l.id}><td><button type="button" className="customer customer-open" onClick={()=>setSelected(l.id)}><span className="avatar" aria-hidden="true">{name(l)[0]}</span><span><b>{name(l)}</b><small>{l.id}</small></span></button></td><td><div>{l.model}</div><span className={'source '+l.source}><i/>{sourceLabel(l)}</span></td><td>{stagePill(l)}{attention(l)&&<div className="due-label">{attention(l)}</div>}</td><td>{(lang==='th'&&employee(l.owner)?.thai)||employee(l.owner)?.name||t('noOwner')}</td>{!compact&&<td>{t('quality.'+l.quality)}</td>}<td><div className="table-action">{!l.owner&&assignableLead(l)&&<Button kind="soft small" onClick={()=>open('assign',l.id)}>{t('assign')}</Button>}<Button kind="text small" onClick={()=>setSelected(l.id)}>{t('details')}</Button>{leadMatchesFilter(l,'verify',now)&&<Button kind="text small" onClick={()=>open('verify',l.id)}>{t('verify')}</Button>}{l.owner&&!compact&&assignableLead(l)&&<Button kind="text small" onClick={()=>open('assign',l.id)}>{t('reassign')}</Button>}</div></td></tr>)}</tbody></table></div>{!items.length&&<div className="empty"><p>{t('noLeads')}</p>{reset&&<Button kind="soft small" onClick={reset}>{u.resetFilters}</Button>}</div>}</>;
  const stat=(label:string,value:React.ReactNode,Icon:React.ElementType,warn=false,onClick?:()=>void)=>{
   const content=<><div className="stat-top">{label}<span className="stat-icon"><Icon className="icon"/></span></div><div className="stat-value mono">{value}</div></>;
@@ -279,7 +327,30 @@ export default function Crm(){
   {stat(mobileCopy[lang].todayCount,todayActive.length,CalendarDays,false,()=>goPage('appointments'))}
  </div>;
  const head=(title:string,actions?:React.ReactNode)=> <div className="page-heading"><h1>{title}</h1><div className="page-actions">{actions}</div></div>;
- const appointmentCard=(a:Appointment,past=false)=>{const l=ls.find(l=>l.id===a.leadId);if(!l)return null;const owner=employeeName(l.owner);return <article className="appointment-card" key={a.id} data-testid={'appointment-'+l.id}><div className="flex-between"><span className="time mono">{date(a.at,false)}</span><Pill color={a.status==='completed'?'green':a.status==='cancelled'?'':'blue'}>{t('appt.'+a.status)}</Pill></div><div className="muted appointment-date">{date(a.at)} · ICT</div><button className="appointment-customer" onClick={()=>setSelected(l.id)}>{name(l)}<ArrowRight size={16}/></button><p>{l.model}{owner&&' · '+owner}</p>{a.note&&<p>{a.note}</p>}{past&&<p className="due-label">{a.status==='booked'?d.awaitCheckIn:d.awaitCompletion}</p>}{contactActions(l)}<div className="actions"><Button kind="text small" onClick={()=>setSelected(l.id)}>{t('details')}</Button>{!viewer.isTest&&(a.status==='booked'?<><Button kind="primary small" disabled={busy} onClick={()=>act('appt.arrive',{id:a.id})}>{t('arrive')}</Button><Button kind="small" onClick={()=>open('reschedule',a.id)}>{t('reschedule')}</Button><Button kind="text small" onClick={()=>open('cancelDrive',a.id)}>{t('cancel')}</Button></>:a.status==='arrived'?<Button kind="primary small" disabled={busy} onClick={()=>open('criticalComplete',a.id)}>{t('completeDrive')}</Button>:null)}{a.status==='arrived'&&arrivalCorrection(l)&&<Button kind="text small" onClick={()=>correctStatus(l)}>{d.undoArrival}</Button>}</div></article>;};
+ const appointmentCard=(a:Appointment,past=false)=>{
+  const l=ls.find(l=>l.id===a.leadId);
+  if(!l)return null;
+  const owner=employeeName(l.owner);
+  const selectCustomer=()=>manager?setSelected(l.id):salesLeadDetails(l.id);
+  return <article className="appointment-card" key={a.id} data-testid={'appointment-'+l.id}>
+   <div className="flex-between"><span className="time mono">{date(a.at,false)}</span><Pill color={a.status==='completed'?'green':a.status==='cancelled'?'':'blue'}>{t('appt.'+a.status)}</Pill></div>
+   <div className="muted appointment-date">{formatZone(date(a.at))}</div>
+   <button type="button" className="appointment-customer" onClick={selectCustomer}>{name(l)}<ArrowRight size={16}/></button>
+   <p>{l.model}{owner&&' · '+owner}</p>{a.note&&<p>{a.note}</p>}
+   {past&&<p className="due-label">{a.status==='booked'?d.awaitCheckIn:d.awaitCompletion}</p>}
+   {contactActions(l)}
+   <div className="actions">
+    <Button kind="text small" onClick={selectCustomer}>{t('details')}</Button>
+    {a.status==='booked'&&<>
+     <Button kind="primary small" disabled={salesDisabled} title={readOnlyTitle} onClick={()=>act('appt.arrive',{id:a.id})}>{t('arrive')}</Button>
+     <Button kind="small" disabled={salesDisabled} title={readOnlyTitle} onClick={()=>open('reschedule',a.id)}>{t('reschedule')}</Button>
+     <Button kind="text small" disabled={salesDisabled} title={readOnlyTitle} onClick={()=>open('cancelDrive',a.id)}>{t('cancel')}</Button>
+    </>}
+    {a.status==='arrived'&&<Button kind="primary small" disabled={salesDisabled} title={readOnlyTitle} onClick={()=>open('criticalComplete',a.id)}>{t('completeDrive')}</Button>}
+    {a.status==='arrived'&&arrivalCorrection(l)&&<Button kind="text small" disabled={salesDisabled} title={readOnlyTitle} onClick={()=>correctStatus(l)}>{d.undoArrival}</Button>}
+   </div>
+  </article>;
+ };
  const scheduleBody=()=> <div className="schedule-sections">
   <section><h2>{mobileCopy[lang].todayCount} · {todayActive.length}</h2>
    <p className="schedule-counts">{d.stillToHandle} {todayActive.filter(openAppointment).length}{!!todayActive.length&&<> · {t('appt.booked')} {todayActive.filter(a=>a.status==='booked').length} · {t('appt.arrived')} {todayActive.filter(a=>a.status==='arrived').length} · {t('appt.completed')} {todayActive.filter(a=>a.status==='completed').length}</>}</p>
@@ -333,10 +404,103 @@ export default function Crm(){
  const intake=()=> <IntakePanel session={session} lang={lang} refreshTrigger={refreshTrigger} onChanged={async()=>{await load(true);}} onToast={notify} onError={error} onSelect={id=>{if(manager)goPage('leads');else goSalesTab('all');setSelected(id);}}/>;
  const managerPage=()=>{const renderers={settings:settingsPage,more:morePage,intake,overview,leads:leadsPage,appointments:()=> <>{head(t('appointments'))}{scheduleBody()}</>,billing:billingPage,team:teamPage,audit:auditPage};return <div className="layout mvp-layout" lang={lang}><aside className="sidebar">{brand(false)}<nav className="nav">{nav.map(([id,Icon])=><button key={id} className={page===id?'active':''} title={pageTitle(id)} onClick={()=>goPage(id)}><Icon className="icon"/><span className="nav-text">{pageTitle(id)}</span>{!!navCounts[id]&&<span className="nav-count">{navCounts[id]}</span>}</button>)}</nav><div className="sidebar-bottom"><div className="profile"><span className="avatar manager">{viewer.name[0]}</span><div><b>{viewer.name}</b><small>{t('manager')}</small><small className="profile-email" title={viewer.email}>{viewer.email}</small></div></div></div></aside><div className="workspace"><header className="topbar"><div className="breadcrumb"><Brand/><b className="breadcrumb-page">{pageTitle(page)}</b></div><div className="row"><Pill color="orange">{data.sampleMode?t('sampleData'):pilotCopy[lang].live}</Pill>{langControl()}<Button kind="icon-only" title={t('refresh')} disabled={busy||refreshing} onClick={refresh}><RefreshCw className={'icon'+(refreshing?' spin':'')}/></Button>{signOut()}</div></header><nav className="manager-mobile-nav" aria-label={t('workspace')}>{([['overview',LayoutDashboard,t('workspace')],['leads',ContactRound,t('leads')],['appointments',CalendarDays,t('appointments')],['more',MoreHorizontal,u.more]] as const).map(([id,Icon,label])=><button key={id} className={page===id||(id==='more'&&!['overview','leads','appointments'].includes(page))?'active':''} onClick={()=>goPage(id)}><Icon size={20}/><span>{label}</span></button>)}</nav><main className="main">{renderers[page]()}</main></div></div>;};
  const salesPage=()=>{
- const tabs=[['todo',t('toHandle')],['due',mobileCopy[lang].today],['active',t('active')],['all',t('all')]];
- const searchScope=tabs.find(([id])=>id===mobileTab)?.[1]||t('all');
- const searchEmpty=d.searchEmpty.replace('{scope}',searchScope);
- const pending=ls.filter(l=>openLead(l)&&(!l.acceptedAt||!hasFirstContact(l))||dueFollowUp(l)),ongoing=ls.filter(l=>leadMatchesFilter(l,'active',now));const visible=(mobileTab==='todo'?pending:mobileTab==='all'?ls:mobileTab==='due'?ls.filter(l=>l.acceptedAt&&(openLead(l)&&l.firstAttemptAt==null||canFollow(l)&&l.nextFollowUpAt!=null&&thaiDay(l.nextFollowUpAt)<=thaiDay(now))):ongoing).filter(l=>matchesLead(l,salesSearch)).sort((a,b)=>Number(dueFollowUp(b))-Number(dueFollowUp(a))||Number(!!a.acceptedAt)-Number(!!b.acceptedAt)||(a.nextFollowUpAt||Infinity)-(b.nextFollowUpAt||Infinity));return <div className="sales-live" lang={lang}><header className="sales-live-top"><Brand/><div className="row">{langControl()}{!viewer.isTest&&signOut()}</div></header>{viewer.isTest&&<div className="trial-bar"><span>{u.previewBanner} · {viewer.name}</span><Button kind="small" disabled={busy||!!pendingRef.current} onClick={exitTest}>{busy&&<Loader2 className="icon spin"/>}{t('exitTest')}</Button></div>}<div className="phone-screen">{selectedLead?<><header className="phone-header"><button className="phone-back" onClick={()=>setSelected(null)}><ArrowLeft className="icon"/>{t('back')}</button><div className="flex-between"><div><h2>{name(selectedLead)}</h2><span className="muted record-id">{selectedLead.id}</span></div>{stagePill(selectedLead)}</div></header><div className="phone-detail">{contactActions(selectedLead)}{!viewer.isTest&&<Button kind="small" onClick={()=>open('editCustomer',selectedLead.id)}>{u.editCustomer}</Button>}{leadDraft(selectedLead)}{salesButtons(selectedLead)}{followSummary(selectedLead)}{info(selectedLead)}{historyBlock(selectedLead)}</div></>:<><header className="sales-subbar"><h2>{viewer.name}</h2><Pill color="orange">{data.sampleMode?t('sampleData'):pilotCopy[lang].live}</Pill></header><div className="phone-metrics"><div className="phone-metric"><strong>{ls.filter(l=>leadMatchesFilter(l,'awaiting',now)).length}</strong><small>{t('awaiting')}</small></div><div className="phone-metric"><strong>{ongoing.length}</strong><small>{t('active')}</small></div><button className="phone-metric stat-link" onClick={()=>goSalesTab('drive')}><strong>{todayActive.length}</strong><small>{mobileCopy[lang].todayCount}</small></button></div><SalesDailyRingBanner data={data} employeeId={viewer.employeeId} recognition={session.recognition} lang={lang} workspaceName={session.workspace.name} salesName={viewer.name} onNavigateTab={goSalesTab} onExported={onGamificationExported} now={now}/><nav className="sales-main-nav" aria-label={u.work}><button className={!['drive','intake'].includes(mobileTab)?'active':''} onClick={()=>goSalesTab('todo')}>{u.work}</button><button className={mobileTab==='drive'?'active':''} onClick={()=>goSalesTab('drive')}>{u.schedule}</button>{!viewer.isTest&&<button className={mobileTab==='intake'?'active':''} onClick={()=>goSalesTab('intake')}>{u.intake}</button>}</nav>{!['intake','drive'].includes(mobileTab)&&<div className="phone-tabs">{tabs.map(([id,label])=><button className={mobileTab===id?'active':''} key={id} onClick={()=>goSalesTab(id)}>{label}</button>)}</div>}{!['intake','drive'].includes(mobileTab)&&<div className="sales-search"><Search size={18}/><input type="search" aria-label={mobileCopy[lang].search+' · '+searchScope} placeholder={mobileCopy[lang].search} value={salesSearch} onChange={e=>setSalesSearch(e.target.value)}/>{salesSearch&&clearSearch(()=>setSalesSearch(''))}</div>}<div className="phone-list">{mobileTab==='intake'?intake():mobileTab==='drive'?scheduleBody():<>{visible.map(l=><button key={l.id} className="phone-lead phone-lead-button" onClick={()=>setSelected(l.id)} data-testid={'mobile-'+l.id}><div className="flex-between"><div><h3>{name(l)}</h3><div className="muted record-id">{l.id}</div></div>{stagePill(l)}</div><div className="model"><Car className="icon"/>{l.model}</div><div className="flex-between"><span className={'source '+l.source}><i/>{sourceLabel(l)}</span>{overdue(l)&&<Pill color="orange">{t('due')}</Pill>}</div>{canFollow(l)&&l.nextFollowUpAt&&<div className={'follow-due '+(dueFollowUp(l)?'is-due':'')}>{mobileCopy[lang].reminder} · {date(l.nextFollowUpAt)}</div>}{canFollow(l)&&l.nextTask&&<div className="bottom"><span className="next">{l.nextTask}</span><ArrowRight className="icon"/></div>}</button>)}{!visible.length&&<div className="empty"><p>{salesSearch.trim()?searchEmpty:t('noLeads')}</p>{salesSearch.trim()&&mobileTab!=='all'&&<Button kind="soft" onClick={()=>goSalesTab('all')}>{d.searchAll}</Button>}</div>}</>}</div></>}</div></div>;};
+  const work=mobileTab!=='drive'&&mobileTab!=='intake';
+  const tabs=[['todo',t('toHandle')],['active',t('active')],['all',t('all')]] as const;
+  const lists=salesLeadTabs(ls,now);
+  const searchScope=tabs.find(([id])=>id===mobileTab)?.[1]||t('all');
+  const visible=work?lists[mobileTab].filter(l=>matchesLead(l,salesSearch)):[];
+  return <div className="sales-live" lang={lang}>
+   <div className="sales-sticky">
+    <header className="sales-live-top">
+     <div className="sales-live-top-inner">
+      <Brand/>
+      <div className="row">
+       {data.sampleMode&&<Pill color="orange">{t('sampleData')}</Pill>}
+       {langControl()}
+       <button type="button" className="btn text sales-refresh" title={t('refresh')} aria-label={t('refresh')} disabled={refreshing||busy} onClick={refresh}>
+        <RefreshCw className={refreshing?'icon spin':'icon'} aria-hidden="true"/>
+       </button>
+       {!viewer.isTest&&signOut()}
+      </div>
+     </div>
+    </header>
+    {viewer.isTest&&<div className="trial-bar"><div className="trial-bar-inner">
+     <span>{u.previewBanner} · {salesDisplayName}</span>
+     <Button kind="small" disabled={busy||!!pendingRef.current} onClick={exitTest}>{busy&&<Loader2 className="icon spin"/>}{t('exitTest')}</Button>
+    </div></div>}
+    {selectedLead&&<header className="phone-header"><div className="phone-header-inner">
+     <div className="phone-header-top">
+      <button type="button" className="phone-back" onClick={()=>setSelected(null)}><ArrowLeft className="icon"/>{t('back')}</button>
+      <div className="phone-header-actions">
+       {stagePill(selectedLead)}
+       <Button kind="small" disabled={salesDisabled} title={readOnlyTitle||u.editCustomer} onClick={()=>open('editCustomer',selectedLead.id)}>
+        <Pencil className="icon"/>{u.editCustomer}
+       </Button>
+      </div>
+     </div>
+     <h2>{name(selectedLead)}</h2>
+     <p className="phone-header-model">{selectedLead.model}</p>
+    </div></header>}
+   </div>
+   <main className="phone-screen">
+    {selectedLead?<div className="phone-detail">
+     {viewer.isTest&&<p className="notice">{u.noWrite}</p>}
+     {salesActionCard(selectedLead)}
+     {leadDraft(selectedLead)}
+     {followSummary(selectedLead)}
+     {info(selectedLead)}
+     {historyBlock(selectedLead)}
+     {openLead(selectedLead)&&selectedLead.acceptedAt&&<section className="sales-danger-zone">
+      <Button kind="danger wide-btn" disabled={salesDisabled} title={readOnlyTitle} onClick={()=>open('lost',selectedLead.id)}>{t('lost')}</Button>
+     </section>}
+    </div>:<>
+     <nav className="sales-main-nav" aria-label={u.work}>
+      <button type="button" className={work?'active':''} aria-pressed={work} onClick={()=>goSalesTab('todo')}>{u.work}</button>
+      <button type="button" className={mobileTab==='drive'?'active':''} aria-pressed={mobileTab==='drive'} onClick={()=>goSalesTab('drive')}>
+       {u.schedule}{todayActive.length>0&&<span className="phone-tab-count">{todayActive.length}</span>}
+      </button>
+      {!viewer.isTest&&<button type="button" className={mobileTab==='intake'?'active':''} aria-pressed={mobileTab==='intake'} onClick={()=>goSalesTab('intake')}>{u.intake}</button>}
+     </nav>
+     {work?<>
+      <SalesDailyRingBanner data={data} employeeId={viewer.employeeId} recognition={session.recognition} lang={lang} workspaceName={session.workspace.name} salesName={salesDisplayName} onNavigateTab={goSalesTab} onExported={onGamificationExported} now={now}/>
+      <div className="phone-tabs" role="group" aria-label={t('leads')}>
+       {tabs.map(([id,label])=><button type="button" className={mobileTab===id?'active':''} aria-pressed={mobileTab===id} key={id} onClick={()=>goSalesTab(id)}>
+        {label}<span className="phone-tab-count">{lists[id].length}</span>
+       </button>)}
+      </div>
+      <div className="sales-search">
+       <Search size={18} aria-hidden="true"/>
+       <input type="search" aria-label={mobileCopy[lang].search+' · '+searchScope} placeholder={mobileCopy[lang].search} value={salesSearch} onChange={e=>setSalesSearch(e.target.value)}/>
+       {salesSearch&&clearSearch(()=>setSalesSearch(''))}
+      </div>
+      <div className="phone-list">
+       {visible.map(l=>{
+        const due=overdue(l);
+        const followAt=canFollow(l)?l.nextFollowUpAt:null;
+        const nextTask=canFollow(l)?l.nextTask:null;
+        return <button type="button" key={l.id} className="phone-lead phone-lead-button" onClick={()=>salesLeadDetails(l.id)} data-testid={'mobile-'+l.id}>
+         <div className="phone-lead-row"><h3>{name(l)}</h3>{stagePill(l)}</div>
+         <div className="phone-lead-row">
+          <span className="model"><Car className="icon"/>{l.model}</span>
+          <span className={'source '+l.source}><i/>{sourceLabel(l)}</span>
+         </div>
+         {(due||followAt||nextTask)&&<div className="phone-lead-row phone-lead-next">
+          {due&&<Pill color="orange">{t('due')}</Pill>}
+          {followAt&&<time className="follow-due" dateTime={new Date(followAt).toISOString()}>{formatZone(date(followAt))}</time>}
+          {nextTask&&<><span className="next" title={nextTask}>{nextTask}</span><ArrowRight className="icon"/></>}
+         </div>}
+        </button>;
+       })}
+       {!visible.length&&<div className="empty">
+        <p>{salesSearch.trim()?d.searchEmpty.replace('{scope}',searchScope):t('noLeads')}</p>
+        {salesSearch.trim()&&mobileTab!=='all'&&<Button kind="soft" onClick={()=>goSalesTab('all')}>{d.searchAll}</Button>}
+       </div>}
+      </div>
+     </>:<div className="phone-list">{mobileTab==='drive'?scheduleBody():viewer.isTest?null:intake()}</div>}
+    </>}
+   </main>
+  </div>;
+ };
 
  async function sendInviteMail(id:string,resend:boolean,requestId?:string){
   if(busyRef.current)return false;busyRef.current=true;setBusy(true);
@@ -388,10 +552,10 @@ export default function Crm(){
   })||[];
   body=correction&&original?<><strong>{name(l)}</strong><p className="notice">{t('stage.'+correction.to)} → {t('stage.'+correction.from)}</p>
    <section className="notice correction-original"><strong>{original.key==='delivered'?d.deliveryRecord:d.correctionRecord}</strong>
-    <div>{original.key==='delivered'?t('deliver'):eventText(original,l)} · {correctionDate(original.at)} ICT · {original.actor}</div>
+    <div>{original.key==='delivered'?t('deliver'):eventText(original,l)} · {formatZone(correctionDate(original.at))} · {original.actor}</div>
     {original.note&&<div>{original.note}</div>}
    </section>
-   {restored.length?<div><p>{d.restoreThese}</p><ul>{restored.map(ap=><li key={ap.id}>{date(ap.at)} ICT · {t('appt.'+ap.restored)}</li>)}</ul></div>:<p>{d.noAppointmentsChange}</p>}
+   {restored.length?<div><p>{d.restoreThese}</p><ul>{restored.map(ap=><li key={ap.id}>{formatZone(date(ap.at))} · {t('appt.'+ap.restored)}</li>)}</ul></div>:<p>{d.noAppointmentsChange}</p>}
    <Field label={u.reason}><textarea name="reason" required maxLength={600}/></Field></>:<p role="alert">{t('error.CORRECTION_STALE')}</p>;
  }
  if(modal.kind.startsWith('critical')){
@@ -399,7 +563,7 @@ export default function Crm(){
   const action=modal.kind==='criticalOrder'?'order':modal.kind==='criticalDeliver'?'deliver':'completeDrive';
   const affected=action==='order'?(modal.payload?.appointments as ReturnType<typeof orderImpact>|undefined)||[]:action==='completeDrive'&&a?[a]:[];
   body=<><strong>{customer?name(customer):t('customer')}</strong><p className="notice">{t(action)}</p>
-   {affected.length?<div><p>{action==='order'?d.cancelThese:d.completeThis}</p><ul>{affected.map(ap=><li key={ap.id}>{date(ap.at)} ICT · {t('appt.'+ap.status)}</li>)}</ul></div>:<p>{d.noAppointmentsChange}</p>}
+   {affected.length?<div><p>{action==='order'?d.cancelThese:d.completeThis}</p><ul>{affected.map(ap=><li key={ap.id}>{formatZone(date(ap.at))} · {t('appt.'+ap.status)}</li>)}</ul></div>:<p>{d.noAppointmentsChange}</p>}
    {l&&<>{followSummary(l)}<StatusFollowUpFields lead={l} lang={lang} draft={modal.payload?.draft as Record<string,unknown>|undefined}/></>}
   </>;
  }
@@ -441,7 +605,7 @@ export default function Crm(){
    if(key==='employeeId'&&typeof value==='string')return employeeName(value)||raw;
    if(key==='at'||key==='nextAt'){
     const timestamp=typeof value==='number'?new Date(value).getTime():Date.parse(raw);
-    if(Number.isFinite(timestamp))return correctionDate(timestamp)+' ICT';
+    if(Number.isFinite(timestamp))return formatZone(correctionDate(timestamp));
    }
    if(key==='source')return t(sourceKey(raw));
    if(key==='result')return t(raw==='verify'?'verifyContact':raw);

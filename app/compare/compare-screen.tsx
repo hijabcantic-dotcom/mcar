@@ -10,12 +10,16 @@ import '../public.css';
 import '../editorial.css';
 import './compare.css';
 
+function formatBrandNoBreak(text: string) {
+  return text.replaceAll('MCar Lead', 'MCar\u00A0Lead');
+}
+
 function CompareCta({ lang }: { lang: Locale }) {
   const copy = compareHubCopy[lang];
   const query = lang === 'th' ? '' : `?lang=${lang}`;
   return (
     <section className="editorial-cta compare-cta">
-      <h2>{copy.ctaTitle}</h2>
+      <h2>{formatBrandNoBreak(copy.ctaTitle)}</h2>
       <p>{copy.ctaBody}</p>
       <div className="editorial-cta-actions">
         <a className="site-button" href={`/pilot${query}#preview`}>
@@ -40,7 +44,7 @@ export function CompareHubScreen({ initialLang }: { initialLang: Locale }) {
       <SiteHeader lang={lang} onChange={change} contentNav="compare" />
       <main id="main" className="editorial-page compare-page">
         <header className="editorial-hero editorial-hero-centered">
-          <h1>{copy.h1}</h1>
+          <h1>{formatBrandNoBreak(copy.h1)}</h1>
           <p className="editorial-intro">{copy.intro}</p>
         </header>
 
@@ -52,7 +56,7 @@ export function CompareHubScreen({ initialLang }: { initialLang: Locale }) {
             {compareEntries.map((entry) => (
               <a key={entry.slug} className="editorial-card" href={`/compare/${entry.slug}${query}`}>
                 <span className="editorial-tag">{entry.competitorName[lang]}</span>
-                <h2>{entry.h1[lang]}</h2>
+                <h2>{formatBrandNoBreak(entry.h1[lang])}</h2>
                 <p>{entry.cardSummary[lang]}</p>
                 <span className="editorial-card-cta">{copy.cardCta} <span aria-hidden="true">→</span></span>
               </a>
@@ -85,7 +89,7 @@ export function CompareDetailScreen({ initialLang, entry }: { initialLang: Local
                 <ArrowLeft size={15} aria-hidden="true" /> {copy.backToHub}
               </a>
             </nav>
-            <h1>{entry.h1[lang]}</h1>
+            <h1>{formatBrandNoBreak(entry.h1[lang])}</h1>
             <p className="compare-tldr">{entry.tldr[lang]}</p>
             <p className="editorial-updated">{copy.asOfLabel}: <time dateTime={entry.updatedAt}>{entry.updatedAt}</time></p>
           </header>
@@ -95,20 +99,20 @@ export function CompareDetailScreen({ initialLang, entry }: { initialLang: Local
               <img src="/images/visuals/showroom-glass.jpg" alt="" width={1440} height={810} decoding="async" />
             </figure>
             <div className="compare-table-wrap" role="region" aria-label={entry.h1[lang]} tabIndex={0}>
-              <table className="compare-table">
-                <thead>
-                  <tr>
-                    <th scope="col">{copy.tableFeature}</th>
-                    <th scope="col">{copy.tableMcar}</th>
-                    <th scope="col">{entry.competitorName[lang]}</th>
+              <table className="compare-table" role="table">
+                <thead role="rowgroup">
+                  <tr role="row">
+                    <th scope="col" role="columnheader">{copy.tableFeature}</th>
+                    <th scope="col" role="columnheader">{copy.tableMcar}</th>
+                    <th scope="col" role="columnheader">{entry.competitorName[lang]}</th>
                   </tr>
                 </thead>
-                <tbody>
+                <tbody role="rowgroup">
                   {entry.rows.map((row) => (
-                    <tr key={row.dimension.en}>
-                      <th scope="row">{row.dimension[lang]}</th>
-                      <td>{row.mcarLead[lang]}</td>
-                      <td>{row.alternative[lang]}</td>
+                    <tr key={row.dimension.en} role="row">
+                      <th scope="row" role="rowheader">{row.dimension[lang]}</th>
+                      <td role="cell" data-label={copy.tableMcar}>{row.mcarLead[lang]}</td>
+                      <td role="cell" data-label={entry.competitorName[lang]}>{row.alternative[lang]}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -117,13 +121,13 @@ export function CompareDetailScreen({ initialLang, entry }: { initialLang: Local
 
             <section className="compare-fit-grid">
               <div className="compare-fit-box compare-fit-mcar">
-                <h2>{copy.bestForMcar}</h2>
+                <h2>{formatBrandNoBreak(copy.bestForMcar)}</h2>
                 <ul>
                   {entry.chooseMcar[lang].map((point) => <li key={point}>{point}</li>)}
                 </ul>
               </div>
               <div className="compare-fit-box">
-                <h2>{copy.bestForAlt}</h2>
+                <h2>{formatBrandNoBreak(copy.bestForAlt)}</h2>
                 <ul>
                   {entry.chooseAlternative[lang].map((point) => <li key={point}>{point}</li>)}
                 </ul>
@@ -131,12 +135,12 @@ export function CompareDetailScreen({ initialLang, entry }: { initialLang: Local
             </section>
 
             <section className="compare-section">
-              <h2>{copy.migrationTitle}</h2>
+              <h2>{formatBrandNoBreak(copy.migrationTitle)}</h2>
               <p>{entry.migrationNote[lang]}</p>
             </section>
 
             <section className="compare-section">
-              <h2>{copy.faqTitle}</h2>
+              <h2>{formatBrandNoBreak(copy.faqTitle)}</h2>
               <div className="editorial-faq compare-faq">
                 {entry.faqs.map((faq) => (
                   <details key={faq.q.en}>
@@ -148,11 +152,11 @@ export function CompareDetailScreen({ initialLang, entry }: { initialLang: Local
             </section>
 
             <section className="compare-section">
-              <h2>{copy.relatedTitle}</h2>
+              <h2>{formatBrandNoBreak(copy.relatedTitle)}</h2>
               <div className="editorial-grid compare-related-grid">
                 {others.map((item) => (
                   <a key={item.slug} className="editorial-card" href={`/compare/${item.slug}${query}`}>
-                    <h3>{item.competitorName[lang]} vs MCar Lead</h3>
+                    <h3>{formatBrandNoBreak(`${item.competitorName[lang]} vs MCar Lead`)}</h3>
                     <span className="editorial-card-cta">{copy.cardCta} <span aria-hidden="true">→</span></span>
                   </a>
                 ))}

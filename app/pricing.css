@@ -1,5 +1,4 @@
 .pricing-page {
-  --editorial-width: 1080px;
   --pricing-card-padding: clamp(22px, 4vw, 38px);
   --pricing-section-gap: clamp(24px, 5vw, 52px);
   --pricing-link: #0066cc;
@@ -53,6 +52,24 @@
   box-shadow: var(--shadow-card);
 }
 
+.pricing-plans > .pricing-panel {
+  border: 0;
+}
+
+.pricing-plan {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  padding: var(--pricing-card-padding);
+  border: 1px solid transparent;
+  border-radius: inherit;
+}
+
+.pricing-plan:not(.pricing-glass) {
+  outline: 1px solid var(--apple-border);
+  outline-offset: -1px;
+}
+
 .pricing-wash {
   border: 0;
   background:
@@ -67,13 +84,6 @@
   -webkit-backdrop-filter: var(--glass-blur);
   backdrop-filter: var(--glass-blur);
   box-shadow: var(--shadow-glass);
-}
-
-.pricing-plan {
-  display: flex;
-  flex-direction: column;
-  height: 100%;
-  padding: var(--pricing-card-padding);
 }
 
 .pricing-plan-heading {

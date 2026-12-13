@@ -300,13 +300,16 @@ export const compareEntries: CompareEntry[] = [
     },
     chooseAlternative: {
       th: [
-        'เป็นกลุ่มดีลเลอร์ขนาดใหญ่ที่มีฝ่ายการตลาดและ IT เฉพาะทาง ต้องการเชื่อมต่อระบบ ERP, Email Automation และแคมเปญโฆษณาหลายแบรนด์ในแพลตฟอร์มเดียว',
+        'เป็นกลุ่มดีลเลอร์ขนาดใหญ่ที่มีฝ่ายการตลาดและ IT เฉพาะทาง',
+        'ต้องการเชื่อมระบบ ERP, Email Automation และแคมเปญโฆษณาหลายแบรนด์ในแพลตฟอร์มเดียว',
       ],
       en: [
-        'You are a large multi-brand dealer group with dedicated marketing ops staff needing deep email automation, ad attribution, and enterprise marketplace integrations.',
+        'Your company is a large multi-brand dealer group with dedicated marketing ops staff.',
+        'You need advanced email automation, ad attribution, and enterprise marketplace integrations.',
       ],
       zh: [
-        '你是拥有专职 IT 和数字营销团队的大型多品牌 4S 集团，需要打通复杂邮件营销自动化、广告平台归因与大型 ERP 生态。',
+        '你是大型多品牌 4S 集团，有专职 IT 和数字营销团队。',
+        '需要打通复杂的邮件营销自动化、广告平台归因和大型 ERP 生态。',
       ],
     },
     migrationNote: {
@@ -388,13 +391,16 @@ export const compareEntries: CompareEntry[] = [
     },
     chooseAlternative: {
       th: [
-        'บริษัทคุณใช้ชุดแอป Zoho (Books / Mail / Inventory) อยู่แล้ว และต้องการระบบที่เชื่อมต่อบัญชีกับงานขายหลายแผนกเข้าด้วยกัน',
+        'บริษัทใช้ชุดแอป Zoho (Books / Mail / Inventory) อยู่แล้ว',
+        'ต้องการเชื่อมงานบัญชีกับงานขายของหลายแผนก',
       ],
       en: [
-        'Your business already runs on Zoho Books/Inventory/Desk and you have an ops admin to customize modules across departments.',
+        'Your business already uses Zoho Books, Inventory, and Desk.',
+        'An operations administrator can customize modules across departments.',
       ],
       zh: [
-        '公司已经在使用 Zoho 财务/库存/工单全家桶，且有专职人员维护跨部门定制流程。',
+        '公司已经在使用 Zoho 的财务、库存和工单工具。',
+        '有专职人员维护跨部门定制流程。',
       ],
     },
     migrationNote: {
@@ -476,13 +482,16 @@ export const compareEntries: CompareEntry[] = [
     },
     chooseAlternative: {
       th: [
-        'ธุรกิจของคุณเน้นการตอบแชตอัตโนมัติปริมาณมากผ่าน WhatsApp, Instagram และ Facebook Messenger ด้วย Salesbot แบบครบวงจร',
+        'ธุรกิจของคุณเน้นตอบแชตปริมาณมากผ่าน WhatsApp, Instagram และ Facebook Messenger',
+        'ต้องการใช้ Salesbot แบบครบวงจรเพื่อตอบแชตอัตโนมัติ',
       ],
       en: [
-        'Your top priority is heavy automated chatbot flows across WhatsApp, Instagram DM, and Facebook Messenger in one unified inbox.',
+        'High-volume chatbot automation is your top priority.',
+        'You want one inbox for WhatsApp, Instagram DM, and Facebook Messenger.',
       ],
       zh: [
-        '你的核心诉求是把 WhatsApp、Instagram、FB Messenger 全部接入一套自动化 Salesbot 机器人回复。',
+        '需要接入 WhatsApp、Instagram 和 Facebook Messenger。',
+        '核心诉求是用同一套 Salesbot 自动回复这三个渠道的消息。',
       ],
     },
     migrationNote: {

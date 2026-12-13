@@ -386,8 +386,8 @@ export default function PilotRecruitment({initialLang, lineUrl, supportEmail, in
         <div className="site-nav-inner">
           <a href={'/?lang=' + lang} aria-label="MCar Lead"><Brand/></a>
           <div className="site-nav-actions">
-            <Language lang={lang} onChange={change}/>
             <a className="recruit-home-link" href={'/?lang=' + lang}>{c.home}</a>
+            <Language lang={lang} onChange={change}/>
             {!received && (
               <a className="site-button recruit-nav-cta" href="#application" onClick={event => jumpToApplication(event, 'header')}>
                 {c.mobileApply}

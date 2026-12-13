@@ -4,9 +4,9 @@
 
 .calculator .calculator-header,
 .calculator-shell {
-  width: min(100%, 1160px);
+  width: min(100%, var(--site-max));
   margin-inline: auto;
-  padding-inline: clamp(20px, 4vw, 44px);
+  padding-inline: var(--site-gutter);
 }
 
 .calculator .calculator-nav {
@@ -322,18 +322,33 @@
   }
 }
 
-@media (max-width: 540px) {
+@media (max-width: 640px) {
   .calculator .calculator-header {
-    flex-wrap: wrap;
-    gap: 4px;
-    padding-block: 9px;
+    flex-wrap: nowrap;
+    gap: 10px;
+    min-height: 64px;
   }
 
-  .calculator .calculator-nav {
-    width: 100%;
-    justify-content: space-between;
+  .calculator-header > a {
+    min-width: 0;
   }
 
+  .calculator .calculator-header .brand-identity {
+    max-width: 100%;
+  }
+
+  .calculator-nav > a:not(.site-nav-login) {
+    display: none;
+  }
+
+  .calculator-nav .site-nav-login {
+    padding: 6px 12px;
+    font-size: 13px;
+    white-space: nowrap;
+  }
+}
+
+@media (max-width: 540px) {
   .calculator-template {
     grid-template-columns: minmax(0, 1fr);
     gap: 12px;

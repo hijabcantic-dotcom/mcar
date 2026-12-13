@@ -5,6 +5,7 @@ import { useState } from 'react';
 import { formatThb, type PublicPlan } from '../../lib/pricing-config';
 import { pricingCopy } from '../../lib/pricing-copy';
 import type { Locale } from '../../lib/types';
+import QuickInquiryWidget from '../quick-inquiry-widget';
 import SiteFooter from '../site-footer';
 import { SiteHeader, useSiteLanguage } from '../site-shared';
 import '../public.css';
@@ -134,6 +135,7 @@ export default function PricingScreen({
         </div>
       </main>
       <SiteFooter lang={lang} currentPath="/pricing" supportEmail={supportEmail} lineUrl={lineUrl} />
+      <QuickInquiryWidget lang={lang} />
     </div>
   );
 }

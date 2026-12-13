@@ -1,12 +1,8 @@
-.compare-page {
-  --editorial-width: 1040px;
-}
-
 .compare-showcase {
   position: relative;
   width: 100%;
-  aspect-ratio: 21 / 8;
-  max-height: 280px;
+  aspect-ratio: 16 / 6.5;
+  max-height: 360px;
   margin: 0 0 24px;
   overflow: hidden;
   border: 1px solid var(--apple-border);
@@ -15,8 +11,8 @@
 }
 
 .compare-showcase-detail {
-  aspect-ratio: 24 / 7;
-  max-height: 210px;
+  aspect-ratio: 16 / 6;
+  max-height: 300px;
 }
 
 .compare-showcase img {
@@ -28,10 +24,10 @@
 }
 
 .compare-page .compare-tldr {
-  max-width: min(68ch, 720px);
+  max-width: 100%;
   margin-block: 24px 12px;
-  padding: clamp(18px, 3vw, 26px);
-  border: 1px solid var(--apple-border);
+  padding: clamp(20px, 3vw, 28px);
+  border: 1px solid rgba(0, 113, 227, 0.14);
   border-radius: var(--r-card);
   background: var(--apple-blue-soft);
   line-height: 1.75;
@@ -60,7 +56,7 @@
 }
 
 .compare-table :is(th, td) {
-  padding: 14px 18px;
+  padding: 14px clamp(10px, 1.6vw, 18px);
   border-bottom: 1px solid var(--apple-border);
   font-size: inherit;
   text-align: start;
@@ -78,7 +74,11 @@
 }
 
 .compare-table thead th:first-child {
-  width: 24%;
+  width: 27%;
+}
+
+.compare-table th[scope="row"] {
+  text-wrap: balance;
 }
 
 .compare-table thead th {
@@ -110,7 +110,7 @@
 }
 
 .compare-fit-mcar {
-  border-top: 2px solid #9acbff;
+  border-color: rgba(0, 113, 227, 0.24);
   background: var(--apple-bg);
 }
 
@@ -148,7 +148,7 @@
 }
 
 .compare-section > p {
-  max-width: min(68ch, 720px);
+  max-width: 100%;
   line-height: 1.75;
   color: var(--apple-ink-secondary);
 }
@@ -168,6 +168,83 @@
 }
 
 @media (width < 720px) {
+  .compare-showcase {
+    aspect-ratio: 16 / 9;
+    max-height: 240px;
+  }
+
+  .compare-showcase-detail {
+    max-height: 220px;
+  }
+
+  .compare-table-wrap {
+    overflow: visible;
+    border: 0;
+    background: transparent;
+    box-shadow: none;
+  }
+
+  .compare-table {
+    display: block;
+    min-width: 0;
+  }
+
+  .compare-table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .compare-table tbody {
+    display: grid;
+    gap: 12px;
+  }
+
+  .compare-table tbody tr {
+    display: grid;
+    gap: 4px;
+    min-width: 0;
+    padding: 16px;
+    border: 1px solid var(--apple-border);
+    border-radius: var(--r-card);
+    background: var(--apple-bg);
+    box-shadow: var(--shadow-card);
+  }
+
+  .compare-table tbody :is(th, td) {
+    min-width: 0;
+    padding: 10px 12px;
+    border: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .compare-table th[scope="row"] {
+    padding-bottom: 6px;
+    font-size: 16px;
+    font-weight: 600;
+  }
+
+  .compare-table td::before {
+    content: attr(data-label);
+    display: block;
+    margin-bottom: 4px;
+    color: var(--apple-ink-muted);
+    font-size: 12px;
+    font-weight: 600;
+  }
+
+  .compare-table td:nth-child(2) {
+    border-radius: var(--r-control);
+    background: var(--apple-blue-soft);
+  }
+
+  .compare-table td:nth-child(2)::before {
+    color: var(--apple-blue);
+  }
+
   .compare-fit-grid {
     grid-template-columns: minmax(0, 1fr);
     gap: 16px;

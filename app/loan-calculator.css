@@ -42,6 +42,10 @@
   max-width: 100%;
 }
 
+.loan-calculator .calculator-intro > p:last-child {
+  text-wrap: pretty;
+}
+
 .loan-calculator .calculator-shell :is(.calculator-inputs, .calculator-results) {
   padding: clamp(20px, 3vw, 28px);
 }
@@ -99,6 +103,17 @@
   background: var(--apple-bg);
   font-size: 16px;
   font-weight: 400;
+}
+
+.loan-calculator .seo-tool-actions .site-button {
+  flex: 1 1 auto;
+  gap: 8px;
+  padding: 10px 16px;
+  font-size: 14px;
+}
+
+.loan-calculator .seo-tool-actions .site-button svg {
+  flex: none;
 }
 
 .loan-calculator .seo-tool-actions .loan-download {

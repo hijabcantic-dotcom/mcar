@@ -56,7 +56,7 @@ async function fixture(t){
  process.env.CRM_PUBLIC_ORIGIN='https://mechanichead.com';
  fs.writeFileSync(path.join(out,'package.json'),'{"type":"module"}');
  fs.writeFileSync(path.join(out,'fixtures.js'),'export const getDatabase=()=>globalThis.__mcarRecruitmentTest.DB;');
- transpileLib(out,['server','client-network','account-auth','recruitment-server','inquiry-notify','pilot-funnel','analytics','referral','business','dealer-workflow','form-draft','customer-edit','intake-shared','intake-server','line-service','mail-service','mail-crypto','mail-template','pilot-backups','site-config']);
+ transpileLib(out,['server','client-network','account-auth','recruitment-server','inquiry-notify','pilot-funnel','analytics','referral','business','dealer-workflow','gamification','form-draft','customer-edit','intake-shared','intake-server','line-service','mail-service','mail-crypto','mail-template','pilot-backups','site-config']);
  globalThis.__mcarRecruitmentTest={DB:db};
  const {handle}=await import(path.join(out,'server.js'));
  const now=Date.now(),baseline=JSON.stringify({employees:[{id:'s1',name:'Sales',active:true}],leads:[{id:'original-lead'}],invoices:[{id:'original-invoice'}]});

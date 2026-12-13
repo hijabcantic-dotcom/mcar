@@ -11,4 +11,44 @@ export interface Appointment {id:string;leadId:string;at:string;status:'booked'|
 export interface Invoice {id:string;period:string;at:number;subscription:number;lines:{id:string;name:string;model:string;price:number}[];leadTotal:number;total:number;}
 export interface BusinessState {sampleMode:boolean;pricing?:{subscription:number;leadPrice:number;confirmed:boolean};employees:Employee[];leads:Lead[];appointments:Appointment[];invoices:Invoice[];audit:Activity[];}
 export interface Actor {userId:string;name:string;role:Role;employeeId:string|null;realRole:Role;isTest:boolean;}
-export interface SessionState {revision:number;workspace:{id:string;name:string};viewer:Actor&{locale:Locale;email:string};data:BusinessState;}
+export type RecognitionMetric = 'speed' | 'drives' | 'deals';
+
+export interface RecognitionEntry {
+  employeeId: string;
+  name: string;
+  thai: string;
+  count: number;
+  medianResponseMin?: number;
+  isSelf: boolean;
+}
+
+export interface ShowroomRecognition {
+  weekStart: string;
+  weekEnd: string;
+  boards: Record<RecognitionMetric, RecognitionEntry[]>;
+}
+
+export type DailyRingStatus = 'idle' | 'in_progress' | 'cleared';
+
+export interface DailyRingTask {
+  done: number;
+  pending: number;
+}
+
+export interface SalesDailyRing {
+  day: string;
+  tasks: Record<'accept' | 'follow' | 'drive', DailyRingTask>;
+  totalDone: number;
+  totalPending: number;
+  ringPct: number;
+  status: DailyRingStatus;
+}
+
+export interface SpeedStreak {
+  streakDays: number;
+  todayFastCount: number;
+  todayAssignedCount: number;
+  todayInProgress: boolean;
+}
+
+export interface SessionState {revision:number;workspace:{id:string;name:string};viewer:Actor&{locale:Locale;email:string};data:BusinessState;recognition?: ShowroomRecognition;}

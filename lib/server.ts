@@ -7,6 +7,7 @@ import type {IntakeItem} from './intake-shared';
 import {handleIntake,publicIntake} from './intake-server';
 import {backupStatements,listBackups,readBackup,downloadBackup,restoreBusiness} from './pilot-backups';
 import { BusinessError, emptyState, fail, mutate, projectState } from './business';
+import { buildShowroomRecognition } from './gamification';
 import {mailSettingsView,saveMailSettings,insertInvitationMail,cancelInvitationMail,prepareInvitationMail,prepareTestMail,dispatchMail,receiveMailWebhook,mailSummary,latestInvitationMail,sendPilotApplicationMails,sendLeadAssignedMail} from './mail-service';
 import type { Actor,BusinessState,Lead,Locale,SessionState } from './types';
 
@@ -33,7 +34,9 @@ async function context(r:Request){const u=await identity(r),m=await memberFor(u,
 async function workspace(id:string){const w=await db().prepare('SELECT * FROM crm_workspaces WHERE id=?').bind(id).first<Workspace>();if(!w)fail('NOT_FOUND',404);return w!;}
 async function snapshot(ctx:Awaited<ReturnType<typeof context>>):Promise<SessionState>{
  const w=await workspace(ctx.m.workspace_id);
- const data=projectState(JSON.parse(w.data),ctx.actor);
+ const fullData=JSON.parse(w.data) as BusinessState;
+ const recognition=buildShowroomRecognition(fullData,ctx.actor,Date.now());
+ const data=projectState(fullData,ctx.actor);
  const legacy=data.leads.filter(lead=>lead.intake&&!lead.intake.kind);
  if(legacy.length){
   const {results}=await db().prepare(
@@ -45,7 +48,7 @@ async function snapshot(ctx:Awaited<ReturnType<typeof context>>):Promise<Session
    if(row?.lead_id===lead.id)lead.intake!.kind=row.kind;
   }
  }
- return {revision:w.revision,workspace:{id:w.id,name:w.name==='Siam Lead'?'MCar Lead':w.name},viewer:{...ctx.actor,locale:ctx.m.locale,email:ctx.u.email},data};
+ return {revision:w.revision,workspace:{id:w.id,name:w.name==='Siam Lead'?'MCar Lead':w.name},viewer:{...ctx.actor,locale:ctx.m.locale,email:ctx.u.email},data,recognition};
 }
 function manager(ctx:Awaited<ReturnType<typeof context>>){if(ctx.actor.role!=='manager')fail('FORBIDDEN',403);}
 async function save(ctx:Awaited<ReturnType<typeof context>>,w:Workspace,data:BusinessState,requestId:string,extra:(mutation:string)=>Statement[]=()=>[]){

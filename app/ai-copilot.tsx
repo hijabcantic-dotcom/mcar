@@ -103,12 +103,17 @@ export function LeadDraftPanel({ lead, lang, followDisabled, onUse, unacceptedHi
           setTargetLang(event.target.value as Locale);
           setResult(null);
         }}>
-          <option value="th" lang="th">ไทย</option><option value="zh" lang="zh">中文</option><option value="en" lang="en">EN</option>
+          <option value="th">{copy.targetLangs.th}</option>
+          <option value="zh">{copy.targetLangs.zh}</option>
+          <option value="en">{copy.targetLangs.en}</option>
         </select>
       </label>
-      {targetLang === 'th' && <div className="ai-segment" role="group" aria-label={copy.particle} lang="th">
-        {([['khrap', 'ครับ'], ['kha', 'ค่ะ']] as const).map(([value, label]) => <button type="button" key={value}
-          disabled={busy} aria-pressed={particle === value} onClick={() => chooseParticle(value)}>{label}</button>)}
+      {targetLang === 'th' && <div className="ai-particle-field">
+        <span>{copy.particleLabel}</span>
+        <div className="ai-segment" role="group" aria-label={copy.particle} lang="th">
+          {([['khrap', 'ครับ'], ['kha', 'ค่ะ']] as const).map(([value, label]) => <button type="button" key={value}
+            disabled={busy} aria-pressed={particle === value} onClick={() => chooseParticle(value)}>{label}</button>)}
+        </div>
       </div>}
       <GenerateButton copy={copy} busy={busy} onClick={() => generate({
         leadId: lead.id, targetLang, ...(targetLang === 'th' ? { politeParticle: particle } : {}), refresh: Boolean(result),

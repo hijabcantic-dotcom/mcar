@@ -385,6 +385,8 @@ test('copilot and follow-up form render their localized entry points without a b
     const draft = renderScreen(LeadDraftPanel, { ...props, followDisabled: true, unacceptedHint: copy.acceptToFillHint, onUse() {} });
     assert.ok(draft.includes(copy.draftBtn));
     assert.ok(draft.includes(`<label class="ai-lang-field"><span>${copy.replyLangLabel}</span><select`));
+    assert.ok(draft.includes(`>${copy.targetLangs.th}</option>`));
+    assert.ok(draft.includes(`<span>${copy.particleLabel}</span>`));
     assert.ok(!draft.includes(copy.acceptToFillHint));
     const noNotes = renderScreen(ManagerLeadSummary, props);
     assert.ok(noNotes.includes(copy.summaryEmpty));

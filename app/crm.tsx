@@ -308,10 +308,12 @@ export default function Crm(){
    else if(canOrder(l))stageActions.push({label:t('order'),run:()=>open('criticalOrder',l.id)});
   }
   return <section className="sales-action-card">
-   <Button kind="primary wide-btn" disabled={salesDisabled} title={readOnlyTitle} onClick={()=>open('follow',l.id)}>{l.stage==='delivered'?d.followAfter:t('follow')}</Button>
-   {!!stageActions.length&&<div className="sales-stage-actions">{stageActions.map(({label,run,readOnly})=>
-    <Button key={label} disabled={readOnly?busy:salesDisabled} title={readOnly?undefined:readOnlyTitle} onClick={run}>{label}</Button>
-   )}</div>}
+   <div className="sales-action-bar">
+    <Button kind="primary sales-primary-cta" disabled={salesDisabled} title={readOnlyTitle} onClick={()=>open('follow',l.id)}>{l.stage==='delivered'?d.followAfter:t('follow')}</Button>
+    {!!stageActions.length&&<div className="sales-stage-actions">{stageActions.map(({label,run,readOnly})=>
+     <Button key={label} disabled={readOnly?busy:salesDisabled} title={readOnly?undefined:readOnlyTitle} onClick={run}>{label}</Button>
+    )}</div>}
+   </div>
    {contactActions(l)}
   </section>;
  };
@@ -409,7 +411,7 @@ export default function Crm(){
   const lists=salesLeadTabs(ls,now);
   const searchScope=tabs.find(([id])=>id===mobileTab)?.[1]||t('all');
   const visible=work?lists[mobileTab].filter(l=>matchesLead(l,salesSearch)):[];
-  return <div className="sales-live" lang={lang}>
+  return <div className={'sales-live'+(selectedLead?' is-detail':'')} lang={lang}>
    <div className="sales-sticky">
     <header className="sales-live-top">
      <div className="sales-live-top-inner">
@@ -444,15 +446,19 @@ export default function Crm(){
    </div>
    <main className="phone-screen">
     {selectedLead?<div className="phone-detail">
-     {viewer.isTest&&<p className="notice">{u.noWrite}</p>}
-     {salesActionCard(selectedLead)}
-     {leadDraft(selectedLead)}
-     {followSummary(selectedLead)}
-     {info(selectedLead)}
-     {historyBlock(selectedLead)}
-     {openLead(selectedLead)&&selectedLead.acceptedAt&&<section className="sales-danger-zone">
-      <Button kind="danger wide-btn" disabled={salesDisabled} title={readOnlyTitle} onClick={()=>open('lost',selectedLead.id)}>{t('lost')}</Button>
-     </section>}
+     {viewer.isTest&&<p className="notice sales-readonly-notice">{u.noWrite}</p>}
+     <div className="phone-detail-main">
+      <div className="phone-detail-slot slot-actions">{salesActionCard(selectedLead)}</div>
+      <div className="phone-detail-slot slot-ai">{leadDraft(selectedLead)}</div>
+      <div className="phone-detail-slot slot-history">{historyBlock(selectedLead)}</div>
+     </div>
+     <div className="phone-detail-side">
+      <div className="phone-detail-slot slot-follow">{followSummary(selectedLead)}</div>
+      <div className="phone-detail-slot slot-info">{info(selectedLead)}</div>
+      {openLead(selectedLead)&&selectedLead.acceptedAt&&<div className="phone-detail-slot slot-danger"><section className="sales-danger-zone">
+       <Button kind="danger wide-btn" disabled={salesDisabled} title={readOnlyTitle} onClick={()=>open('lost',selectedLead.id)}>{t('lost')}</Button>
+      </section></div>}
+     </div>
     </div>:<>
      <nav className="sales-main-nav" aria-label={u.work}>
       <button type="button" className={work?'active':''} aria-pressed={work} onClick={()=>goSalesTab('todo')}>{u.work}</button>

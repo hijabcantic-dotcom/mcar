@@ -8,6 +8,9 @@ import {handleIntake,publicIntake} from './intake-server';
 import {backupStatements,listBackups,readBackup,downloadBackup,restoreBusiness} from './pilot-backups';
 import { BusinessError, emptyState, fail, mutate, projectState } from './business';
 import { buildShowroomRecognition } from './gamification';
+import { aiKeyConfigured } from './ai-client';
+import { createAiService } from './ai-service';
+import { openLead } from './dealer-workflow';
 import {mailSettingsView,saveMailSettings,insertInvitationMail,cancelInvitationMail,prepareInvitationMail,prepareTestMail,dispatchMail,receiveMailWebhook,mailSummary,latestInvitationMail,sendPilotApplicationMails,sendLeadAssignedMail} from './mail-service';
 import type { Actor,BusinessState,Lead,Locale,SessionState } from './types';
 
@@ -48,9 +51,60 @@ async function snapshot(ctx:Awaited<ReturnType<typeof context>>):Promise<Session
    if(row?.lead_id===lead.id)lead.intake!.kind=row.kind;
   }
  }
- return {revision:w.revision,workspace:{id:w.id,name:w.name==='Siam Lead'?'MCar Lead':w.name},viewer:{...ctx.actor,locale:ctx.m.locale,email:ctx.u.email},data,recognition};
+ return {revision:w.revision,workspace:{id:w.id,name:w.name==='Siam Lead'?'MCar Lead':w.name},viewer:{...ctx.actor,locale:ctx.m.locale,email:ctx.u.email},data,recognition,aiEnabled:aiKeyConfigured()||fullData.sampleMode===true};
 }
 function manager(ctx:Awaited<ReturnType<typeof context>>){if(ctx.actor.role!=='manager')fail('FORBIDDEN',403);}
+const aiLocale=(value:unknown):value is Locale=>value==='th'||value==='zh'||value==='en';
+const aiRoutes=['ai/follow-draft','ai/lead-summary','ai/daily-brief'];
+async function aiInput(r:Request){
+ const max=1024;
+ if(r.headers.get('content-type')?.split(';')[0].trim().toLowerCase()!=='application/json')fail('BAD_INPUT',415);
+ if(Number(r.headers.get('content-length')||0)>max)fail('BAD_INPUT',413);
+ if(!r.body)fail('BAD_INPUT');
+ const reader=r.body.getReader(),decoder=new TextDecoder('utf-8',{fatal:true});
+ let size=0,body='';
+ try{
+  for(;;){
+   const {done,value}=await reader.read();
+   if(done)break;
+   size+=value.byteLength;
+   if(size>max){void reader.cancel().catch(()=>{});fail('BAD_INPUT',413);}
+   body+=decoder.decode(value,{stream:true});
+  }
+  const payload:unknown=JSON.parse(body+decoder.decode());
+  if(!payload||typeof payload!=='object'||Array.isArray(payload))fail('BAD_INPUT');
+  return payload as Record<string,unknown>;
+ }catch(error){
+  if(error instanceof BusinessError)throw error;
+  return fail('BAD_INPUT');
+ }finally{reader.releaseLock();}
+}
+
+async function aiRoute(r:Request,path:string,ctx:Awaited<ReturnType<typeof context>>){
+ const draft=path==='ai/follow-draft',daily=path==='ai/daily-brief',cacheOnly=r.method==='GET';
+ if(!draft)manager(ctx);
+ const query=new URL(r.url).searchParams;
+ if(cacheOnly&&([...query.keys()].some(key=>key!=='locale')||query.getAll('locale').length>1))fail('BAD_INPUT');
+ const payload=cacheOnly?Object.fromEntries(query):await aiInput(r);
+ const allowed=draft?['leadId','targetLang','politeParticle','refresh']:daily?['locale','refresh']:['leadId','locale','refresh'];
+ const {leadId,targetLang,politeParticle,locale,refresh}=payload;
+ if(Object.keys(payload).some(key=>!allowed.includes(key))||
+  (!daily&&(typeof leadId!=='string'||!leadId.trim()||leadId.trim()!==leadId||leadId.length>128||/[\x00-\x1f\x7f]/.test(leadId)))||
+  (targetLang!==undefined&&!aiLocale(targetLang))||(locale!==undefined&&!aiLocale(locale))||
+  (politeParticle!==undefined&&politeParticle!=='khrap'&&politeParticle!=='kha')||
+  (refresh!==undefined&&typeof refresh!=='boolean'))fail('BAD_INPUT');
+ const w=await workspace(ctx.m.workspace_id),data=JSON.parse(w.data) as BusinessState;
+ const uiLang=r.headers.get('accept-language');
+ const service=createAiService({db:db(),workspaceId:w.id,data,locale:draft&&aiLocale(uiLang)?uiLang:ctx.m.locale,
+  actorNames:[ctx.actor.name,ctx.m.name,ctx.u.displayName,ctx.u.fullName??'']});
+ if(daily)return json(await service.dailyBrief({locale,refresh},cacheOnly));
+ const lead=data.leads.find(l=>l.id===leadId);
+ if(!lead||ctx.actor.role==='sales'&&(!ctx.actor.employeeId||lead.owner!==ctx.actor.employeeId))fail('NOT_FOUND',404);
+ if(draft&&!openLead(lead))fail('LEAD_CLOSED',409);
+ return json(draft
+  ?await service.followDraft(lead,{leadId:lead.id,targetLang,politeParticle,refresh})
+  :await service.leadSummary(lead,{leadId:lead.id,locale,refresh}));
+}
 async function save(ctx:Awaited<ReturnType<typeof context>>,w:Workspace,data:BusinessState,requestId:string,extra:(mutation:string)=>Statement[]=()=>[]){
  const body=JSON.stringify(data);if(body.length>1400000)fail('DATA_LIMIT',413);const mutation=crypto.randomUUID();const req=ctx.u.userId+':'+requestId;
  const ex=typeof extra==='function'?extra(mutation):[];
@@ -187,9 +241,10 @@ export async function handle(r:Request,path:string,afterResponse:(task:()=>Promi
    return new Response(null,{status:303,headers:{Location:'/login?'+q,'Cache-Control':'no-store','Referrer-Policy':'no-referrer'}});
   }
  }
- if(path==='session'&&r.method==='GET'){const ctx=await context(r);return json(await snapshot(ctx));}
+ if((path==='session'||path==='state')&&r.method==='GET'){const ctx=await context(r);return json(await snapshot(ctx));}
  if(path==='join'&&r.method==='POST')return json(await joinInvitation(await identity(r),await input(r)));
  const ctx=await context(r);
+ if((r.method==='POST'&&aiRoutes.includes(path))||(r.method==='GET'&&path==='ai/daily-brief'))return await aiRoute(r,path,ctx);
  if(ctx.actor.isTest&&['POST','PATCH','DELETE'].includes(r.method)&&!(path==='trial-view'&&r.method==='DELETE'))fail('READ_ONLY_VIEW',403);
  if(path==='recruit/applications'&&r.method==='GET'){manager(ctx);return json(await applicationList(db()));}
  if(path.startsWith('recruit/applications/')&&r.method==='PATCH'){manager(ctx);return json(await updateApplication(db(),path.slice('recruit/applications/'.length),await input(r)));}

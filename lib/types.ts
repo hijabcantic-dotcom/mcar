@@ -51,4 +51,70 @@ export interface SpeedStreak {
   todayInProgress: boolean;
 }
 
-export interface SessionState {revision:number;workspace:{id:string;name:string};viewer:Actor&{locale:Locale;email:string};data:BusinessState;recognition?: ShowroomRecognition;}
+export interface SessionState {revision:number;workspace:{id:string;name:string};viewer:Actor&{locale:Locale;email:string};data:BusinessState;aiEnabled:boolean;recognition?: ShowroomRecognition;}
+
+export type AiPoliteParticle = 'khrap' | 'kha';
+export type FollowScenario = 'drive_reminder' | 'post_drive_close' | 'first_contact' | 'post_quote_nudge' | 'general_followup';
+
+export interface FollowDraftRequest {
+  leadId: string;
+  targetLang?: Locale;
+  politeParticle?: AiPoliteParticle;
+  refresh?: boolean;
+}
+
+export interface LeadSummaryRequest {
+  leadId: string;
+  locale?: Locale;
+  refresh?: boolean;
+}
+
+export interface DailyBriefRequest {
+  locale?: Locale;
+  refresh?: boolean;
+}
+
+interface AiResult {
+  cached: boolean;
+  demoPreview?: boolean;
+  remainingToday: number;
+}
+
+export interface FollowDraftOption {
+  angle: 'gentle' | 'next_step';
+  label: string;
+  message: string;
+}
+
+export interface FollowDraftResponse extends AiResult {
+  leadId: string;
+  scenario: FollowScenario;
+  drafts: [FollowDraftOption, FollowDraftOption];
+}
+
+export interface LeadSummaryResponse extends AiResult {
+  leadId: string;
+  locale: Locale;
+  summary: string;
+  blocker: string;
+  suggestedAction: string;
+  coachingTh: string;
+}
+
+export type DailyBriefCategory = 'speed' | 'post_drive' | 'overdue' | 'unassigned';
+
+export interface DailyBriefItem {
+  priority: 'high' | 'medium';
+  category: DailyBriefCategory;
+  title: string;
+  action: string;
+  leadIds: string[];
+}
+
+export interface DailyBriefResponse extends AiResult {
+  day: string;
+  generatedAt: number;
+  healthy: boolean;
+  headline: string;
+  items: DailyBriefItem[];
+}

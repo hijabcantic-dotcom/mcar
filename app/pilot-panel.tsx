@@ -5,7 +5,6 @@ import {request} from '../lib/mutation-client';
 import {pilotCopy} from '../lib/pilot-copy';
 import {translate} from '../lib/i18n';
 import type {Locale,SessionState} from '../lib/types';
-import './public.css';
 type Backup={id:string;revision:number;reason:string;created_at:number};
 async function api<T>(path:string,body?:unknown):Promise<T>{return request<T>('/api/'+path,{method:body===undefined?'GET':'POST',...(body===undefined?{}:{body:JSON.stringify(body)})});}
 export default function PilotPanel({locale,session,onMutate,blocked}:{locale:Locale;session:SessionState;onMutate:(action:string,payload:Record<string,unknown>)=>Promise<boolean>;blocked:boolean}){

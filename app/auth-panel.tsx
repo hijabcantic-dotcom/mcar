@@ -5,7 +5,6 @@ import {authRequest} from './site-shared';
 import {siteCopy} from '../lib/site-copy';
 import {translate} from '../lib/i18n';
 import type {Locale} from '../lib/types';
-import './public.css';
 type Settings={clientId:string;secretConfigured:boolean;enabled:boolean;callbackUrl:string};
 export default function AuthPanel({locale}:{locale:Locale}){
  const c=siteCopy[locale],[open,setOpen]=useState(false),[settings,setSettings]=useState<Settings|null>(null),[busy,setBusy]=useState(false),[loading,setLoading]=useState(false),[message,setMessage]=useState(''),[copied,setCopied]=useState(false);

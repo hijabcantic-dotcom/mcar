@@ -58,6 +58,7 @@ const languageOptions: readonly { value: Locale; label: string }[] = [
 export function Language({lang,onChange}:{lang:Locale;onChange:(v:Locale)=>void}){
   const [open, setOpen] = useState(false);
   const wrapRef = useRef<HTMLDivElement>(null);
+  const triggerRef = useRef<HTMLButtonElement>(null);
   const currentLabel = languageOptions.find((item) => item.value === lang)?.label ?? 'ไทย';
 
   useEffect(() => {
@@ -66,7 +67,9 @@ export function Language({lang,onChange}:{lang:Locale;onChange:(v:Locale)=>void}
       if (wrapRef.current && !wrapRef.current.contains(event.target as Node)) setOpen(false);
     };
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') setOpen(false);
+      if (event.key !== 'Escape') return;
+      setOpen(false);
+      if (wrapRef.current?.contains(document.activeElement)) triggerRef.current?.focus();
     };
     document.addEventListener('mousedown', onPointerDown);
     document.addEventListener('keydown', onKeyDown);
@@ -77,8 +80,24 @@ export function Language({lang,onChange}:{lang:Locale;onChange:(v:Locale)=>void}
   }, [open]);
 
   return (
-    <div ref={wrapRef} className={open ? 'site-language-wrap is-open' : 'site-language-wrap'}>
+    <div
+      ref={wrapRef}
+      className={open ? 'site-language-wrap is-open' : 'site-language-wrap'}
+      onKeyDown={(event) => {
+        if (!open || (event.key !== 'ArrowDown' && event.key !== 'ArrowUp')) return;
+        const options = Array.from(event.currentTarget.querySelectorAll<HTMLButtonElement>('[role="option"]'));
+        if (!options.length) return;
+        event.preventDefault();
+        const step = event.key === 'ArrowDown' ? 1 : -1;
+        const focused = options.findIndex((option) => option === document.activeElement);
+        const next = focused === -1
+          ? (step === 1 ? 0 : options.length - 1)
+          : (focused + step + options.length) % options.length;
+        options[next].focus();
+      }}
+    >
       <button
+        ref={triggerRef}
         type="button"
         className="site-language"
         aria-label="Language / ภาษา / 语言"
@@ -101,6 +120,7 @@ export function Language({lang,onChange}:{lang:Locale;onChange:(v:Locale)=>void}
               className={option.value === lang ? 'site-language-option is-selected' : 'site-language-option'}
               onClick={() => {
                 setOpen(false);
+                triggerRef.current?.focus();
                 if (option.value !== lang) onChange(option.value);
               }}
             >

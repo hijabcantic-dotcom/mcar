@@ -48,14 +48,13 @@
   text-align: center;
 }
 
-.editorial-hero .site-eyebrow,
 .editorial-updated {
   color: var(--apple-ink-muted);
 }
 
 .editorial-hero h1 {
   max-width: 960px;
-  margin-block: 12px 16px;
+  margin-block: 0 16px;
   font-size: clamp(34px, 4.5vw, 54px);
   line-height: 1.15;
   font-weight: 600;

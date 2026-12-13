@@ -104,7 +104,6 @@ function PilotPreview({c, site, lang}: {c: RecruitmentCopy; site: SiteCopy; lang
     <section className="recruit-band recruit-band-alt recruit-band-preview" id="preview" aria-labelledby="pilot-preview-title">
       <div className="recruit-shell recruit-preview">
         <div className="recruit-section-heading">
-          <p className="site-eyebrow">{c.previewEyebrow}</p>
           <h2 id="pilot-preview-title">{c.previewTitle}</h2>
           <p>{c.previewIntro}</p>
         </div>
@@ -401,10 +400,8 @@ export default function PilotRecruitment({initialLang, lineUrl, supportEmail, in
         <section className="recruit-band recruit-band-hero">
           <div className="recruit-shell recruit-hero">
             <div>
-              {invitedDealer ? (
+              {invitedDealer && (
                 <p className="recruit-personal-badge"><span>{c.personalBadge.replace('{dealer}', () => invitedDealer)}</span></p>
-              ) : (
-                <p className="site-eyebrow">{c.program}</p>
               )}
               <h1>{c.title}</h1>
               <p className="recruit-intro">{c.intro}</p>

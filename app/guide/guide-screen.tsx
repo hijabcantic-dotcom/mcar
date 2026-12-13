@@ -17,7 +17,6 @@ export default function GuideScreen({ initialLang }: { initialLang: Locale }) {
       <SiteHeader lang={lang} onChange={change} compact />
       <main className="guide-main">
         <header className="guide-intro">
-          <p className="site-eyebrow">MCar Lead</p>
           <h1>{copy.title}</h1>
           <p>{copy.intro}</p>
           <a className="site-button" href={`/login?lang=${lang}`}>{copy.open}</a>

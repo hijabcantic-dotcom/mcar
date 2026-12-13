@@ -45,7 +45,6 @@ export function GuidesHubScreen({ initialLang: lang }: { initialLang: Locale }) 
   return (
     <GuidesLayout lang={lang} currentPath="/guides">
       <header className="editorial-hero editorial-hero-centered">
-        <p className="site-eyebrow">{copy.eyebrow}</p>
         <h1>{copy.title}</h1>
         <p className="editorial-intro">{copy.description}</p>
       </header>
@@ -128,7 +127,6 @@ export function GuideDetailScreen({ initialLang: lang, entry }: { initialLang: L
               <ArrowLeft size={15} aria-hidden="true" /> {copy.backToHub}
             </a>
           </nav>
-          <p className="site-eyebrow">{copy.eyebrow}</p>
           <h1>{entry.title[lang]}</h1>
           <p className="editorial-updated">{copy.updated} <time dateTime={entry.updatedAt}>{entry.updatedAt}</time></p>
         </header>

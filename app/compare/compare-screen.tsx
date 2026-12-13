@@ -10,12 +10,6 @@ import '../public.css';
 import '../editorial.css';
 import './compare.css';
 
-const showcaseLabel = {
-  th: 'MCar Lead · 3 ภาษา · แยกสิทธิ์เซลส์',
-  en: 'MCar Lead · Trilingual · Rep Isolation',
-  zh: 'MCar Lead · 三语展厅 · 线索权限隔离',
-};
-
 function CompareCta({ lang }: { lang: Locale }) {
   const copy = compareHubCopy[lang];
   const query = lang === 'th' ? '' : `?lang=${lang}`;
@@ -46,7 +40,6 @@ export function CompareHubScreen({ initialLang }: { initialLang: Locale }) {
       <SiteHeader lang={lang} onChange={change} contentNav="compare" />
       <main id="main" className="editorial-page compare-page">
         <header className="editorial-hero editorial-hero-centered">
-          <p className="site-eyebrow">{copy.eyebrow}</p>
           <h1>{copy.h1}</h1>
           <p className="editorial-intro">{copy.intro}</p>
         </header>
@@ -54,7 +47,6 @@ export function CompareHubScreen({ initialLang }: { initialLang: Locale }) {
         <div className="editorial-body">
           <figure className="compare-showcase">
             <img src="/images/visuals/showroom-glass.jpg" alt="" width={1440} height={810} decoding="async" />
-            <figcaption>{showcaseLabel[lang]}</figcaption>
           </figure>
           <section className="editorial-grid" aria-label={copy.eyebrow}>
             {compareEntries.map((entry) => (
@@ -93,7 +85,6 @@ export function CompareDetailScreen({ initialLang, entry }: { initialLang: Local
                 <ArrowLeft size={15} aria-hidden="true" /> {copy.backToHub}
               </a>
             </nav>
-            <p className="site-eyebrow">{entry.eyebrow[lang]}</p>
             <h1>{entry.h1[lang]}</h1>
             <p className="compare-tldr">{entry.tldr[lang]}</p>
             <p className="editorial-updated">{copy.asOfLabel}: <time dateTime={entry.updatedAt}>{entry.updatedAt}</time></p>

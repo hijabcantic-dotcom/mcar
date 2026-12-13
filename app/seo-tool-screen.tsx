@@ -13,7 +13,7 @@ import './calculator.css';
 
 type ToolCopy = {
   navLabel: string;
-  eyebrow: string;
+  eyebrow?: string;
   title: string;
   intro: string;
   ctaTitle: string;
@@ -80,7 +80,6 @@ export function SeoToolScreen({ id, lang, onLanguageChange, copy, utmSource, cur
       </header>
       <main id={`${id}-main`} className="calculator-shell">
         <header className="calculator-intro">
-          <p className="site-eyebrow">{copy.eyebrow}</p>
           <h1>{copy.title}</h1>
           <p>{copy.intro}</p>
         </header>

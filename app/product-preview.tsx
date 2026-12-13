@@ -89,7 +89,6 @@ export function ProductPhone({c}: {c: SiteCopy}) {
     <div className="product-phone">
       <div className="phone-island"/>
       <div className="product-phone-inner">
-        <span className="phone-kicker">MCar Lead</span>
         <h3>{c.leads}</h3>
         <div className="phone-progress"><span>3</span><span>{c.pending}</span></div>
         {[

@@ -119,7 +119,6 @@ export default function CalculatorScreen({ initialLang }: { initialLang: Locale 
       </header>
       <main id="calculator-main" className="calculator-shell">
         <header className="calculator-intro">
-          <p className="site-eyebrow">{copy.eyebrow}</p>
           <h1>{copy.title}</h1>
           <p>{copy.intro}</p>
         </header>
@@ -171,7 +170,6 @@ export default function CalculatorScreen({ initialLang }: { initialLang: Locale 
         <section className="calculator-template" aria-labelledby="calculator-template-title">
           <span className="calculator-template-icon"><FileSpreadsheet size={24} aria-hidden="true" /></span>
           <div className="calculator-template-copy">
-            <p className="site-eyebrow">{copy.templateEyebrow}</p>
             <h2 id="calculator-template-title">{copy.templateTitle}</h2>
             <p>{copy.templateIntro}</p>
             <button className="site-button" type="button" onClick={downloadTracker}>

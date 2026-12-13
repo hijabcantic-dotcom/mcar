@@ -98,10 +98,6 @@
 .recruit-page:lang(th) :is(h1, h2, h3) { letter-spacing: 0; }
 .recruit-hero h1 { font-size: clamp(42px, 5.8vw, 74px); line-height: 1.07; font-weight: 600; }
 .recruit-hero:lang(th) h1 { line-height: 1.24; }
-.recruit-page .site-eyebrow {
-  color: var(--apple-ink-muted);
-  margin-bottom: 12px;
-}
 
 .recruit-hero .recruit-personal-badge {
   display: inline-flex;
@@ -254,7 +250,7 @@
 .recruit-section-heading { max-width: 710px; margin-inline: auto; text-align: center; }
 .recruit-section-heading h2,
 .recruit-faq h2 { font-size: clamp(30px, 4vw, 48px); line-height: 1.17; }
-.recruit-section-heading p:last-child:not(.site-eyebrow) {
+.recruit-section-heading p {
   color: var(--apple-ink-secondary);
   margin-top: 14px;
 }

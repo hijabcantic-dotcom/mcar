@@ -35,7 +35,6 @@ export default function PricingScreen({
       <SiteHeader lang={lang} onChange={change} contentNav="pricing" />
       <main>
         <div className="editorial-hero editorial-hero-centered">
-          <p className="site-eyebrow">{copy.eyebrow}</p>
           <h1>{copy.title}</h1>
           <p className="editorial-intro">{copy.intro}</p>
           <div className="pricing-billing" role="group" aria-label={copy.billingLabel}>

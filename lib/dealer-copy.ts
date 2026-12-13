@@ -1,7 +1,7 @@
 export const dealerCopy={
  zh:{
   unassigned:'可分配',verify:'待核验',first:'首联超时',due:'跟进到期',
-  waiting:'等待首次联系（按营业时间）',minutes:'分钟',nextDue:'应跟进',
+  waiting:'等待首联',minutes:'分钟',nextDue:'应跟进',
   upcoming:'接下来',overdue:'历史待处理预约',history:'历史预约',todayEmpty:'今天没有预约',
   noAppointmentsChange:'本次不会变更预约',cancelThese:'将取消以下未结束的预约',restoreThese:'将恢复以下预约',completeThis:'将完成以下预约',
   included:'本期计入',excluded:'本期未计入',disputed:'争议中，本期未计入',pending:'线索待验收，本月未计费',rejected:'已排除，本期未计入',notOnInvoice:'未列入已锁定账单',items:'条',mixed:'按各条实际金额合计',
@@ -19,7 +19,7 @@ export const dealerCopy={
  },
  en:{
   unassigned:'Ready to assign',verify:'Needs verification',first:'First contact overdue',due:'Follow-up due',
-  waiting:'Waiting for first contact (business hours)',minutes:'min',nextDue:'Follow-up due',
+  waiting:'Awaiting first contact',minutes:'min',nextDue:'Follow-up due',
   upcoming:'Upcoming',overdue:'Past appointments to handle',history:'Appointment history',todayEmpty:'No appointments today',
   noAppointmentsChange:'No appointment changes',cancelThese:'These open appointments will be cancelled',restoreThese:'These appointments will be restored',completeThis:'This appointment will be completed',
   included:'Charged this period',excluded:'Excluded this period',disputed:'Disputed · excluded this period',pending:'Pending · excluded this period',rejected:'Rejected · excluded this period',notOnInvoice:'Excluded from locked statement',items:'leads',mixed:'Sum of individual charges',
@@ -37,7 +37,7 @@ export const dealerCopy={
  },
  th:{
   unassigned:'พร้อมมอบหมาย',verify:'รอตรวจสอบ',first:'เลยเวลาติดต่อครั้งแรก',due:'ถึงกำหนดติดตาม',
-  waiting:'รอการติดต่อครั้งแรก (ตามเวลาทำการ)',minutes:'นาที',nextDue:'กำหนดติดตาม',
+  waiting:'รอติดต่อครั้งแรก',minutes:'นาที',nextDue:'กำหนดติดตาม',
   upcoming:'นัดหมายถัดไป',overdue:'นัดหมายย้อนหลังที่ต้องดำเนินการ',history:'ประวัติการนัดหมาย',todayEmpty:'วันนี้ไม่มีนัดหมาย',
   noAppointmentsChange:'ไม่มีการเปลี่ยนแปลงนัดหมาย',cancelThese:'นัดหมายต่อไปนี้จะถูกยกเลิก',restoreThese:'นัดหมายต่อไปนี้จะถูกกู้คืน',completeThis:'จะบันทึกว่านัดหมายนี้เสร็จสิ้น',
   included:'คิดค่าบริการรอบนี้',excluded:'ไม่คิดค่าบริการรอบนี้',disputed:'อยู่ระหว่างโต้แย้ง · ไม่คิดค่าบริการรอบนี้',pending:'รอยืนยัน · ไม่คิดค่าบริการรอบนี้',rejected:'ถูกตัดออก · ไม่คิดค่าบริการรอบนี้',notOnInvoice:'ไม่อยู่ในใบสรุปที่ล็อกแล้ว',items:'ราย',mixed:'รวมค่าบริการแต่ละรายการ',

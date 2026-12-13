@@ -43,7 +43,7 @@ export default function RecruitmentPanel({locale}:{locale:Locale}){
   {list&&list.total>50&&<p>{c.recent}</p>}
   {list&&!list.total&&<p>{c.empty}</p>}
   <div className="pilot-admin-list" aria-busy={busy}>{list?.applications.map(a=><article key={a.id}>
-   <h3>{a.dealership}</h3><p>{a.city} · {c.kinds[a.kind]} · {formatter.format(a.created_at)} ICT</p>
+   <h3>{a.dealership}</h3><p>{a.city} · {c.kinds[a.kind]} · {formatter.format(a.created_at)}{locale==='en'?' ICT':''}</p>
    <dl>{[[c.contactName,a.contact_name],[c.email,a.email],[c.phoneContact,a.phone],[c.teamSize,a.team_size],[c.enquiries,c.volumes[a.enquiries]],[c.tools,a.tools],[c.goal,a.goal],[c.attribution,[a.utm_source,a.utm_medium,a.utm_campaign].filter(Boolean).join(' / ')]].filter(([,value])=>value).map(([label,value])=><div key={label} style={{display:'contents'}}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>
    <form className="pilot-admin-actions" onSubmit={e=>{e.preventDefault();const v=new FormData(e.currentTarget).get('status') as Status;if(v!==a.status)void update(a.id,v,a.version);}}>
     <select key={a.version} className="pilot-admin-status" name="status" aria-label={c.save+' · '+a.dealership} defaultValue={a.status} disabled={busy}>{Object.entries(c.statuses).map(([value,label])=><option key={value} value={value}>{label}</option>)}</select>

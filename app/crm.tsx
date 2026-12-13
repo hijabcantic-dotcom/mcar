@@ -9,7 +9,7 @@ import {gamificationCopy} from '../lib/gamification-copy';
 import {FollowFields,AssignmentFields,followDraftKey} from './mobile-fields';
 import {mobileCopy} from '../lib/mobile-copy';
 import {clearFormDraft,tabStorage,thaiDay,dueFollowUp,matchesLead} from '../lib/form-draft';
-import {LineConversation} from './line-panel';
+import LinePanel,{LineConversation} from './line-panel';
 import {lineCopy} from '../lib/line-copy';
 import IntakePanel,{type IntakeRefresh} from './intake-panel';
 import CustomerCapture from './customer-capture';
@@ -45,7 +45,7 @@ const nav:[Page,React.ElementType,string][]=[['overview',LayoutDashboard,'worksp
 const formErrors=new Set(['BAD_INPUT','CUSTOMER_FIELDS','CONTACT_INVALID','CONTACT_DUPLICATE','CONSENT_REQUIRED','CONSENT_EVIDENCE','NOTE_REQUIRED','REASON_REQUIRED','FUTURE_TIME','APPT_EXISTS','VERIFY_FIRST','PILOT_SETTINGS','OWN_LEAD','INVALID_STAGE','BAD_EMPLOYEE','PERIOD_CURRENT_ONLY']);
 export default function Crm(){
  const [session,setSession]=useState<SessionState|null>(null),[lang,setLang]=useState<Locale>('th'),[gate,setGate]=useState<string|null>(null),[booting,setBooting]=useState(true),[busy,setBusy]=useState(false),[page,setPage]=useState<Page>('overview'),[filter,setFilter]=useState<LeadFilter>('all'),[search,setSearch]=useState(''),[selected,setSelected]=useState<string|null>(null),[modal,setModal]=useState<ModalState|null>(null),[toast,setToast]=useState<string|null>(null),[team,setTeam]=useState<TeamData|null>(null),[mobileTab,setMobileTab]=useState<SalesTab>('todo'),[salesSearch,setSalesSearch]=useState('');
- const [statementMonth,setStatementMonth]=useState(''),[auditSearch,setAuditSearch]=useState('');
+ const [statementMonth,setStatementMonth]=useState(''),[auditSearch,setAuditSearch]=useState(''),[lineSettingsOpened,setLineSettingsOpened]=useState(false);
  const [refreshing,setRefreshing]=useState(false),[refreshTrigger,setRefreshTrigger]=useState<IntakeRefresh|null>(null),[signingOut,setSigningOut]=useState(false),[teamLoading,setTeamLoading]=useState(true);
  const refreshingRef=useRef(false);
  const previewReturn=useRef<string|null>(null);
@@ -97,7 +97,10 @@ export default function Crm(){
    return false;
   }
  }
- const goPage=(next:Page)=>{setPage(next);setSelected(null);window.scrollTo({top:0});};
+ const goPage=(next:Page)=>{
+  if(next!=='settings')setLineSettingsOpened(false);
+  setPage(next);setSelected(null);window.scrollTo({top:0});
+ };
  const goSalesTab=(next:SalesTab)=>{setMobileTab(next);setSelected(null);window.scrollTo({top:0});};
  useEffect(()=>{
   let saved:string|null=null;try{saved=localStorage.getItem('siam-language');}catch{}
@@ -207,6 +210,11 @@ export default function Crm(){
  const onGamificationExported=()=>notify(gamificationCopy[lang].exportSuccess);
  const {viewer,data}=session;const ls=data.leads;const selectedLead=ls.find(l=>l.id===selected);const employee=(id:string|null)=>data.employees.find(e=>e.id===id);const name=(l:Lead)=>lang==='th'&&l.thai?l.thai:l.name;
  const employeeName=(id:string|null)=>{const e=employee(id);return e?(lang==='th'&&e.thai?e.thai:e.name):'';};
+ const actorLabel=(actor:string)=>{
+  const actorName=actor.toLowerCase();
+  const e=data.employees.find(e=>e.name.toLowerCase()===actorName);
+  return e?(lang==='th'&&e.thai?e.thai:e.name):actor;
+ };
  const salesDisplayName = employeeName(viewer.employeeId) || viewer.name;
  const salesDisabled=busy||viewer.isTest;
  const readOnlyTitle=viewer.isTest?u.noWrite:undefined;
@@ -267,9 +275,9 @@ export default function Crm(){
   const history=statusHistory(l.activities);
   const effective=l.stage==='delivered'?l.activities.find(e=>e.key==='delivered'&&!history.corrected.has(e.id)):undefined;
   return <section className="phone-info"><h3>{t('history')}</h3>
-   {effective&&<p className="notice"><strong>{d.effectiveDelivery}</strong> · {formatZone(date(effective.at))} · {effective.actor}</p>}
+   {effective&&<p className="notice"><strong>{d.effectiveDelivery}</strong> · {formatZone(date(effective.at))} · {actorLabel(effective.actor)}</p>}
    {l.activities.map(e=><div key={e.id} id={'activity-'+e.id} tabIndex={-1} className="activity">
-    <small>{date(e.at)} · {e.actor}</small><div>{eventText(e,l)}</div>{statusEventDetails(e,history)}
+    <small>{date(e.at)} · {actorLabel(e.actor)}</small><div>{eventText(e,l)}</div>{statusEventDetails(e,history)}
     {e.changes&&<dl className="customer-change-list">{e.changes.map(change=><div key={change.field}><dt>{(u as Record<string,string>)[change.field]||change.field}</dt><dd>{change.before||'—'} → {change.after||'—'}</dd></div>)}</dl>}
     {e.note&&<div>{e.note==='sampleDuplicate'?t('sampleDuplicate'):e.note}</div>}
    </div>)}
@@ -280,13 +288,18 @@ export default function Crm(){
  const info=(l:Lead)=> <><section className="phone-info"><h3>{t('details')}</h3>{[[u.leadId,l.id],[t('model'),l.model],[t('budget'),formatBudget(l.budget)],[t('purchaseWindow'),l.purchaseWindow?l.purchaseWindow+' '+t('days'):t('unknown')],[t('contact'),l.contact],[t('source'),sourceLabel(l)],[t('consent'),t(l.consent?'consentYes':'consentNo')],...(l.consentEvidence?[[pilotCopy[lang].evidence,l.consentEvidence]]:[]),[t('quality'),t('quality.'+l.quality)]].map(([label,value])=><div className="kv" key={label}><span>{label}</span><b>{value}</b></div>)}</section>{l.intake&&<section className="phone-info intake-source-detail"><h3>{intakeCopy[lang].rawNote}</h3>{l.contacts?.map(contact=><div className="kv" key={contact.kind}><span>{contact.kind==='lineUser'?lineCopy[lang].lineUser:intakeCopy[lang][contact.kind]}</span><b>{viewer.isTest?contact.value:contact.kind==='phone'?<a href={'tel:'+contact.value.replace(/[^+0-9]/g,'')}>{contact.value}</a>:contact.kind==='email'?<a href={'mailto:'+encodeURIComponent(contact.value)}>{contact.value}</a>:contact.value}</b></div>)}{l.intake.campaign&&<div className="kv"><span>{intakeCopy[lang].campaign}</span><b>{l.intake.campaign}</b></div>}{l.intake.adId&&<div className="kv"><span>{intakeCopy[lang].adId}</span><b>{l.intake.adId}</b></div>}{l.intake.formId&&<div className="kv"><span>{intakeCopy[lang].formId}</span><b>{l.intake.formId}</b></div>}{l.intake.note&&<p>{l.intake.note}</p>}{l.intake.raw&&<pre>{l.intake.raw}</pre>}{l.contacts?.some(c=>c.kind==='lineUser')&&<LineConversation intakeId={l.intake.id} lang={lang}/>}</section>}</>;
  const contactActions=(l:Lead)=>{
   const contacts=l.contacts?.length?l.contacts:l.contactKind?[{kind:l.contactKind,value:l.contact}]:[];
-  const actions=contacts.filter(c=>c.value&&(c.kind==='phone'||c.kind==='email'));
+  const actions=contacts.filter(c=>c.value&&c.kind!=='lineUser');
   if(!actions.length)return null;
+  const m=mobileCopy[lang];
   return <div className="contact-actions">{actions.map(c=>{
-   const label=c.kind==='phone'?mobileCopy[lang].call:mobileCopy[lang].email;
-   return viewer.isTest
-    ? <button type="button" className="btn" key={c.kind} disabled title={u.noWrite}>{label}</button>
-    : <a className="btn" key={c.kind} href={c.kind==='phone'?'tel:'+c.value.replace(/[^+0-9]/g,''):'mailto:'+encodeURIComponent(c.value)}>{label}</a>;
+   if(c.kind==='line')return <Button key={c.kind} disabled={viewer.isTest} title={readOnlyTitle} onClick={async()=>{
+    try{await navigator.clipboard.writeText(c.value);notify(m.lineCopied);}
+    catch{notify('error.copyFailed');}
+   }}><Copy className="icon" aria-hidden="true"/>{m.copyLine}</Button>;
+   const label=c.kind==='phone'?m.call:m.email;
+   if(viewer.isTest)return <Button key={c.kind} disabled title={u.noWrite}>{label}</Button>;
+   const href=c.kind==='phone'?'tel:'+c.value.replace(/[^+0-9]/g,''):'mailto:'+encodeURIComponent(c.value);
+   return <a className="btn" key={c.kind} href={href}>{label}</a>;
   })}</div>;
  };
  const salesActionCard=(l:Lead)=>{
@@ -376,6 +389,10 @@ export default function Crm(){
     <PilotPanel locale={lang} session={session!} blocked={busy||!!pending} onMutate={act}/>
     <a className="btn" href={'/guide?lang='+lang}>{lang==='zh'?'使用指引':lang==='th'?'คู่มือใช้งาน':'Getting started'}</a>
    </div>
+   <details className="line-settings-group" onToggle={e=>{if(e.currentTarget.open)setLineSettingsOpened(true);}}>
+    <summary>{lineCopy[lang].title}</summary>
+    {lineSettingsOpened&&<LinePanel lang={lang} onError={error}/>}
+   </details>
    {data.sampleMode&&<details>
     <summary>{u.demoTools}</summary>
     <p>{t('resetBody')}</p>
@@ -391,12 +408,12 @@ export default function Crm(){
   const query=auditSearch.trim().toLowerCase();
   const visible=data.audit.filter(e=>{
    const lead=e.leadId?customerById.get(e.leadId):undefined;
-   return !query||[e.actor,e.leadId,lead?.name,lead?.thai].some(value=>value?.toLowerCase().includes(query));
+   return !query||[e.actor,actorLabel(e.actor),e.leadId,lead?.name,lead?.thai].some(value=>value?.toLowerCase().includes(query));
   });
   return <>{head(t('audit'))}<section className="card"><div className="searchbar"><div className="search-input"><Search className="icon"/><input aria-label={d.auditSearch} placeholder={d.auditSearch} value={auditSearch} onChange={e=>setAuditSearch(e.target.value)}/>{auditSearch&&clearSearch(()=>setAuditSearch(''))}</div></div>
    <div className="audit-list">{visible.map(e=>{
     const lead=e.leadId?customerById.get(e.leadId):undefined,history=lead?histories.get(lead.id):undefined;
-    return <div className="audit-row" key={e.id}><div className="muted">{date(e.at)}</div><div>{e.actor}</div><div>
+    return <div className="audit-row" key={e.id}><div className="muted">{date(e.at)}</div><div>{actorLabel(e.actor)}</div><div>
      {lead?<button className="history-link" onClick={()=>{setSelected(lead.id);highlight(e.id);}}>{name(lead)} · {lead.id}</button>:e.leadId&&<b>{e.leadId}</b>}
      <div>{eventText(e,lead)}</div>{history?.corrected.has(e.id)&&<Pill color="orange">{d.corrected}</Pill>}{history?.repeated.has(e.id)&&<Pill color="blue">{d.repeated}</Pill>}
      {e.note&&<div>{e.note==='sampleDuplicate'?t('sampleDuplicate'):e.note}</div>}
@@ -411,6 +428,9 @@ export default function Crm(){
   const lists=salesLeadTabs(ls,now);
   const searchScope=tabs.find(([id])=>id===mobileTab)?.[1]||t('all');
   const visible=work?lists[mobileTab].filter(l=>matchesLead(l,salesSearch)):[];
+  const searchQuery=salesSearch.trim();
+  const todoAllClear=mobileTab==='todo'&&!searchQuery&&!visible.length&&lists.active.length>0;
+  const m=mobileCopy[lang];
   return <div className={'sales-live'+(selectedLead?' is-detail':'')} lang={lang}>
    <div className="sales-sticky">
     <header className="sales-live-top">
@@ -474,10 +494,15 @@ export default function Crm(){
         {label}<span className="phone-tab-count">{lists[id].length}</span>
        </button>)}
       </div>
-      <div className="sales-search">
-       <Search size={18} aria-hidden="true"/>
-       <input type="search" aria-label={mobileCopy[lang].search+' · '+searchScope} placeholder={mobileCopy[lang].search} value={salesSearch} onChange={e=>setSalesSearch(e.target.value)}/>
-       {salesSearch&&clearSearch(()=>setSalesSearch(''))}
+      <div className="sales-toolbar">
+       <div className="sales-search">
+        <Search size={18} aria-hidden="true"/>
+        <input type="search" aria-label={m.search+' · '+searchScope} placeholder={m.search} value={salesSearch} onChange={e=>setSalesSearch(e.target.value)}/>
+        {salesSearch&&clearSearch(()=>setSalesSearch(''))}
+       </div>
+       <Button kind="primary sales-quick-add" disabled={salesDisabled} title={readOnlyTitle||u.newCustomer} onClick={()=>open('capture')}>
+        <Plus size={16} aria-hidden="true"/>{u.newCustomer}
+       </Button>
       </div>
       <div className="phone-list">
        {visible.map(l=>{
@@ -498,8 +523,9 @@ export default function Crm(){
         </button>;
        })}
        {!visible.length&&<div className="empty">
-        <p>{salesSearch.trim()?d.searchEmpty.replace('{scope}',searchScope):t('noLeads')}</p>
-        {salesSearch.trim()&&mobileTab!=='all'&&<Button kind="soft" onClick={()=>goSalesTab('all')}>{d.searchAll}</Button>}
+        <p>{todoAllClear?m.todoAllClear:searchQuery?d.searchEmpty.replace('{scope}',searchScope):t('noLeads')}</p>
+        {todoAllClear&&<Button kind="soft" onClick={()=>goSalesTab('active')}>{m.viewActiveLeads.replace('{n}',String(lists.active.length))}</Button>}
+        {searchQuery&&mobileTab!=='all'&&<Button kind="soft" onClick={()=>goSalesTab('all')}>{d.searchAll}</Button>}
        </div>}
       </div>
      </>:<div className="phone-list">{mobileTab==='drive'?scheduleBody():viewer.isTest?null:intake()}</div>}
@@ -539,7 +565,20 @@ export default function Crm(){
  else if(['member','revoke'].includes(modal.kind)){busyRef.current=true;setBusy(true);try{await request('/api/'+(modal.kind==='member'?'members/':'invites/')+encodeURIComponent(modal.id!),{method:modal.kind==='member'?'PATCH':'DELETE',body:JSON.stringify(modal.payload||{})});await load();await loadTeam();notify(modal.kind==='member'?'updated':'saved');ok=true;}catch(e){teamError(e);}finally{busyRef.current=false;setBusy(false);}}
  if(ok)setModal(null);
  }
- function dialog(){if(!modal)return null;if(modal.kind==='capture')return <CustomerCapture session={session!} lang={lang} onClose={()=>setModal(null)} onError={error} onComplete={async id=>{await load(true);setModal(null);if(id){goPage('leads');setSelected(id);}else goPage('intake');}}/>;const l=ls.find(l=>l.id===modal.id);const a=data.appointments.find(a=>a.id===modal.id);const titles:Record<string,string>={assign:l?.owner?'reassign':'assign',follow:'follow',book:'book',new:'newLead',lost:'lost',dispute:'dispute',resolve:'resolve',reschedule:'reschedule',cancelDrive:'cancelAppointment',duplicate:'duplicate',invoice:'lockTitle',seed:'seed',reset:'resetTitle',invite:'inviteTitle',inviteLink:'inviteLink'};
+ function dialog(){
+  if(!modal)return null;
+  if(modal.kind==='capture')return <CustomerCapture session={session!} lang={lang} onClose={()=>setModal(null)} onError={error} onComplete={async id=>{
+   await load(true);
+   setModal(null);
+   if(manager){
+    goPage(id?'leads':'intake');
+    if(id)setSelected(id);
+   }else{
+    goSalesTab(id?'all':'intake');
+    if(id)salesLeadDetails(id);
+   }
+  }}/>;
+  const l=ls.find(l=>l.id===modal.id);const a=data.appointments.find(a=>a.id===modal.id);const titles:Record<string,string>={assign:l?.owner?'reassign':'assign',follow:'follow',book:'book',new:'newLead',lost:'lost',dispute:'dispute',resolve:'resolve',reschedule:'reschedule',cancelDrive:'cancelAppointment',duplicate:'duplicate',invoice:'lockTitle',seed:'seed',reset:'resetTitle',invite:'inviteTitle',inviteLink:'inviteLink'};
  let body:React.ReactNode=null;
  const original=modal.kind==='correctStatus'&&l?correctionTarget(l,modal.payload?.eventId):undefined;
  const specialTitle=modal.kind==='verify'?d.verifyTitle:modal.kind==='editCustomer'?u.editCustomer:modal.kind==='correctStatus'?u.correctStatus:modal.kind.startsWith('critical')?u.confirmStatus:undefined;
@@ -558,7 +597,7 @@ export default function Crm(){
   })||[];
   body=correction&&original?<><strong>{name(l)}</strong><p className="notice">{t('stage.'+correction.to)} → {t('stage.'+correction.from)}</p>
    <section className="notice correction-original"><strong>{original.key==='delivered'?d.deliveryRecord:d.correctionRecord}</strong>
-    <div>{original.key==='delivered'?t('deliver'):eventText(original,l)} · {formatZone(correctionDate(original.at))} · {original.actor}</div>
+    <div>{original.key==='delivered'?t('deliver'):eventText(original,l)} · {formatZone(correctionDate(original.at))} · {actorLabel(original.actor)}</div>
     {original.note&&<div>{original.note}</div>}
    </section>
    {restored.length?<div><p>{d.restoreThese}</p><ul>{restored.map(ap=><li key={ap.id}>{formatZone(date(ap.at))} · {t('appt.'+ap.restored)}</li>)}</ul></div>:<p>{d.noAppointmentsChange}</p>}
@@ -621,6 +660,6 @@ export default function Crm(){
   };
   return <div className="overlay-backdrop recovery-overlay"><section className="dialog" role="dialog" aria-modal="true" aria-label={t('pendingOperation')}><div className="dialog-head"><h2>{recoveryText(actionKeys[pending.action]||'pendingOperation')}</h2><Button kind="text" title={t('close')} disabled={busy} onClick={()=>setRecoveryOpen(false)}><X className="icon"/></Button></div><div className="dialog-body"><p>{pending.rejected?pilotError(pending.rejected)||t('error.'+pending.rejected):t('pendingOperation')}</p><dl className="recovery-values">{Object.entries(pending.payload).filter(([key])=>!['appointments','eventId'].includes(key)).map(([key,value])=><div key={key}><dt>{key==='nextAt'?mobileCopy[lang].nextDate:recoveryText(labels[key]||key)}</dt><dd>{recoveryValue(key,value)}</dd></div>)}</dl><div className="dialog-footer">{reconfirm&&<Button onClick={()=>{clearPending(localStorage,pending);pendingRef.current=null;setPending(null);setRecoveryOpen(false);open(pending.action==='order'?'criticalOrder':pending.action==='deliver'?'criticalDeliver':'criticalComplete',String(pending.payload.id),pending.payload);}}>{u.reviewConfirm}</Button>}{pending.rejected&&<Button disabled={busy} onClick={()=>{try{clearPending(localStorage,pending);pendingRef.current=null;setPending(null);setRecoveryOpen(false);}catch(e){error(e);}}}>{t('discardPending')}</Button>}{(!pending.rejected||canResubmit)&&<Button kind="primary" disabled={busy} onClick={()=>{if(busyRef.current)return;if(pending.rejected==='CONFLICT'){const next={...pending,revision:session.revision,requestId:crypto.randomUUID(),createdAt:Date.now(),rejected:undefined};try{storePending(localStorage,next);clearPending(localStorage,pending);pendingRef.current=next;setPending(next);sendPending(next);}catch(e){error(e);}}else sendPending(pending);}}>{t(pending.rejected==='CONFLICT'?'resubmitPending':'retryPending')}</Button>}</div></div></section></div>;
  };
- const managerDetail=()=>selectedLead&&manager?<div className="drawer-bg" onMouseDown={e=>{if(e.target===e.currentTarget)setSelected(null);}}><aside className="drawer" role="dialog" aria-modal="true" aria-label={t('details')} lang={lang}><div className="dialog-head"><div><h2>{name(selectedLead)}</h2><span className="muted record-id">{selectedLead.id}</span></div><Button kind="text" title={t('close')} onClick={()=>setSelected(null)}><X className="icon"/></Button></div><div className="drawer-content"><div className="flex-between" style={{marginBottom:16}}>{stagePill(selectedLead)}<span>{employeeName(selectedLead.owner)||t('noOwner')}</span></div><div className="row detail-manager-actions"><Button kind="small" onClick={()=>open('editCustomer',selectedLead.id)}>{u.editCustomer}</Button>{selectedLead.statusCorrection&&selectedLead.stage===selectedLead.statusCorrection.to&&<Button kind="small" onClick={()=>correctStatus(selectedLead)}>{arrivalCorrection(selectedLead)?d.undoArrival:u.correctStatus}</Button>}<Button kind="primary small" onClick={()=>open('assign',selectedLead.id)} disabled={!assignableLead(selectedLead)}>{t(selectedLead.owner?'reassign':'assign')}</Button>{selectedLead.owner&&<Button kind="small" disabled={!employee(selectedLead.owner)?.active} onClick={()=>startTest(selectedLead.owner!,selectedLead.id)}>{u.preview}</Button>}{leadMatchesFilter(selectedLead,'verify',now)&&<Button kind="small" onClick={()=>open('verify',selectedLead.id)}>{t('verify')}</Button>}</div>{info(selectedLead)}{session.aiEnabled&&<ManagerLeadSummary key={JSON.stringify([mutationScope(session),selectedLead.id,lang])} lead={selectedLead} lang={lang} onToast={notify}/>}<div className="ai-drawer-draft">{leadDraft(selectedLead)}</div>{followSummary(selectedLead)}{selectedLead.source==='platform'&&!selectedLead.frozenInvoice&&!data.invoices.some(i=>i.period===selectedLead.period)&&<section className="phone-info"><Button kind="small" onClick={()=>open('duplicate',selectedLead.id)}>{t('duplicate')}</Button></section>}{historyBlock(selectedLead)}</div></aside></div>:null;
+ const managerDetail=()=>selectedLead&&manager?<div className="drawer-bg" onMouseDown={e=>{if(e.target===e.currentTarget)setSelected(null);}}><aside className="drawer" role="dialog" aria-modal="true" aria-label={t('details')} lang={lang}><div className="dialog-head"><div><h2>{name(selectedLead)}</h2><span className="muted record-id">{selectedLead.id}</span></div><Button kind="text" title={t('close')} onClick={()=>setSelected(null)}><X className="icon"/></Button></div><div className="drawer-content"><div className="flex-between" style={{marginBottom:16}}>{stagePill(selectedLead)}<span>{employeeName(selectedLead.owner)||t('noOwner')}</span></div><div className="row detail-manager-actions"><Button kind="small" onClick={()=>open('editCustomer',selectedLead.id)}>{u.editCustomer}</Button>{selectedLead.statusCorrection&&selectedLead.stage===selectedLead.statusCorrection.to&&<Button kind="small" onClick={()=>correctStatus(selectedLead)}>{arrivalCorrection(selectedLead)?d.undoArrival:u.correctStatus}</Button>}<Button kind="primary small" onClick={()=>open('assign',selectedLead.id)} disabled={!assignableLead(selectedLead)}>{t(selectedLead.owner?'reassign':'assign')}</Button>{selectedLead.owner&&<Button kind="small" disabled={!employee(selectedLead.owner)?.active} onClick={()=>startTest(selectedLead.owner!,selectedLead.id)}>{u.preview}</Button>}{leadMatchesFilter(selectedLead,'verify',now)&&<Button kind="small" onClick={()=>open('verify',selectedLead.id)}>{t('verify')}</Button>}</div>{contactActions(selectedLead)}{info(selectedLead)}{session.aiEnabled&&<ManagerLeadSummary key={JSON.stringify([mutationScope(session),selectedLead.id,lang])} lead={selectedLead} lang={lang} onToast={notify}/>}<div className="ai-drawer-draft">{leadDraft(selectedLead)}</div>{followSummary(selectedLead)}{selectedLead.source==='platform'&&!selectedLead.frozenInvoice&&!data.invoices.some(i=>i.period===selectedLead.period)&&<section className="phone-info"><Button kind="small" onClick={()=>open('duplicate',selectedLead.id)}>{t('duplicate')}</Button></section>}{historyBlock(selectedLead)}</div></aside></div>:null;
  return <>{pending&&!busy&&<div className="pending-operation" role="status"><span>{t('pendingOperation')}</span><Button kind="small" onClick={()=>setRecoveryOpen(true)}>{t('details')}</Button>{!pending.rejected&&<Button kind="primary small" disabled={busy} onClick={()=>pendingRef.current&&sendPending(pendingRef.current)}>{busy?t('loading'):t('retryPending')}</Button>}</div>}{manager?managerPage():salesPage()}{managerDetail()}{dialog()}{recoveryDialog()}{toast&&<div id="toasts"><div className={'toast '+(toast.startsWith('error.')?'error':'')}>{toastText}</div></div>}</>;
 }

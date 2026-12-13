@@ -21,7 +21,25 @@ export function seedState(now:number):BusinessState{
  ['1010','Dao','ดาว','BYD ATTO 3','platform','new',null,8,'pending','pending'],
  ['1011','Mint','มิ้นท์','BYD SEALION 7','platform','contacted','mali',160,'valid','pending'],
  ['1012','Preecha','ปรีชา','DEEPAL S05','line','lost','arun',300,'valid','na']];
- s.leads=rows.map(([id,name,thai,model,source,stage,owner,age,quality,billing],i)=>{const createdAt=now-age*60000;const attempted=['contacted','scheduled','visited','tested','ordered','delivered','lost'].includes(stage);return {id:'LD-'+id,name,thai,model,source,stage,owner,createdAt,assignedAt:owner?createdAt+60000:null,acceptedAt:owner&&stage!=='assigned'?createdAt+120000:null,firstAttemptAt:attempted?createdAt+240000:null,contactedAt:attempted&&stage!=='lost'?createdAt+240000:null,quality,billing,consent:true,duplicateOf:null,price:source==='platform'?250:0,budget:i%2?'900,000–1,200,000':'600,000–900,000',purchaseWindow:i%3?'30':'90',contact:'SAMPLE-'+String(i+1).padStart(3,'0'),nextTask:'',disputeReason:billing==='disputed'?'sampleDuplicate':'',frozenInvoice:null,period:period(now),activities:[{id:crypto.randomUUID(),at:createdAt,actor:'MCar Lead',key:'created',values:{source}}]};});
+ const sampleFollowUps:Record<string,{actor:string;method:'line'|'phone'|'visit';note:string;details?:Partial<Pick<Lead,'contact'|'contactKind'|'contacts'|'nextTask'|'nextFollowUpAt'>>}>={
+  '1004':{actor:'Mali',method:'line',note:'ลูกค้าสอบถาม BYD DOLPHIN รุ่น Standard Range ใช้ขับไปทำงานในกรุงเทพฯ กังวลเรื่องจุดชาร์จที่คอนโดและค่างวดต่อเดือน'},
+  '1005':{actor:'Mali',method:'phone',note:'ยืนยันนัดทดลองขับ DEEPAL S05 วันนี้ ลูกค้าจะพาครอบครัวมาดูพื้นที่เบาะหลังและเทียบราคากับรถน้ำมันคันเดิม',
+   details:{contactKind:'phone',contact:'081-555-0105',contacts:[{kind:'phone',value:'081-555-0105'},{kind:'line',value:'ploy.ev'}]}},
+  '1006':{actor:'Arun',method:'line',note:'ลูกค้าจองเวลาทดลองขับ BYD ATTO 3 ช่วงบ่าย สอบถามสีรถพร้อมส่งมอบภายในเดือนนี้',
+   details:{contactKind:'line',contact:'anan.auto',contacts:[{kind:'line',value:'anan.auto'}]}},
+  '1007':{actor:'Arun',method:'visit',note:'ทดลองขับ BYD SEALION 7 แล้วชอบอัตราเร่ง แต่ยังรอปรึกษาเรื่องเทิร์นรถคันเก่าและขอโปรโมชันประกันชั้น 1'},
+  '1011':{actor:'Mali',method:'line',note:'ลูกค้าสนใจ BYD SEALION 7 สีขาว อยากเปรียบเทียบเงินดาวน์ 15% กับ 20% และขอเช็กเวลาทดลองขับเสาร์นี้',
+   details:{contactKind:'line',contact:'mint.sealion',contacts:[{kind:'line',value:'mint.sealion'}],
+    nextFollowUpAt:now-15*60000,nextTask:'ส่งตารางผ่อน BYD SEALION 7 และยืนยันวันนัดดูรถ'}}
+ };
+ s.leads=rows.map(([id,name,thai,model,source,stage,owner,age,quality,billing],i)=>{
+  const createdAt=now-age*60000;
+  const attempted=['contacted','scheduled','visited','tested','ordered','delivered','lost'].includes(stage);
+  const activities:Activity[]=[{id:crypto.randomUUID(),at:createdAt,actor:'MCar Lead',key:'created',values:{source}}];
+  const follow=sampleFollowUps[id];
+  if(follow)activities.unshift({id:crypto.randomUUID(),at:createdAt+240000,actor:follow.actor,key:'follow',values:{method:follow.method,result:'connected'},note:follow.note});
+  return {id:'LD-'+id,name,thai,model,source,stage,owner,createdAt,assignedAt:owner?createdAt+60000:null,acceptedAt:owner&&stage!=='assigned'?createdAt+120000:null,firstAttemptAt:attempted?createdAt+240000:null,contactedAt:attempted&&stage!=='lost'?createdAt+240000:null,quality,billing,consent:true,duplicateOf:null,price:source==='platform'?250:0,budget:i%2?'900,000–1,200,000':'600,000–900,000',purchaseWindow:i%3?'30':'90',contact:'SAMPLE-'+String(i+1).padStart(3,'0'),nextTask:'',disputeReason:billing==='disputed'?'sampleDuplicate':'',frozenInvoice:null,period:period(now),activities,...follow?.details};
+ });
  s.appointments=[{id:'AP-01',leadId:'LD-1005',at:new Date(now+90*60000).toISOString(),status:'booked',note:''},{id:'AP-02',leadId:'LD-1006',at:new Date(now+240*60000).toISOString(),status:'booked',note:''},{id:'AP-03',leadId:'LD-1007',at:new Date(now-60*60000).toISOString(),status:'completed',note:''}];return s;
 }
 export function eligible(l:Lead){return l.source==='platform'&&l.quality==='valid'&&l.consent&&!l.duplicateOf;}

@@ -32,6 +32,86 @@ test('sales tabs sort deterministically and include all follow-ups due on the Ba
   assert.deepEqual(ids(leads), before);
 });
 
+test('sample leads preserve the workflow and billing fixtures and give Mali a follow-up to do', () => {
+  const { seedState } = loadSource('lib/business.ts');
+  const { leadMatchesFilter, salesLeadTabs } = loadSource('lib/dealer-workflow.ts');
+  const now = Date.parse('2026-12-13T04:00:00Z');
+  const { leads, appointments } = seedState(now);
+  const ids = items => items.map(item => item.id);
+  const lead = id => leads.find(item => item.id === id);
+  const queue = filter => ids(leads.filter(item => leadMatchesFilter(item, filter, now)));
+
+  assert.deepEqual(leads.map(l => [l.id, l.stage, l.owner, l.source, l.quality, l.billing, l.price]), [
+    ['LD-1001', 'new', null, 'platform', 'valid', 'pending', 250],
+    ['LD-1002', 'new', null, 'facebook', 'valid', 'na', 0],
+    ['LD-1003', 'assigned', 'arun', 'line', 'valid', 'na', 0],
+    ['LD-1004', 'contacted', 'mali', 'platform', 'valid', 'accepted', 250],
+    ['LD-1005', 'scheduled', 'mali', 'website', 'valid', 'na', 0],
+    ['LD-1006', 'scheduled', 'arun', 'platform', 'valid', 'accepted', 250],
+    ['LD-1007', 'tested', 'arun', 'platform', 'valid', 'disputed', 250],
+    ['LD-1008', 'ordered', 'mali', 'facebook', 'valid', 'na', 0],
+    ['LD-1009', 'delivered', 'arun', 'platform', 'valid', 'accepted', 250],
+    ['LD-1010', 'new', null, 'platform', 'pending', 'pending', 250],
+    ['LD-1011', 'contacted', 'mali', 'platform', 'valid', 'pending', 250],
+    ['LD-1012', 'lost', 'arun', 'line', 'valid', 'na', 0],
+  ]);
+  assert.deepEqual(appointments.map(a => [a.id, a.leadId, a.status, Date.parse(a.at) - now]), [
+    ['AP-01', 'LD-1005', 'booked', 90 * 60000],
+    ['AP-02', 'LD-1006', 'booked', 240 * 60000],
+    ['AP-03', 'LD-1007', 'completed', -60 * 60000],
+  ]);
+  assert.deepEqual(queue('unassigned'), ['LD-1001', 'LD-1002']);
+  assert.deepEqual(queue('verify'), ['LD-1010']);
+  assert.deepEqual(queue('first'), ['LD-1003']);
+  assert.deepEqual(queue('awaiting'), ['LD-1003']);
+  assert.deepEqual(queue('due'), ['LD-1011']);
+  assert.deepEqual(ids(salesLeadTabs(leads.filter(l => l.owner === 'mali'), now).todo), ['LD-1011']);
+  assert.equal(lead('LD-1011').nextFollowUpAt, now - 15 * 60000);
+  assert.equal(lead('LD-1011').nextTask, 'ส่งตารางผ่อน BYD SEALION 7 และยืนยันวันนัดดูรถ');
+
+  for (const [id, actor, method, topic] of [
+    ['LD-1004', 'Mali', 'line', 'จุดชาร์จที่คอนโด'],
+    ['LD-1005', 'Mali', 'phone', 'พื้นที่เบาะหลัง'],
+    ['LD-1006', 'Arun', 'line', 'ส่งมอบภายในเดือนนี้'],
+    ['LD-1007', 'Arun', 'visit', 'เทิร์นรถคันเก่า'],
+    ['LD-1011', 'Mali', 'line', 'เงินดาวน์ 15% กับ 20%'],
+  ]) {
+    const l = lead(id);
+    const [follow, created] = l.activities;
+    assert.equal(follow.key, 'follow', id);
+    assert.equal(follow.at, l.createdAt + 240000, id);
+    assert.equal(follow.actor, actor, id);
+    assert.deepEqual(follow.values, { method, result: 'connected' }, id);
+    assert.match(follow.note, /\p{Script=Thai}/u, id);
+    assert.ok(follow.note.includes(l.model) && follow.note.includes(topic), id);
+    assert.equal(created.key, 'created', id);
+  }
+  for (const [id, kind, value, contacts] of [
+    ['LD-1005', 'phone', '081-555-0105', [{ kind: 'phone', value: '081-555-0105' }, { kind: 'line', value: 'ploy.ev' }]],
+    ['LD-1006', 'line', 'anan.auto', [{ kind: 'line', value: 'anan.auto' }]],
+    ['LD-1011', 'line', 'mint.sealion', [{ kind: 'line', value: 'mint.sealion' }]],
+  ]) {
+    const l = lead(id);
+    assert.deepEqual([l.contactKind, l.contact, l.contacts], [kind, value, contacts], id);
+  }
+  const suda = lead('LD-1004');
+  assert.equal(suda.contact, 'SAMPLE-004');
+  assert.ok(!Object.hasOwn(suda, 'contactKind') && !Object.hasOwn(suda, 'contacts'));
+});
+
+test('LINE actions, the sales all-clear state and first-contact status use the approved copy', () => {
+  const { mobileCopy } = loadSource('lib/mobile-copy.ts');
+  const { dealerCopy } = loadSource('lib/dealer-copy.ts');
+  for (const [lang, ...expected] of [
+    ['zh', '复制 LINE ID', '已复制 LINE ID', '今日待办已清零', '查看进行中的 {n} 位客户', '等待首联'],
+    ['en', 'Copy LINE ID', 'LINE ID copied', 'All caught up for today.', 'View {n} active leads', 'Awaiting first contact'],
+    ['th', 'คัดลอก LINE ID', 'คัดลอก LINE ID แล้ว', 'เคลียร์งานที่ต้องทำวันนี้ครบแล้ว', 'ดูลูกค้าที่กำลังติดตาม {n} ราย', 'รอติดต่อครั้งแรก'],
+  ]) {
+    const copy = mobileCopy[lang];
+    assert.deepEqual([copy.copyLine, copy.lineCopied, copy.todoAllClear, copy.viewActiveLeads, dealerCopy[lang].waiting], expected, lang);
+  }
+});
+
 test('demo localizes salesperson and unchanged fixture names without changing stored lead names', () => {
   const { demoCopy, demoLeadName, demoSalespersonLabel } = loadSource('lib/demo-copy.ts');
   const { createDemoState, demoSalespeople } = loadSource('lib/demo-state.ts');

@@ -302,7 +302,7 @@ test('AI routes enforce scope, preserve safe defaults, and use SQLite cache and 
   setState(healthyData);
   const session = (await api('session'))[1];
   assert.equal(session.aiEnabled, true);
-  assert.doesNotMatch(JSON.stringify(session), /fixture-live-key|gemini-2.5-flash/);
+  assert.doesNotMatch(JSON.stringify(session), /fixture-live-key|gemini-3\.5-flash-lite/);
   assert.deepEqual(await api(brief + '?locale=en'), [200, null]);
   const [healthyStatus, healthy] = await api(brief, {});
   assert.equal(healthyStatus, 200);

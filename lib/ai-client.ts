@@ -17,7 +17,7 @@ export function aiConfig(env = process.env) {
   return {
     provider,
     apiKey: env.MCAR_AI_API_KEY?.trim() || '',
-    model: env.MCAR_AI_MODEL?.trim() || 'gemini-2.5-flash',
+    model: env.MCAR_AI_MODEL?.trim() || 'gemini-3.5-flash-lite',
     baseUrl: (env.MCAR_AI_BASE_URL?.trim() ||
       defaults[provider as keyof typeof defaults] || '').replace(/\/+$/, ''),
     timeoutMs: positiveInteger(env.MCAR_AI_TIMEOUT_MS, 12_000),

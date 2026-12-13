@@ -192,7 +192,7 @@ type DailyBriefResponse = {
 | :--- | :--- | :--- |
 | `MCAR_AI_PROVIDER` | `gemini` | `gemini` 或 `openai_compat` |
 | `MCAR_AI_API_KEY` | （空） | API Key（仅存服务端 `.env`，绝不下发前端） |
-| `MCAR_AI_MODEL` | `gemini-2.5-flash` | 轻量低延迟多语模型（泰/中/英极佳） |
+| `MCAR_AI_MODEL` | `gemini-3.5-flash-lite` | 轻量低延迟多语模型（泰/中/英极佳） |
 | `MCAR_AI_BASE_URL` | （按 provider 默认） | 可选覆盖端点 |
 | `MCAR_AI_DAILY_LIMIT` | `120` | 单门店每日（ICT）AI 请求上限（不含缓存命中） |
 | `MCAR_AI_TIMEOUT_MS` | `12000` | 单次上游超时 12 秒，超时优雅降级 |

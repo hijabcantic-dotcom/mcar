@@ -21,10 +21,12 @@ function validFrom(from:string){
 }
 function publicOrigin(env:MailEnv){try{const u=new URL(env.CRM_PUBLIC_ORIGIN||'');if(u.protocol!=='https:'||u.username||u.password||u.pathname!=='/'||u.search||u.hash)fail('MAIL_ORIGIN_MISSING');return u.origin;}catch{return fail('MAIL_ORIGIN_MISSING');}}
 async function config(db:Database,env:MailEnv,workspaceId:string):Promise<Config>{
- const stored=await db.prepare('SELECT * FROM crm_mail_settings WHERE workspace_id=?').bind(workspaceId).first<Settings>();
+ let configWorkspaceId=workspaceId;
+ let stored=await db.prepare('SELECT * FROM crm_mail_settings WHERE workspace_id=?').bind(workspaceId).first<Settings>();
+ if(!stored&&workspaceId!=='primary'){stored=await db.prepare("SELECT * FROM crm_mail_settings WHERE workspace_id='primary'").first<Settings>();if(stored)configWorkspaceId='primary';}
  let key=env.RESEND_API_KEY||'',webhook=env.RESEND_WEBHOOK_SECRET||'';
- if(stored?.key_cipher){if(!env.CRM_MAIL_SETTINGS_KEY)fail('MAIL_STORAGE_UNAVAILABLE',503);try{key=await decryptSetting(stored.key_cipher,env.CRM_MAIL_SETTINGS_KEY,workspaceId+':api-key');}catch{fail('MAIL_STORAGE_UNAVAILABLE',503);}}
- if(stored?.webhook_cipher){if(!env.CRM_MAIL_SETTINGS_KEY)fail('MAIL_STORAGE_UNAVAILABLE',503);try{webhook=await decryptSetting(stored.webhook_cipher,env.CRM_MAIL_SETTINGS_KEY,workspaceId+':webhook');}catch{fail('MAIL_STORAGE_UNAVAILABLE',503);}}
+ if(stored?.key_cipher){if(!env.CRM_MAIL_SETTINGS_KEY)fail('MAIL_STORAGE_UNAVAILABLE',503);try{key=await decryptSetting(stored.key_cipher,env.CRM_MAIL_SETTINGS_KEY,configWorkspaceId+':api-key');}catch{fail('MAIL_STORAGE_UNAVAILABLE',503);}}
+ if(stored?.webhook_cipher){if(!env.CRM_MAIL_SETTINGS_KEY)fail('MAIL_STORAGE_UNAVAILABLE',503);try{webhook=await decryptSetting(stored.webhook_cipher,env.CRM_MAIL_SETTINGS_KEY,configWorkspaceId+':webhook');}catch{fail('MAIL_STORAGE_UNAVAILABLE',503);}}
  const from=stored?.from_address||env.CRM_EMAIL_FROM||'';
  return {key,from,webhook,ready:!!key&&validFrom(from),hash:await fingerprint(key+'\n'+from),source:stored?'stored':'environment',origin:publicOrigin(env)};
 }

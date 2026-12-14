@@ -11,7 +11,7 @@ export const members = sqliteTable('crm_members', {
  locale:text('locale').notNull().default('zh'), active:integer('active').notNull().default(1),createdAt:integer('created_at').notNull(),
 });
 export const invites = sqliteTable('crm_invites', {
- id:text('id').primaryKey(),workspaceId:text('workspace_id').notNull().references(()=>workspaces.id),
+ id:text('id').primaryKey(),workspaceId:text('workspace_id').notNull().references(()=>workspaces.id),role:text('role').notNull().default('sales'),
  tokenHash:text('token_hash').notNull(),email:text('email').notNull(),name:text('name').notNull(),employeeId:text('employee_id').notNull(),
  requestId:text('request_id'),locale:text('locale').notNull().default('en'),
  expiresAt:integer('expires_at').notNull(),usedBy:text('used_by'),revoked:integer('revoked').notNull().default(0),createdAt:integer('created_at').notNull(),

@@ -11,7 +11,7 @@ type Status='new'|'contacted'|'selected'|'closed';
 type Application={id:string;dealership:string;contact_name:string;email:string;phone:string;city:string;kind:'used'|'new'|'both';team_size:string;enquiries:keyof typeof recruitmentCopy.en.volumes;tools:string;goal:string;locale:Locale;status:Status;version:number;created_at:number;utm_source:string;utm_medium:string;utm_campaign:string};
 type List={applications:Application[];total:number;funnel:PilotFunnel};
 const funnelMetrics=['pilot_view','pilot_video_play','pilot_line_click','pilot_form_start','pilot_submit_success','demo_view','quote_png_download','inquiry_submit_success'] as const;
-export default function RecruitmentPanel({locale}:{locale:Locale}){
+export default function RecruitmentPanel({locale,onProvision}:{locale:Locale;onProvision?:(application:{dealership:string;contact_name:string;email:string;locale:Locale})=>void}){
  const c=recruitmentCopy[locale],lock=useRef(false),[list,setList]=useState<List|null>(null),[busy,setBusy]=useState(false),[error,setError]=useState('');
  async function update(id?:string,status?:Status,version?:number){
   if(lock.current)return;lock.current=true;setBusy(true);setError('');
@@ -44,6 +44,7 @@ export default function RecruitmentPanel({locale}:{locale:Locale}){
   {list&&!list.total&&<p>{c.empty}</p>}
   <div className="pilot-admin-list" aria-busy={busy}>{list?.applications.map(a=><article key={a.id}>
    <h3>{a.dealership}</h3><p>{a.city} · {c.kinds[a.kind]} · {formatter.format(a.created_at)}{locale==='en'?' ICT':''}</p>
+   {onProvision&&<button className="btn" type="button" onClick={()=>onProvision({dealership:a.dealership,contact_name:a.contact_name,email:a.email,locale:a.locale})}>{locale==='zh'?'开通门店':locale==='th'?'เปิดโชว์รูม':'Provision workspace'}</button>}
    <dl>{[[c.contactName,a.contact_name],[c.email,a.email],[c.phoneContact,a.phone],[c.teamSize,a.team_size],[c.enquiries,c.volumes[a.enquiries]],[c.tools,a.tools],[c.goal,a.goal],[c.attribution,[a.utm_source,a.utm_medium,a.utm_campaign].filter(Boolean).join(' / ')]].filter(([,value])=>value).map(([label,value])=><div key={label} style={{display:'contents'}}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>
    <form className="pilot-admin-actions" onSubmit={e=>{e.preventDefault();const v=new FormData(e.currentTarget).get('status') as Status;if(v!==a.status)void update(a.id,v,a.version);}}>
     <select key={a.version} className="pilot-admin-status" name="status" aria-label={c.save+' · '+a.dealership} defaultValue={a.status} disabled={busy}>{Object.entries(c.statuses).map(([value,label])=><option key={value} value={value}>{label}</option>)}</select>

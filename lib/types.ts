@@ -9,7 +9,7 @@ export interface FollowUpSnapshot {task:string;at:number|null;postDelivery:boole
 export interface Lead {postDeliveryFollowUp?:boolean;statusCorrection?:{activityId:string;from:Stage;to:Stage;appointments:{id:string;before:Appointment['status'];after:Appointment['status']}[];followUp?:{before:FollowUpSnapshot;after:FollowUpSnapshot}};contacts?:{kind:'phone'|'line'|'email'|'lineUser';value:string}[];acquisition?:'store'|'platform';intake?:{id:string;kind?:import('./intake-shared').IntakeItem['kind'];channel:string;campaign:string;adId:string;formId:string;raw:string;note:string;receivedAt:number};id:string;name:string;thai:string;model:string;source:Source;stage:Stage;owner:string|null;createdAt:number;assignedAt:number|null;acceptedAt:number|null;firstAttemptAt:number|null;contactedAt:number|null;quality:'valid'|'pending'|'invalid';billing:Billing;consent:boolean;duplicateOf:string|null;price:number;budget:string;purchaseWindow:string;contact:string;contactKind?:'phone'|'email'|'line'|'lineUser';consentEvidence?:string;consentAt?:number;consentBy?:string;nextTask:string;nextFollowUpAt?:number|null;disputeReason:string;frozenInvoice:string|null;period:string;activities:Activity[];}
 export interface Appointment {id:string;leadId:string;at:string;status:'booked'|'arrived'|'completed'|'cancelled';note:string;}
 export interface Invoice {id:string;period:string;at:number;subscription:number;lines:{id:string;name:string;model:string;price:number}[];leadTotal:number;total:number;}
-export interface BusinessState {sampleMode:boolean;pricing?:{subscription:number;leadPrice:number;confirmed:boolean};employees:Employee[];leads:Lead[];appointments:Appointment[];invoices:Invoice[];audit:Activity[];}
+export interface BusinessState {sampleMode:boolean;pricing?:{subscription:number;leadPrice:number;confirmed:boolean};features?:{cplBilling?:boolean};employees:Employee[];leads:Lead[];appointments:Appointment[];invoices:Invoice[];audit:Activity[];}
 export interface Actor {userId:string;name:string;role:Role;employeeId:string|null;realRole:Role;isTest:boolean;}
 export type RecognitionMetric = 'speed' | 'drives' | 'deals';
 
@@ -51,7 +51,7 @@ export interface SpeedStreak {
   todayInProgress: boolean;
 }
 
-export interface SessionState {revision:number;workspace:{id:string;name:string};viewer:Actor&{locale:Locale;email:string};data:BusinessState;aiEnabled:boolean;recognition?: ShowroomRecognition;}
+export interface SessionState {revision:number;workspace:{id:string;name:string};viewer:Actor&{locale:Locale;email:string;isPlatformAdmin?:boolean};data:BusinessState;aiEnabled:boolean;recognition?: ShowroomRecognition;}
 
 export type AiPoliteParticle = 'khrap' | 'kha';
 export type FollowScenario = 'drive_reminder' | 'post_drive_close' | 'first_contact' | 'post_quote_nudge' | 'general_followup';

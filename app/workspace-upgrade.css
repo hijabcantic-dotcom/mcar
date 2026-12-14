@@ -322,3 +322,9 @@
  .mvp-layout .audit-row > div:nth-child(2) { display: block; grid-column: 1; overflow-wrap: anywhere; }
  .mvp-layout .audit-row > div:nth-child(3) { grid-column: 2; grid-row: 1 / span 2; }
 }
+.mvp-layout { min-width: 0; overflow-x: clip; }
+.mvp-layout .card { background: #ffffff; border: 1px solid var(--line, #d2d2d7); }
+.mvp-layout .main, .mvp-layout .workspace, .mvp-layout .card, .admin-workspace { min-width: 0; }
+.mvp-layout :is(button, input, select, summary) { font-size: max(12px, 1em); }
+.admin-workspaces :is(button, input, select), .admin-workspace-actions > button { min-height: 44px; }
+.workspace-name-form { line-height: 1.65; }

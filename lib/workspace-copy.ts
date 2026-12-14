@@ -70,7 +70,8 @@ const en={
  "error.copyFailed": "Could not copy",
  "clearSearch": "Clear search",
  "resetFilters": "Reset filters",
- "correctionAvailable": "The manager can correct the most recent status change."
+ "correctionAvailable": "The manager can correct the most recent status change.",
+ "event.employeeCreated":"Salesperson profile created","event.employeeUpdated":"Salesperson profile updated","event.employeeDisabled":"Salesperson profile disabled","event.employeeEnabled":"Salesperson profile enabled","event.reassignedUnassigned":"Lead returned to the unassigned queue","event.workspaceCreated":"Workspace created","event.cplBillingUpdated":"CPL billing setting updated","error.CPL_DISABLED":"CPL billing is disabled for this workspace."
 };
 export const workspaceCopy:Record<Locale,typeof en>={en,zh:{
  "settings": "系统设置",
@@ -143,7 +144,8 @@ export const workspaceCopy:Record<Locale,typeof en>={en,zh:{
  "error.copyFailed": "复制失败",
  "clearSearch": "清除搜索",
  "resetFilters": "重置筛选",
- "correctionAvailable": "最近一次状态变更可由店长更正。"
+ "correctionAvailable": "最近一次状态变更可由店长更正。",
+ "event.employeeCreated":"已创建销售档案","event.employeeUpdated":"已更新销售档案","event.employeeDisabled":"已停用销售档案","event.employeeEnabled":"已启用销售档案","event.reassignedUnassigned":"线索已退回待分配队列","event.workspaceCreated":"已创建门店空间","event.cplBillingUpdated":"已更新 CPL 对账设置","error.CPL_DISABLED":"此门店尚未启用 CPL 对账。"
 },th:{
  "settings": "ตั้งค่าระบบ",
  "more": "เพิ่มเติม",
@@ -215,5 +217,6 @@ export const workspaceCopy:Record<Locale,typeof en>={en,zh:{
  "error.copyFailed": "คัดลอกไม่สำเร็จ",
  "clearSearch": "ล้างการค้นหา",
  "resetFilters": "รีเซ็ตตัวกรอง",
- "correctionAvailable": "ผู้จัดการแก้ไขการเปลี่ยนสถานะล่าสุดได้"
+ "correctionAvailable": "ผู้จัดการแก้ไขการเปลี่ยนสถานะล่าสุดได้",
+ "event.employeeCreated":"สร้างโปรไฟล์พนักงานขายแล้ว","event.employeeUpdated":"อัปเดตโปรไฟล์พนักงานขายแล้ว","event.employeeDisabled":"ปิดใช้งานโปรไฟล์แล้ว","event.employeeEnabled":"เปิดใช้งานโปรไฟล์แล้ว","event.reassignedUnassigned":"ส่งลีดกลับคิวที่ยังไม่มอบหมาย","event.workspaceCreated":"สร้างพื้นที่โชว์รูมแล้ว","event.cplBillingUpdated":"อัปเดตการตั้งค่า CPL แล้ว","error.CPL_DISABLED":"พื้นที่นี้ยังไม่ได้เปิดใช้การคิดค่าลีด CPL"
 }};

@@ -508,7 +508,9 @@
     min-height: 44px; align-items: center; align-content: center;
   }
   .mcar-site .site-footer a { display: inline-flex; }
-  .mcar-site .recruit-preview-tabs button { font-size: 13px; padding-inline: 5px; }
+  .mcar-site .site-hero { padding-top: 78px; }
+  .mcar-site .site-hero h1 { padding-top: 4px; }
+  .mcar-site .recruit-preview-tabs button { font-size: 12px; padding-inline: 4px; text-wrap: balance; }
 }
 @media (max-width: 760px) {
   .mcar-site .site-end .inquiry-trigger { display: flex; position: static; margin: 16px auto 0; }

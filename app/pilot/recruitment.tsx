@@ -20,7 +20,7 @@ import {captureAttribution, readAttribution, trackEvent} from '../../lib/analyti
 import {applicationError, recruitmentCopy, type RecruitmentCopy} from '../../lib/recruitment-copy';
 import {ApiError, request} from '../../lib/mutation-client';
 import {tabStorage, readFormDraft, writeFormDraft, clearFormDraft} from '../../lib/form-draft';
-import type {SiteCopy} from '../../lib/site-copy';
+import {publicGrowthCopy, type SiteCopy} from '../../lib/site-copy';
 import type {Locale} from '../../lib/types';
 import '../public.css';
 
@@ -134,13 +134,13 @@ function PilotPreview({c, site, lang}: {c: RecruitmentCopy; site: SiteCopy; lang
                       {i !== 1 && (
                         <div className="recruit-preview-manager">
                           <p className="recruit-preview-role"><LayoutDashboard size={16} aria-hidden="true"/>{site.manager}</p>
-                          <ProductScreen c={site} step={i}/>
+                          <ProductScreen c={site} lang={lang} step={i}/>
                         </div>
                       )}
                       {i !== 2 && (
                         <div className="recruit-preview-phone">
                           <p className="recruit-preview-role"><Smartphone size={16} aria-hidden="true"/>{site.sales}</p>
-                          <ProductPhone c={site}/>
+                          <ProductPhone c={site} lang={lang}/>
                         </div>
                       )}
                     </div>
@@ -161,6 +161,9 @@ function PilotPreview({c, site, lang}: {c: RecruitmentCopy; site: SiteCopy; lang
             </figure>
           </TabsContent>
         </Tabs>
+        <div className="recruit-demo-link">
+          <a className="site-button site-button-secondary" href={`/demo?lang=${lang}`}>{publicGrowthCopy[lang].pilotDemo}</a>
+        </div>
       </div>
     </section>
   );

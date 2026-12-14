@@ -5,6 +5,16 @@ import type { Locale } from './types';
 export const demoCopy = {
   th: {
     ...publicGrowthCopy.th,
+    details: 'รายละเอียด / สรุป AI', close: 'ปิด', history: 'ประวัติการติดตาม', area: 'พื้นที่', stage: 'สถานะปัจจุบัน',
+    ownerAccepted: 'รับงานแล้ว', overview: 'ความคืบหน้า', noNotes: 'ยังไม่มีบันทึกการติดตาม',
+    tryNotes: 'เพิ่มบันทึกในมุมมองฝ่ายขาย หรือดูบันทึกของคุณกัญญา ท. และคุณวิชัย ก.',
+    speedHint: 'เวลารับงานเฉลี่ยจำลอง คิดงานที่รับใหม่รายการละ 1 นาที',
+    top: 'Top 3 โชว์รูมสัปดาห์นี้', speed: 'เวลาตอบรับ', drives: 'นัดทดลองขับ', deals: 'ส่งมอบแล้ว', minute: 'นาที',
+    priority: ['ทำก่อน', 'ถัดไป', 'ภายหลัง'],
+    tasks: { unassigned: 'มอบหมายลีดใหม่', waiting: 'เตือนทีมให้รับงาน', booked: 'ยืนยันนัดทดลองขับ', active: 'ติดตามลูกค้าที่สนใจ', delivered: 'สอบถามหลังส่งมอบ', total: 'ดูลีดทั้งหมด' },
+    ring: 'วงแหวนติดตามวันนี้', remaining: 'เหลือ {n} รายการ', cleared: 'ทำงานวันนี้ครบแล้ว', seeActive: 'ดูลูกค้าที่กำลังติดตาม {n} ราย',
+    back: 'กลับไปที่รายการ', changeTime: 'เปลี่ยนเวลาทดลองขับ', info: 'ข้อมูลลูกค้า', saved: 'บันทึกแล้ว',
+    copyFailed: 'กรุณาเลือกข้อความแล้วคัดลอกเอง', local: 'เดโมนี้สร้างข้อความบนอุปกรณ์ของคุณ',
     home: 'หน้าแรก', reset: 'รีเซ็ตเดโม', role: 'มุมมองการใช้งาน',
     manager: 'มุมมองผู้จัดการบนคอมพิวเตอร์', sales: 'มุมมองฝ่ายขายบนมือถือ', salesperson: 'พนักงานขาย',
     isolation: 'พนักงานขายเห็นเฉพาะลีดที่ได้รับมอบหมายให้ตนเอง',
@@ -24,6 +34,16 @@ export const demoCopy = {
   },
   en: {
     ...publicGrowthCopy.en,
+    details: 'Details / AI summary', close: 'Close', history: 'Follow-up history', area: 'Area', stage: 'Current stage',
+    ownerAccepted: 'Accepted', overview: 'Progress', noNotes: 'No follow-up notes yet.',
+    tryNotes: 'Add a note in sales view or open the notes for Kanya T. or Wichai K.',
+    speedHint: 'Simulated average response time. Each new acceptance counts as one minute.',
+    top: 'Showroom Top 3 this week', speed: 'Response time', drives: 'Test drives', deals: 'Delivered', minute: 'min',
+    priority: ['First', 'Next', 'Later'],
+    tasks: { unassigned: 'Assign new leads', waiting: 'Remind reps to accept', booked: 'Confirm test drives', active: 'Follow up with buyers', delivered: 'Check in after delivery', total: 'Review all leads' },
+    ring: 'Daily follow-up ring', remaining: '{n} left', cleared: 'All caught up today', seeActive: 'View active customers ({n})',
+    back: 'Back to list', changeTime: 'Reschedule test drive', info: 'Customer details', saved: 'Note saved',
+    copyFailed: 'Select the text and copy it manually.', local: 'This preview runs on your device.',
     home: 'Home', reset: 'Reset demo', role: 'Demo view',
     manager: 'Manager desktop view', sales: 'Sales mobile view', salesperson: 'Salesperson',
     isolation: 'Salespeople can only see leads assigned to them.',
@@ -43,18 +63,28 @@ export const demoCopy = {
   },
   zh: {
     ...publicGrowthCopy.zh,
+    details: '详情 / AI 摘要', close: '关闭', history: '跟进记录', area: '区域', stage: '当前阶段',
+    ownerAccepted: '已接单', overview: '进展概述', noNotes: '暂无跟进备注',
+    tryNotes: '切换到销售视图添加备注，或查看 Kanya T. 和 Wichai K. 的记录。',
+    speedHint: '模拟平均接单时间，新增接单按 1 分钟计算。',
+    top: '本周门店 Top 3', speed: '响应速度', drives: '预约试驾', deals: '已交车', minute: '分钟',
+    priority: ['优先', '其次', '稍后'],
+    tasks: { unassigned: '分配新线索', waiting: '提醒销售接单', booked: '确认试驾安排', active: '跟进意向客户', delivered: '回访已交车客户', total: '查看门店线索' },
+    ring: '今日跟进闭环', remaining: '剩余 {n} 项', cleared: '今日待办已清零', seeActive: '查看进行中的 {n} 位客户',
+    back: '返回列表', changeTime: '调整试驾时间', info: '客户详情', saved: '备注已保存',
+    copyFailed: '请手动选择并复制文字。', local: '演示在本机生成。',
     home: '首页', reset: '重置演示', role: '演示视图',
     manager: '店长桌面视图', sales: '销售手机视图', salesperson: '销售顾问',
     isolation: '销售顾问只能查看分配给自己的线索。',
     sampleOnly: '请仅使用虚构资料。操作进度会保存在当前浏览器。',
-    total: '全部线索', unassigned: '待分配', booked: '已预约试驾', delivered: '已交车',
+    total: '全部线索', unassigned: '待分配', booked: '已约试驾', delivered: '已交车',
     statement: '月度对账', accepted: '已接收线索', pending: '待接收线索', totalThb: '示例线索费用',
     statementNote: '示例按销售顾问每接收一条线索计费 200 泰铢。',
     add: '添加示例线索', name: '客户姓名', model: '意向车型', paste: '粘贴示例聊天（选填）',
     pasteHint: '例如，分两行输入「姓名：小丽」和「车型：BYD ATTO 3」。',
     importChat: '从聊天填入资料', addButton: '添加线索', leads: '门店线索', myLeads: '我的线索',
     empty: '此视图暂无线索。', assign: '分配给', accept: '确认接单', contacted: '标记已联系',
-    note: '跟进备注', saveNote: '保存备注', driveTime: '试驾日期与时间（泰国时间）',
+    note: '跟进备注', saveNote: '保存跟进备注', driveTime: '试驾日期与时间（泰国时间）',
     book: '保存试驾预约', deliver: '标记已交车', selectSales: '选择销售顾问',
     pilot: '申请 30 天免费试用',
     tabTodo: '待处理', tabActive: '进行中', tabAll: '全部', awaitingAcceptance: '待接单',
@@ -85,3 +115,55 @@ export function demoLeadName(lang: Locale, lead: Pick<DemoLead, 'id' | 'name'>) 
   const sample = thaiSampleNames.get(lead.id);
   return lang === 'th' && sample?.original === lead.name ? sample.localized : lead.name;
 }
+
+// Extra batches keep appointment times intact and distinguish aftercare from a sales pitch.
+export const extraDrafts = {
+  th: {
+    reminder: ['คุณ[CUSTOMER] สำหรับนัดทดลองขับ {model} เวลา {time} ให้ส่งแผนที่โชว์รูมทาง LINE ไหม{p}', 'คุณ[CUSTOMER] ก่อนมาลอง {model} เวลา {time} แจ้งฟังก์ชันที่อยากลองเป็นพิเศษได้เลยนะ{p}'],
+    care: ['คุณ[CUSTOMER] ใช้ {model} เป็นอย่างไรบ้าง{p} หากมีข้อสงสัยทักมาได้เลยนะ{p}', 'ขอบคุณคุณ[CUSTOMER] ที่รับรถ {model} หากต้องการให้แนะนำการใช้งานเพิ่มเติม ยินดีช่วย{p}'],
+    service: ['คุณ[CUSTOMER] ให้ช่วยเช็กกำหนดเข้าศูนย์ครั้งแรกของ {model} ไหม{p}', 'คุณ[CUSTOMER] หากต้องการคู่มือ {model} แจ้งได้เลย ยินดีส่งให้ทาง LINE {p}'],
+  },
+  zh: {
+    reminder: ['[CUSTOMER]，您约了 {time} 试驾 {model}，需要我发一下展厅定位吗？', '[CUSTOMER]，{time} 试驾 {model} 时想重点体验哪些功能？我可以提前准备。'],
+    care: ['[CUSTOMER]，提车后开 {model} 感觉怎么样？有疑问随时联系我。', '[CUSTOMER]，感谢您提车！需要我再介绍一下 {model} 的常用功能吗？'],
+    service: ['[CUSTOMER]，需要我帮您查一下 {model} 的首次保养时间吗？', '[CUSTOMER]，如果需要 {model} 的使用手册，我可以通过 LINE 发给您。'],
+  },
+  en: {
+    reminder: ['Hi [CUSTOMER], would you like directions for your {model} test drive at {time}?', 'Hi [CUSTOMER], any features you’d like to try on the {model} at {time}? I can set them up for you.'],
+    care: ['Hi [CUSTOMER], how is your new {model} working out? I’m here if you have questions.', 'Thanks for picking up your {model}, [CUSTOMER]. Would a quick tour of the controls help?'],
+    service: ['Hi [CUSTOMER], shall I check when your {model} is due for its first service?', 'Hi [CUSTOMER], I can send the {model} manual here on LINE. Would that help?'],
+  },
+};
+
+export const demoInsights = {
+  zh: {
+    line: ['已记录通过 LINE 首次联系客户的话术。', '客户意向和回复时间待确认。', '确认客户收到消息后，标记已联系并记录回复。'],
+    finance: ['客户询问首付 15% 的方案，希望通过 LINE 收到 72 期月供表。', '客户还在等月供明细。', '核对首付和分期条件，将月供表发到 LINE。'],
+    trade: ['客户确认了试驾，希望到店时评估旧车置换价。', '旧车估价待确认。', '安排评估人员在试驾时接待客户。'],
+    assigned: ['已有首次沟通记录。', '尚未确认客户的回复。', '确认客户想先了解的配置，再约定回访时间。'],
+    new: ['已收到客户咨询。', '尚未指定负责人。', '分配给熟悉这款车的销售。'],
+    contacted: ['销售已联系客户。', '尚未确定试驾时间。', '提供两个可选试驾时段。'],
+    test_drive: ['已记录试驾预约。', '尚未记录试驾反馈。', '核对到店时间，试驾后记录客户感受。'],
+    delivered: ['车辆已交付。', '交车后的使用体验待确认。', '回访客户并解答用车问题。'],
+  },
+  en: {
+    line: ['A first LINE message is in the notes.', 'The buyer’s preferences are still open.', 'Check that the message arrived, mark the lead contacted and log the reply.'],
+    finance: ['The buyer asked for a 15% down payment and a 72-month schedule via LINE.', 'The payment breakdown is pending.', 'Check the terms and send the schedule on LINE.'],
+    trade: ['The buyer confirmed a test drive and requested a trade-in appraisal on arrival.', 'The trade-in value is open.', 'Arrange an appraiser for the test drive.'],
+    new: ['An enquiry was logged.', 'The lead needs an owner.', 'Assign a rep who knows this model.'],
+    assigned: ['The first exchange was logged.', 'The buyer’s response is unclear.', 'Check which features matter and agree on a follow-up time.'],
+    contacted: ['The rep contacted the buyer.', 'A test drive has yet to be scheduled.', 'Offer two test-drive times.'],
+    test_drive: ['A test drive is booked.', 'Driving feedback is pending.', 'Check the arrival time and record feedback after the drive.'],
+    delivered: ['Delivery is complete.', 'The first ownership experience is still unclear.', 'Check in and answer any questions about the car.'],
+  },
+  th: {
+    line: ['บันทึกข้อความแรกสำหรับติดต่อทาง LINE แล้ว', 'รอยืนยันความต้องการของลูกค้า', 'ตรวจสอบว่าลูกค้าได้รับข้อความแล้ว อัปเดตสถานะการติดต่อและบันทึกคำตอบ'],
+    finance: ['ลูกค้าสอบถามเงินดาวน์ 15% และขอตารางผ่อน 72 งวดทาง LINE', 'ลูกค้ารอรายละเอียดค่างวด', 'ตรวจสอบเงื่อนไขแล้วส่งตารางผ่อนทาง LINE'],
+    trade: ['ลูกค้ายืนยันนัดทดลองขับและขอประเมินรถคันเก่าที่โชว์รูม', 'รอราคาประเมินรถเทิร์น', 'นัดผู้ประเมินให้ตรงกับเวลาทดลองขับ'],
+    new: ['ได้รับคำถามจากลูกค้าแล้ว', 'รอผู้รับผิดชอบ', 'มอบหมายให้พนักงานที่รู้จักรถรุ่นนี้'],
+    assigned: ['มีบันทึกการติดต่อครั้งแรกแล้ว', 'รอยืนยันคำตอบจากลูกค้า', 'สอบถามฟังก์ชันที่สนใจและนัดเวลาติดตาม'],
+    contacted: ['ฝ่ายขายติดต่อลูกค้าแล้ว', 'รอเวลานัดทดลองขับ', 'เสนอเวลาทดลองขับสองช่วงให้เลือก'],
+    test_drive: ['มีนัดทดลองขับแล้ว', 'รอความคิดเห็นหลังทดลองขับ', 'ยืนยันเวลาเข้าชมและบันทึกผลหลังทดลองขับ'],
+    delivered: ['ส่งมอบรถแล้ว', 'รอความคิดเห็นหลังรับรถ', 'สอบถามการใช้งานและช่วยตอบคำถาม'],
+  },
+};

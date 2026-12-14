@@ -37,11 +37,15 @@ export function createDemoState(period: string): DemoState {
     ['Wichai K.', 'Pathum Thani', 'somchai', 'test_drive'],
     ['Suda R.', 'Bangkok', 'mali', 'delivered'],
   ];
+  const notes: Record<number, string> = {
+    2: 'ลูกค้าสนใจ DEEPAL S05 สอบถามเงินดาวน์ 15% และขอตารางผ่อน 72 งวดผ่าน LINE',
+    3: 'ยืนยันนัดทดลองขับวันเสาร์ 14:00 และขอประเมินเทิร์นรถคันเก่าหน้าโชว์รูม',
+  };
   return {
     period,
     leads: samples.map(([name, area, salesperson, stage], i) => ({
       id: `sample-${i + 1}`, name, model: demoModels[i], area, salesperson, stage, period,
-      accepted: i >= 2, notes: [], testDrive: i === 3 ? period + '-18T14:00' : '',
+      accepted: i >= 2, notes: notes[i] ? [notes[i]] : [], testDrive: i === 3 ? period + '-18T14:00' : '',
     })),
   };
 }

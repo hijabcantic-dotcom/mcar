@@ -20,7 +20,7 @@ export const recruitmentCopy = {
     previewScreens: '查看各步界面',
     previewVideo: '观看 33 秒介绍视频（泰语配音）',
     previewVideoCaption: '33 秒展厅实景宣传片，展现线索分配、手机跟进与试驾接待流程。',
-    previewTabs: ['接收与分配线索', '销售手机端跟进', '进度与月度对账'],
+    previewTabs: ['接收与分配线索', '销售手机端跟进', 'AI 复盘与团队激励'],
     previewCaption: '管理端与销售端真实交互视图（示例数据）。',
     timelineTitle: '只需三步开启试用',
     timeline: [
@@ -133,7 +133,7 @@ export const recruitmentCopy = {
     previewScreens: 'Interactive screens',
     previewVideo: 'Watch 33s video (Thai narration)',
     previewVideoCaption: '33-second dealership walkthrough showing lead assignment, mobile follow-up and test drives (Thai audio).',
-    previewTabs: ['Receive & assign', 'Mobile follow-up', 'Overview & statements'],
+    previewTabs: ['Receive & assign', 'Mobile follow-up', 'AI insights & Top 3'],
     previewCaption: 'Manager and sales interface shown with sample dealership data.',
     timelineTitle: 'Three steps to get started',
     timeline: [
@@ -246,7 +246,7 @@ export const recruitmentCopy = {
     previewScreens: 'สำรวจหน้าจอการทำงาน',
     previewVideo: 'ดูวิดีโอแนะนำ 33 วินาที (เสียงพากย์ไทย)',
     previewVideoCaption: 'วิดีโอแนะนำ 33 วินาที แสดงขั้นตอนรับลีด มอบหมายงาน และนัดทดลองขับ (มีเสียงพากย์ไทย)',
-    previewTabs: ['รับและมอบหมายลีด', 'ติดตามผ่านมือถือ', 'ภาพรวมและสรุปยอด'],
+    previewTabs: ['รับและมอบหมายลีด', 'ติดตามผ่านมือถือ', 'สรุป AI และผลงานทีม'],
     previewCaption: 'ตัวอย่างหน้าจอผู้จัดการและฝ่ายขาย (ข้อมูลจำลอง)',
     timelineTitle: 'เริ่มใช้งานง่ายใน 3 ขั้นตอน',
     timeline: [

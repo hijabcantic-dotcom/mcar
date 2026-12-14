@@ -300,7 +300,7 @@ export async function handle(r:Request,path:string,afterResponse:(task:()=>Promi
    const result=rows.results.map(w=>{const data=JSON.parse(w.data) as BusinessState,managerMember=members.results.find(m=>m.workspace_id===w.id&&m.role==='manager'&&m.active===1),latest=invites.results.find(i=>i.workspace_id===w.id);let managerInfo:Record<string,unknown>|null=null;
     if(managerMember)managerInfo={status:'active',name:managerMember.name,email:managerMember.email,userId:managerMember.user_id};
     else if(latest)managerInfo={status:latest.revoked?'revoked':latest.used_by?'joined':latest.expires_at<=Date.now()?'expired':'pending',inviteId:latest.id,email:latest.email,name:latest.name,mailStatus:latest.mail_status};
-    return {id:w.id,name:w.name,sampleMode:data.sampleMode,cplBilling:data.features?.cplBilling===true,createdAt:w.created_at,updatedAt:w.updated_at,leadCount:data.leads.length,activeEmployeeCount:data.employees.filter(e=>e.active).length,memberCount:members.results.filter(m=>m.workspace_id===w.id).length,manager:managerInfo};
+    return {id:w.id,name:w.name==='Siam Lead'?'MCar Lead':w.name,sampleMode:data.sampleMode,cplBilling:data.features?.cplBilling===true,createdAt:w.created_at,updatedAt:w.updated_at,leadCount:data.leads.length,activeEmployeeCount:data.employees.filter(e=>e.active).length,memberCount:members.results.filter(m=>m.workspace_id===w.id).length,manager:managerInfo};
    });return json({workspaces:result});
   }
   const p=await input(r),requestId=p.requestId,name=typeof p.name==='string'?p.name.trim():'',managerName=typeof p.managerName==='string'?p.managerName.trim():'',email=typeof p.managerEmail==='string'?p.managerEmail.trim().toLowerCase():'';

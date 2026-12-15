@@ -173,6 +173,26 @@
   line-height: 1.65;
 }
 
+.pricing-subscribe-button { display:flex; width:100%; min-height:48px; justify-content:center; align-items:center; margin-top:10px; padding:10px 16px; border:1px solid var(--apple-border-strong); border-radius:var(--r-control); background:var(--apple-bg); color:var(--pricing-link); font:inherit; font-size:15px; font-weight:500; cursor:pointer; transition:background-color 160ms ease, border-color 160ms ease; }
+.pricing-subscribe-button:hover:not(:disabled) { background:var(--apple-surface-subtle); border-color:var(--pricing-link); }
+.pricing-subscribe-button:focus-visible,.pricing-checkout-modal button:focus-visible,.pricing-checkout-modal input:focus-visible { outline:2px solid var(--apple-blue); outline-offset:2px; }
+.pricing-checkout-backdrop { position:fixed; z-index:1000; inset:0; display:grid; place-items:center; padding:20px; background:rgba(15,23,42,.38); -webkit-backdrop-filter:blur(10px); backdrop-filter:blur(10px); }
+.pricing-checkout-modal { width:min(100%,480px); padding:28px; border:1px solid var(--apple-border); border-radius:20px; background:var(--apple-bg); color:var(--apple-ink); box-shadow:0 24px 64px rgba(15,23,42,.18); }
+.pricing-checkout-head { display:flex; align-items:flex-start; justify-content:space-between; gap:12px; margin-bottom:10px; }
+.pricing-checkout-head h2 { margin:0; font-size:21px; font-weight:600; line-height:1.35; }
+.pricing-checkout-summary { margin:0 0 10px; padding:10px 14px; border:1px solid var(--apple-border); border-radius:var(--r-control); background:var(--apple-surface-subtle); color:var(--apple-ink); font-size:14px; }
+.pricing-checkout-signed { margin-top:14px; padding:10px 14px; border:1px solid var(--apple-border); border-radius:var(--r-control); background:var(--apple-surface-subtle); font-size:14px; }
+.pricing-checkout-modal p { line-height:1.65; }
+.pricing-checkout-modal label { display:grid; gap:7px; margin-top:16px; color:var(--apple-ink); font-size:14px; font-weight:500; }
+.pricing-checkout-modal input { width:100%; min-height:46px; padding:10px 12px; border:1px solid var(--apple-border-strong); border-radius:var(--r-control); background:var(--apple-bg); color:var(--apple-ink); font:inherit; font-size:16px; transition:border-color 160ms ease; }
+.pricing-checkout-modal input:focus { border-color:var(--apple-blue); }
+.pricing-checkout-modal form .site-button { width:100%; min-height:48px; justify-content:center; margin-top:18px; }
+.pricing-checkout-close { flex:none; min-width:44px; min-height:44px; padding:8px 14px; border:1px solid var(--apple-border); border-radius:var(--r-control); background:var(--apple-bg); color:var(--apple-ink-secondary); font:inherit; font-size:14px; font-weight:500; cursor:pointer; transition:background-color 160ms ease; }
+.pricing-checkout-close:hover { background:var(--apple-surface-subtle); color:var(--apple-ink); }
+.pricing-checkout-error { margin-top:12px; color:#b42318; font-size:14px; }
+:lang(th) .pricing-checkout-modal { font-family:var(--font-thai,'Noto Sans Thai'),sans-serif; line-height:1.65; }
+@media (prefers-reduced-motion: reduce) { .pricing-subscribe-button, .pricing-checkout-modal input, .pricing-checkout-close { transition:none; } }
+
 .pricing-trust {
   margin-top: var(--pricing-section-gap);
 }
@@ -275,6 +295,7 @@
     border-inline-start: 0;
     border-top: 1px solid var(--apple-border-strong);
   }
+  .pricing-checkout-modal { padding:24px 20px; }
 }
 
 @media (prefers-reduced-transparency: reduce) {

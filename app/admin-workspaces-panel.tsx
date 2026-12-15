@@ -6,7 +6,7 @@ import {adminCopy} from '../lib/admin-copy';
 import type {Locale} from '../lib/types';
 
 export type ApplicationPrefill={dealership:string;contact_name:string;email:string;locale:Locale};
-type Workspace={id:string;name:string;sampleMode:boolean;cplBilling:boolean;createdAt:number;updatedAt:number;leadCount:number;activeEmployeeCount:number;memberCount:number;manager:null|{status:string;name:string;email:string;mailStatus?:string|null;inviteId?:string}};
+type Workspace={id:string;name:string;sampleMode:boolean;cplBilling:boolean;createdAt:number;updatedAt:number;leadCount:number;activeEmployeeCount:number;memberCount:number;manager:null|{status:string;name:string;email:string;mailStatus?:string|null;inviteId?:string};subscription:null|{plan:'starter'|'pro';status:string;readOnly:boolean}};
 type Receipt={url:string;mail?:{status:string;code?:string}};
 export default function AdminWorkspacesPanel({locale,onError,onChanged,prefill,provisionSignal}:{locale:Locale;onError?:(code:string)=>void;onChanged?:()=>void;prefill?:ApplicationPrefill|null;provisionSignal?:number}){
  const c=adminCopy[locale],[items,setItems]=useState<Workspace[]|null>(null),[busy,setBusy]=useState(false),[dialog,setDialog]=useState<'create'|'invite'|'rename'|null>(null),[formPrefill,setFormPrefill]=useState<ApplicationPrefill|null>(null),[target,setTarget]=useState<Workspace|null>(null),[receipt,setReceipt]=useState<Receipt|null>(null),[message,setMessage]=useState('');
@@ -21,7 +21,7 @@ export default function AdminWorkspacesPanel({locale,onError,onChanged,prefill,p
  return <section className="card admin-workspaces" lang={locale}>
   <header className="admin-workspaces-head"><div><Building2 className="icon"/><div><h2>{c.workspaces}</h2><p>{c.count}: {items?.length??'—'}</p></div></div><button className="btn primary" type="button" onClick={()=>{setFormPrefill(null);setDialog('create');}}><Plus className="icon"/>{c.open}</button></header>
   {!items?<button className="btn" type="button" disabled={busy} onClick={()=>void refresh()}>{c.workspaces}</button>:<div className="admin-workspace-list">{items.map(item=><article className="admin-workspace" key={item.id}>
-   <div className="admin-workspace-title"><div><h3>{item.name}</h3><code>{item.id}</code></div><span className="pill">{item.sampleMode?c.sampleMode:c.live}</span></div>
+   <div className="admin-workspace-title"><div><h3>{item.name}</h3><code>{item.id}</code></div><div className="row"><span className="pill">{item.sampleMode?c.sampleMode:c.live}</span>{item.subscription&&<span className={'pill '+(item.subscription.readOnly?'red':item.subscription.status==='active'?'green':'orange')}>{c[item.subscription.plan]} · {c['subscription.'+item.subscription.status]||item.subscription.status}</span>}</div></div>
    <p>{c.leads}: {item.leadCount} · {c.employees}: {item.activeEmployeeCount}</p>
    <p>{item.manager?.name||'—'} · {item.manager?.email||'—'} · {c[(item.manager?.status||'pending') as keyof typeof c]||item.manager?.status}</p>
    <div className="admin-workspace-actions"><button className={item.cplBilling?'btn soft':'btn'} type="button" disabled={busy} onClick={()=>void update(item,{cplBilling:!item.cplBilling})} aria-pressed={item.cplBilling}>{c.cpl}: {item.cplBilling?'✓':'—'}</button><button className="btn" type="button" disabled={busy} onClick={()=>{setTarget(item);setDialog('rename');}}>{c.rename}</button>{item.manager?.status!=='active'&&<button className="btn" type="button" disabled={busy} onClick={()=>{setTarget(item);setDialog('invite');}}>{c.managerInvite}</button>}</div>

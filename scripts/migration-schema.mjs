@@ -23,6 +23,7 @@ export const TABLES = [
     name: 'crm_invites',
     pk: 'id',
     columns: ['id', 'workspace_id', 'token_hash', 'email', 'name', 'employee_id', 'role', 'expires_at', 'used_by', 'revoked', 'created_at', 'request_id', 'locale'],
+    defaults: { role: 'sales' },
     secret: false,
   },
   {

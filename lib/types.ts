@@ -51,7 +51,8 @@ export interface SpeedStreak {
   todayInProgress: boolean;
 }
 
-export interface SessionState {revision:number;workspace:{id:string;name:string};viewer:Actor&{locale:Locale;email:string;isPlatformAdmin?:boolean};data:BusinessState;aiEnabled:boolean;recognition?: ShowroomRecognition;}
+import type { WorkspaceSubscriptionSummary } from './billing/provider';
+export interface SessionState {revision:number;workspace:{id:string;name:string};viewer:Actor&{locale:Locale;email:string;isPlatformAdmin?:boolean};data:BusinessState;aiEnabled:boolean;recognition?: ShowroomRecognition;subscription?:WorkspaceSubscriptionSummary|null;}
 
 export type AiPoliteParticle = 'khrap' | 'kha';
 export type FollowScenario = 'drive_reminder' | 'post_drive_close' | 'first_contact' | 'post_quote_nudge' | 'general_followup';

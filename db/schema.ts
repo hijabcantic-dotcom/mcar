@@ -108,3 +108,12 @@ export const authEvents=sqliteTable('crm_auth_events',{
  id:text('id').primaryKey(),stage:text('stage').notNull(),reason:text('reason').notNull(),providerStatus:integer('provider_status'),
  requestRef:text('request_ref').notNull(),createdAt:integer('created_at').notNull(),
 },t=>[index('crm_auth_event_created').on(t.createdAt)]);
+
+export const billingSubscriptions=sqliteTable('crm_billing_subscriptions',{
+ workspaceId:text('workspace_id').primaryKey().references(()=>workspaces.id),provider:text('provider').notNull(),providerSubscriptionId:text('provider_subscription_id').unique(),
+ managerEmail:text('manager_email'),plan:text('plan').notNull(),interval:text('interval').notNull(),status:text('status').notNull(),nextBilledAt:text('next_billed_at'),
+ graceUntil:integer('grace_until'),lastEventAt:integer('last_event_at').notNull().default(0),createdAt:integer('created_at').notNull(),updatedAt:integer('updated_at').notNull(),
+});
+export const billingEvents=sqliteTable('crm_billing_events',{
+ provider:text('provider').notNull(),eventId:text('event_id').notNull(),eventType:text('event_type').notNull(),occurredAt:integer('occurred_at').notNull(),processedAt:integer('processed_at').notNull(),
+},t=>[uniqueIndex('crm_billing_events_provider_event').on(t.provider,t.eventId)]);

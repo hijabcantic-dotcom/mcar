@@ -26,7 +26,12 @@ try {
       if (rows.length) {
         if (rows[0].digest !== digest) throw new Error(`Applied migration differs from ${file}.`);
       } else {
-        for (const sql of text.split('--> statement-breakpoint').map(statement => statement.trim()).filter(Boolean)) {
+        const inviteRoleMigration = file === '0011_invite_role.sql';
+        const inviteColumns = inviteRoleMigration
+          ? await transaction.execute('PRAGMA table_info(crm_invites)')
+          : null;
+        const hasInviteRole = inviteColumns?.rows.some(row => row.name === 'role') ?? false;
+        for (const sql of (hasInviteRole ? [] : text.split('--> statement-breakpoint')).map(statement => statement.trim()).filter(Boolean)) {
           await transaction.execute(sql);
         }
         await transaction.execute({

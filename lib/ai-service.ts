@@ -23,6 +23,7 @@ type Scope = {
   actorNames?: string[];
   now?: number;
   config?: AiConfig;
+  dailyLimitOverride?: number;
   fetchImpl?: typeof fetch;
 };
 
@@ -148,7 +149,7 @@ export function createAiService(scope: Scope) {
   const now = scope.now ?? Date.now();
   const clock = () => scope.now ?? Date.now();
   const day = thaiDay(now);
-  const config = scope.config ?? aiConfig();
+  const config = { ...(scope.config ?? aiConfig()), ...(scope.dailyLimitOverride ? { dailyLimit: scope.dailyLimitOverride } : {}) };
   const demo = !config.apiKey && data.sampleMode === true;
   const mode = demo ? 'demo' : [config.provider, config.model, config.baseUrl];
   const configured = () => {

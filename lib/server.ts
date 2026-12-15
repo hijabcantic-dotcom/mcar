@@ -10,6 +10,8 @@ import { BusinessError, emptyState, fail, mutate, projectState, seedState } from
 import { buildShowroomRecognition } from './gamification';
 import { aiKeyConfigured } from './ai-client';
 import { createAiService } from './ai-service';
+import { handlePaddleWebhook, subscriptionForWorkspace } from './billing/service';
+import { getPricingConfig, STARTER_AI_DAILY_LIMIT } from './pricing-config';
 import { openLead } from './dealer-workflow';
 import {mailSettingsView,saveMailSettings,insertInvitationMail,cancelInvitationMail,prepareInvitationMail,prepareTestMail,dispatchMail,receiveMailWebhook,mailSummary,latestInvitationMail,sendPilotApplicationMails,sendLeadAssignedMail} from './mail-service';
 import type { Actor,BusinessState,Lead,Locale,SessionState } from './types';
@@ -51,7 +53,7 @@ async function snapshot(ctx:Awaited<ReturnType<typeof context>>):Promise<Session
    if(row?.lead_id===lead.id)lead.intake!.kind=row.kind;
   }
  }
- return {revision:w.revision,workspace:{id:w.id,name:w.name==='Siam Lead'?'MCar Lead':w.name},viewer:{...ctx.actor,locale:ctx.m.locale,email:ctx.u.email,isPlatformAdmin:await isPlatformAdmin(ctx)},data,recognition,aiEnabled:aiKeyConfigured()||fullData.sampleMode===true};
+ return {revision:w.revision,workspace:{id:w.id,name:w.name==='Siam Lead'?'MCar Lead':w.name},viewer:{...ctx.actor,locale:ctx.m.locale,email:ctx.u.email,isPlatformAdmin:await isPlatformAdmin(ctx)},data,recognition,aiEnabled:aiKeyConfigured()||fullData.sampleMode===true,subscription:await subscriptionForWorkspace(db(),w.id)};
 }
 function manager(ctx:Awaited<ReturnType<typeof context>>){if(ctx.actor.role!=='manager')fail('FORBIDDEN',403);}
 async function isPlatformAdmin(ctx:Awaited<ReturnType<typeof context>>){
@@ -104,8 +106,9 @@ async function aiRoute(r:Request,path:string,ctx:Awaited<ReturnType<typeof conte
   (refresh!==undefined&&typeof refresh!=='boolean'))fail('BAD_INPUT');
  const w=await workspace(ctx.m.workspace_id),data=JSON.parse(w.data) as BusinessState;
  const uiLang=r.headers.get('accept-language');
+ const aiSubscription=await subscriptionForWorkspace(db(),w.id),planLimit=aiSubscription&&!aiSubscription.readOnly&&aiSubscription.plan==='starter'?STARTER_AI_DAILY_LIMIT:undefined;
  const service=createAiService({db:db(),workspaceId:w.id,data,locale:draft&&aiLocale(uiLang)?uiLang:ctx.m.locale,
-  actorNames:[ctx.actor.name,ctx.m.name,ctx.u.displayName,ctx.u.fullName??'']});
+  actorNames:[ctx.actor.name,ctx.m.name,ctx.u.displayName,ctx.u.fullName??''],dailyLimitOverride:planLimit});
  if(daily)return json(await service.dailyBrief({locale,refresh},cacheOnly));
  const lead=data.leads.find(l=>l.id===leadId);
  if(!lead||ctx.actor.role==='sales'&&(!ctx.actor.employeeId||lead.owner!==ctx.actor.employeeId))fail('NOT_FOUND',404);
@@ -174,6 +177,8 @@ async function createInvitation(ctx:Awaited<ReturnType<typeof context>>,r:Reques
  const employeeId=p.employeeId||previous?.employee_id;
  let employee=s.employees.find(e=>e.id===employeeId&&e.active);
  if(employeeId&&!employee)fail('BAD_EMPLOYEE');
+ const sub=await subscriptionForWorkspace(db(),w.id);
+ if(!employee&&sub&&!sub.readOnly&&sub.maxSalesStaff!==null&&s.employees.filter(item=>item.active).length>=sub.maxSalesStaff)fail('PLAN_SEAT_LIMIT',403);
  const name=requestedName||employee?.name||previous?.name||email.split('@')[0].slice(0,80);
  if(!employee){employee={id:'sales-'+crypto.randomUUID().slice(0,8),name,thai:'',active:true};s.employees.push(employee);}
  const linked=await db().prepare('SELECT user_id FROM crm_members WHERE workspace_id=? AND employee_id=?').bind(w.id,employee.id).first();
@@ -252,7 +257,18 @@ async function createManagerInvitation(r:Request,workspaceId:string,name:string,
 export async function handle(r:Request,path:string,afterResponse:(task:()=>Promise<unknown>)=>void=(task)=>{void task();}){try{
  if(path.startsWith('line/webhook/')&&r.method==='POST')return json(await receiveLine(db(),bindings,r,path.slice(13)));
  if(path==='mail/webhook'&&r.method==='POST')return json(await receiveMailWebhook(db(),bindings,r));
+ if(path==='paddle/webhook'&&r.method==='POST'){
+  const raw=await r.text();if(raw.length>256000)return json({error:'PADDLE_EVENT_INVALID'},413);
+  try{return json({ok:true,...await handlePaddleWebhook(db(),raw,r.headers.get('Paddle-Signature'))});}
+  catch(error){const status=typeof error==='object'&&error&&'status' in error?Number(error.status):400;const code=typeof error==='object'&&error&&'code' in error?String(error.code):'PADDLE_EVENT_INVALID';return json({error:code},status);}
+ }
  if(path==='health'&&r.method==='GET'){await db().prepare('SELECT id FROM crm_workspaces LIMIT 1').first();return json({ok:true,database:'libSQL'});}
+ if(path==='billing/checkout-config'&&r.method==='GET'){
+  const config=getPricingConfig(),tokenValue=process.env.PADDLE_CLIENT_TOKEN?.trim()||'',prices={starter:{monthly:config.plans.starter.paddlePriceIdMonthly,annual:config.plans.starter.paddlePriceIdAnnual},pro:{monthly:config.plans.pro.paddlePriceIdMonthly,annual:config.plans.pro.paddlePriceIdAnnual}};
+  const enabled=!!tokenValue&&Object.values(prices).some(p=>!!(p.monthly||p.annual));let viewer:Record<string,unknown>|undefined;
+  try{const account=await currentAccount(db(),r);if(account){const member=await db().prepare("SELECT workspace_id,name,role,active FROM crm_members WHERE user_id=?").bind(account.userId).first<{workspace_id:string;name:string;role:string;active:number}>();if(member?.active&&member.role==='manager'){const w=await workspace(member.workspace_id);viewer={workspaceId:w.id,workspaceName:w.name==='Siam Lead'?'MCar Lead':w.name,email:account.email,isManager:true};}}}catch{/* Public checkout config remains usable for visitors. */}
+  return json({enabled,env:process.env.PADDLE_ENV==='live'?'live':'sandbox',...(enabled?{token:tokenValue,prices}:{}),...(viewer?{viewer}:{})});
+ }
  secureWrite(r);
  if(path==='recruit/events'&&r.method==='POST')return json(await recordFunnelEvent(db(),await input(r,2048)));
  if((path==='recruit/applications'||path==='recruit/inquiry')&&r.method==='POST'){
@@ -266,7 +282,10 @@ export async function handle(r:Request,path:string,afterResponse:(task:()=>Promi
   }
   return json({id:result.id,received:true});
  }
- if(path.startsWith('intake/public/'))return json(await publicIntake(db(),r,path.slice(14),r.method==='POST'?await input(r):undefined));
+ if(path.startsWith('intake/public/')){
+  if(r.method==='POST'){const entry=await db().prepare('SELECT workspace_id FROM crm_intake_entries WHERE slug=? AND active=1').bind(path.slice(14)).first<{workspace_id:string}>();if(entry&&(await subscriptionForWorkspace(db(),entry.workspace_id))?.readOnly)fail('SUBSCRIPTION_READ_ONLY',403);}
+  return json(await publicIntake(db(),r,path.slice(14),r.method==='POST'?await input(r):undefined));
+ }
  if(path==='auth/config'&&r.method==='GET')return json(await authSettings(db(),bindings,true));
  if(path==='auth/me'&&r.method==='GET')return json(await accountStatus(db(),r));
  if(path==='auth/email'&&r.method==='POST')return json(await requestEmailCode(db(),bindings,r,await input(r)));
@@ -285,6 +304,8 @@ export async function handle(r:Request,path:string,afterResponse:(task:()=>Promi
  if((path==='session'||path==='state')&&r.method==='GET'){const ctx=await context(r);return json(await snapshot(ctx));}
  if(path==='join'&&r.method==='POST'){await ensureInviteSchema(db());return json(await joinInvitation(await identity(r),await input(r)));}
  const ctx=await context(r);
+ const subscription=await subscriptionForWorkspace(db(),ctx.m.workspace_id);
+ if(subscription?.readOnly&&(['mutate','invites','workspace','intake','pilot/restore','pilot/backups'].some(prefix=>path===prefix||path.startsWith(prefix+'/'))||aiRoutes.includes(path))&&['POST','PATCH','DELETE'].includes(r.method))fail('SUBSCRIPTION_READ_ONLY',403);
  if((r.method==='POST'&&aiRoutes.includes(path))||(r.method==='GET'&&path==='ai/daily-brief'))return await aiRoute(r,path,ctx);
  if(ctx.actor.isTest&&['POST','PATCH','DELETE'].includes(r.method)&&!(path==='trial-view'&&r.method==='DELETE'))fail('READ_ONLY_VIEW',403);
  if(path==='recruit/applications'&&r.method==='GET'){await platformAdmin(ctx);return json(await applicationList(db()));}
@@ -297,11 +318,11 @@ export async function handle(r:Request,path:string,afterResponse:(task:()=>Promi
     db().prepare('SELECT user_id,workspace_id,name,email,role,active FROM crm_members ORDER BY created_at DESC').all<Member&{user_id:string}>(),
     db().prepare("SELECT i.*, (SELECT j.status FROM crm_mail_jobs j WHERE j.invitation_id=i.id ORDER BY j.created_at DESC,j.id DESC LIMIT 1) AS mail_status FROM crm_invites i WHERE i.role='manager' ORDER BY i.created_at DESC").all<RoleInvitation&{mail_status:string|null}>(),
    ]);
-   const result=rows.results.map(w=>{const data=JSON.parse(w.data) as BusinessState,managerMember=members.results.find(m=>m.workspace_id===w.id&&m.role==='manager'&&m.active===1),latest=invites.results.find(i=>i.workspace_id===w.id);let managerInfo:Record<string,unknown>|null=null;
+   const result=await Promise.all(rows.results.map(async w=>{const data=JSON.parse(w.data) as BusinessState,managerMember=members.results.find(m=>m.workspace_id===w.id&&m.role==='manager'&&m.active===1),latest=invites.results.find(i=>i.workspace_id===w.id);let managerInfo:Record<string,unknown>|null=null;
     if(managerMember)managerInfo={status:'active',name:managerMember.name,email:managerMember.email,userId:managerMember.user_id};
     else if(latest)managerInfo={status:latest.revoked?'revoked':latest.used_by?'joined':latest.expires_at<=Date.now()?'expired':'pending',inviteId:latest.id,email:latest.email,name:latest.name,mailStatus:latest.mail_status};
-    return {id:w.id,name:w.name==='Siam Lead'?'MCar Lead':w.name,sampleMode:data.sampleMode,cplBilling:data.features?.cplBilling===true,createdAt:w.created_at,updatedAt:w.updated_at,leadCount:data.leads.length,activeEmployeeCount:data.employees.filter(e=>e.active).length,memberCount:members.results.filter(m=>m.workspace_id===w.id).length,manager:managerInfo};
-   });return json({workspaces:result});
+    return {id:w.id,name:w.name==='Siam Lead'?'MCar Lead':w.name,sampleMode:data.sampleMode,cplBilling:data.features?.cplBilling===true,createdAt:w.created_at,updatedAt:w.updated_at,leadCount:data.leads.length,activeEmployeeCount:data.employees.filter(e=>e.active).length,memberCount:members.results.filter(m=>m.workspace_id===w.id).length,manager:managerInfo,subscription:await subscriptionForWorkspace(db(),w.id)};
+   }));return json({workspaces:result});
   }
   const p=await input(r),requestId=p.requestId,name=typeof p.name==='string'?p.name.trim():'',managerName=typeof p.managerName==='string'?p.managerName.trim():'',email=typeof p.managerEmail==='string'?p.managerEmail.trim().toLowerCase():'';
   const locale=(p.locale??'th') as Locale,sampleMode=p.sampleMode===undefined?true:p.sampleMode,seedSamples=p.seedSampleLeads===undefined?true:p.seedSampleLeads,cpl=p.cplBilling===true;
@@ -367,6 +388,11 @@ export async function handle(r:Request,path:string,afterResponse:(task:()=>Promi
   try{
    const w=await workspace(ctx.m.workspace_id);if(w.revision!==p.revision)fail('CONFLICT',409);
    const before=JSON.parse(w.data) as BusinessState;
+   if(subscription&&!subscription.readOnly&&subscription.maxSalesStaff!==null&&(p.action==='employee.create'||p.action==='employee.archive'&&payload.active===true)){
+    const current=typeof payload.employeeId==='string'?before.employees.find(item=>item.id===payload.employeeId):undefined;
+    const activating=p.action==='employee.create'||p.action==='employee.archive'&&payload.active===true&&!current?.active;
+    if(activating&&before.employees.filter(item=>item.active).length>=subscription.maxSalesStaff)fail('PLAN_SEAT_LIMIT',403);
+   }
    const beforeOwner=p.action==='assign'?before.leads.find(lead=>lead.id===payload.id)?.owner:undefined;
    let next:BusinessState;
    if(p.action==='backup.restore'){

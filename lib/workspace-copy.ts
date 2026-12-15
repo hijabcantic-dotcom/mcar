@@ -71,7 +71,7 @@ const en={
  "clearSearch": "Clear search",
  "resetFilters": "Reset filters",
  "correctionAvailable": "The manager can correct the most recent status change.",
- "event.employeeCreated":"Salesperson profile created","event.employeeUpdated":"Salesperson profile updated","event.employeeDisabled":"Salesperson profile disabled","event.employeeEnabled":"Salesperson profile enabled","event.reassignedUnassigned":"Lead returned to the unassigned queue","event.workspaceCreated":"Workspace created","event.cplBillingUpdated":"CPL billing setting updated","error.CPL_DISABLED":"CPL billing is disabled for this workspace."
+ "event.employeeCreated":"Salesperson profile created","event.employeeUpdated":"Salesperson profile updated","event.employeeDisabled":"Salesperson profile disabled","event.employeeEnabled":"Salesperson profile enabled","event.reassignedUnassigned":"Lead returned to the unassigned queue","event.workspaceCreated":"Workspace created","event.cplBillingUpdated":"CPL billing setting updated","error.CPL_DISABLED":"CPL billing is disabled for this workspace.","error.SUBSCRIPTION_READ_ONLY":"Subscription is inactive. Your workspace is in read-only export mode with all records preserved.","error.PLAN_SEAT_LIMIT":"Starter supports up to 5 active salespeople. Upgrade to Pro for unlimited sales seats.","subscription.trialing":"Trialing","subscription.active":"Active","subscription.past_due":"Past due (grace period)","subscription.canceled":"Canceled (read-only export)"
 };
 export const workspaceCopy:Record<Locale,typeof en>={en,zh:{
  "settings": "系统设置",
@@ -145,7 +145,7 @@ export const workspaceCopy:Record<Locale,typeof en>={en,zh:{
  "clearSearch": "清除搜索",
  "resetFilters": "重置筛选",
  "correctionAvailable": "最近一次状态变更可由店长更正。",
- "event.employeeCreated":"已创建销售档案","event.employeeUpdated":"已更新销售档案","event.employeeDisabled":"已停用销售档案","event.employeeEnabled":"已启用销售档案","event.reassignedUnassigned":"线索已退回待分配队列","event.workspaceCreated":"已创建门店空间","event.cplBillingUpdated":"已更新 CPL 对账设置","error.CPL_DISABLED":"此门店尚未启用 CPL 对账。"
+ "event.employeeCreated":"已创建销售档案","event.employeeUpdated":"已更新销售档案","event.employeeDisabled":"已停用销售档案","event.employeeEnabled":"已启用销售档案","event.reassignedUnassigned":"线索已退回待分配队列","event.workspaceCreated":"已创建门店空间","event.cplBillingUpdated":"已更新 CPL 对账设置","error.CPL_DISABLED":"此门店尚未启用 CPL 对账。","error.SUBSCRIPTION_READ_ONLY":"当前订阅已暂停，工作区处于只读导出模式。历史数据完整保留，续费后即可恢复编辑。","error.PLAN_SEAT_LIMIT":"当前 Starter 方案最多支持 5 名活跃销售，请升级至 Pro 方案以解锁不限销售人数。","subscription.trialing":"试用中","subscription.active":"已生效","subscription.past_due":"待续费（宽限期内）","subscription.canceled":"已取消（只读导出模式）"
 },th:{
  "settings": "ตั้งค่าระบบ",
  "more": "เพิ่มเติม",
@@ -218,5 +218,5 @@ export const workspaceCopy:Record<Locale,typeof en>={en,zh:{
  "clearSearch": "ล้างการค้นหา",
  "resetFilters": "รีเซ็ตตัวกรอง",
  "correctionAvailable": "ผู้จัดการแก้ไขการเปลี่ยนสถานะล่าสุดได้",
- "event.employeeCreated":"สร้างโปรไฟล์พนักงานขายแล้ว","event.employeeUpdated":"อัปเดตโปรไฟล์พนักงานขายแล้ว","event.employeeDisabled":"ปิดใช้งานโปรไฟล์แล้ว","event.employeeEnabled":"เปิดใช้งานโปรไฟล์แล้ว","event.reassignedUnassigned":"ส่งลีดกลับคิวที่ยังไม่มอบหมาย","event.workspaceCreated":"สร้างพื้นที่โชว์รูมแล้ว","event.cplBillingUpdated":"อัปเดตการตั้งค่า CPL แล้ว","error.CPL_DISABLED":"พื้นที่นี้ยังไม่ได้เปิดใช้การคิดค่าลีด CPL"
+ "event.employeeCreated":"สร้างโปรไฟล์พนักงานขายแล้ว","event.employeeUpdated":"อัปเดตโปรไฟล์พนักงานขายแล้ว","event.employeeDisabled":"ปิดใช้งานโปรไฟล์แล้ว","event.employeeEnabled":"เปิดใช้งานโปรไฟล์แล้ว","event.reassignedUnassigned":"ส่งลีดกลับคิวที่ยังไม่มอบหมาย","event.workspaceCreated":"สร้างพื้นที่โชว์รูมแล้ว","event.cplBillingUpdated":"อัปเดตการตั้งค่า CPL แล้ว","error.CPL_DISABLED":"พื้นที่นี้ยังไม่ได้เปิดใช้การคิดค่าลีด CPL","error.SUBSCRIPTION_READ_ONLY":"แพ็กเกจหยุดใช้งานชั่วคราว พื้นที่ทำงานอยู่ในโหมดอ่านและส่งออกข้อมูลเท่านั้น ข้อมูลเดิมยังอยู่ครบถ้วน","error.PLAN_SEAT_LIMIT":"แพ็กเกจ Starter รองรับพนักงานขายที่ใช้งานได้สูงสุด 5 คน กรุณาอัปเกรดเป็น Pro เพื่อเพิ่มได้ไม่จำกัด","subscription.trialing":"ช่วงทดลอง","subscription.active":"ใช้งานอยู่","subscription.past_due":"รอชำระต่ออายุ (ระยะผ่อนผัน)","subscription.canceled":"ยกเลิกแล้ว (โหมดอ่านและส่งออกข้อมูล)"
 }};

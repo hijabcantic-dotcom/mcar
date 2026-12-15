@@ -1,5 +1,7 @@
 export const PILOT_DAYS = 30;
 export const REFUND_WINDOW_DAYS = 14;
+export const STARTER_AI_DAILY_LIMIT = 30;
+export const PRO_AI_DAILY_LIMIT = 120;
 export const ANNUAL_MONTHS_CHARGED = 10;
 export const ANNUAL_MONTHS_FREE = 2;
 export const PRICING_CURRENCY = 'THB';

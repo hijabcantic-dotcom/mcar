@@ -580,3 +580,4 @@ body:lang(th), .mvp-layout:lang(th), .sales-live:lang(th) {
 }
 .admin-workspaces :is(button, input, select), .workspace-name-form :is(button, input) { min-height: 44px; }
 @media (max-width: 600px) { .admin-workspaces { padding: 16px; } .admin-workspaces-head, .admin-workspace-title { align-items: flex-start; flex-direction: column; } .admin-workspace-actions > button { flex: 1 1 100%; } }
+.subscription-card{margin:18px 0;padding:18px 20px;border:1px solid #d7dce2;border-radius:14px;background:#fff}.subscription-card h2{font-size:18px;margin:0}.subscription-card p{margin:8px 0}.subscription-notice{margin:0 0 16px;padding:12px 16px;border:1px solid #ead7a6;border-radius:12px;background:#fffaf0;color:#614b19;line-height:1.55}

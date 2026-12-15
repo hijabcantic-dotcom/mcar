@@ -14,16 +14,22 @@ after(() => fs.rmSync(out, { recursive: true, force: true }));
 
 const emitted = new Set();
 function transpileLib(file) {
+  file = path.posix.normalize(file);
   if (emitted.has(file)) return;
   emitted.add(file);
   const source = fs.readFileSync(path.join(root, 'lib', file + '.ts'), 'utf8');
   const js = ts.transpileModule(source, {
     compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ES2022 },
-  }).outputText.replace(/from '\.\/([^']+)'/g, (_, dependency) => {
-    transpileLib(dependency);
-    return "from './" + dependency + ".js'";
+  }).outputText.replace(/from '(\.{1,2}\/[^']+)'/g, (_, dependency) => {
+    const resolved = path.posix.normalize(path.posix.join(path.posix.dirname(file), dependency));
+    transpileLib(resolved);
+    let relative = path.posix.relative(path.posix.dirname(file), resolved);
+    if (!relative.startsWith('.')) relative = './' + relative;
+    return "from '" + relative + ".js'";
   });
-  fs.writeFileSync(path.join(out, file + '.js'), js);
+  const emittedFile = path.join(out, file + '.js');
+  fs.mkdirSync(path.dirname(emittedFile), { recursive: true });
+  fs.writeFileSync(emittedFile, js);
 }
 fs.writeFileSync(path.join(out, 'package.json'), '{"type":"module"}');
 transpileLib('server');

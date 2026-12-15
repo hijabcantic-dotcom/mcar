@@ -10,7 +10,8 @@ const {test}=require('node:test');
 function transpileLib(out, files) {
  for(const file of files){
   const js=ts.transpileModule(fs.readFileSync('lib/'+file+'.ts','utf8'),{compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.ES2022}}).outputText;
-  fs.writeFileSync(path.join(out,file+'.js'),js.replace(/from '(\.\/[^']+)'/g,"from '$1.js'").replace("from './database.js'","from './fixtures.js'"));
+  fs.mkdirSync(path.dirname(path.join(out,file+'.js')),{recursive:true});
+  fs.writeFileSync(path.join(out,file+'.js'),js.replace(/from '(\.\/[^']+)'/g,"from '$1.js'").replace(/from '(\.\.\/[^']+)'/g,"from '$1.js'").replace("from '../database.js'","from '../fixtures.js'").replace("from './database.js'","from './fixtures.js'"));
  }
 }
 
@@ -56,7 +57,7 @@ async function fixture(t){
  process.env.CRM_PUBLIC_ORIGIN='https://mechanichead.com';
  fs.writeFileSync(path.join(out,'package.json'),'{"type":"module"}');
  fs.writeFileSync(path.join(out,'fixtures.js'),'export const getDatabase=()=>globalThis.__mcarRecruitmentTest.DB;');
- transpileLib(out,['server','ai-client','ai-service','ai-redact','ai-brief','ai-copy','i18n','client-network','account-auth','recruitment-server','inquiry-notify','pilot-funnel','analytics','referral','business','dealer-workflow','gamification','form-draft','customer-edit','intake-shared','intake-server','line-service','mail-service','mail-crypto','mail-template','pilot-backups','site-config']);
+ transpileLib(out,['server','ai-client','ai-service','ai-redact','ai-brief','ai-copy','i18n','client-network','account-auth','recruitment-server','inquiry-notify','pilot-funnel','analytics','referral','business','dealer-workflow','gamification','form-draft','customer-edit','intake-shared','intake-server','line-service','mail-service','mail-crypto','mail-template','pilot-backups','site-config','billing/provider','billing/paddle','billing/service','pricing-config']);
  globalThis.__mcarRecruitmentTest={DB:db};
  const {handle}=await import(path.join(out,'server.js'));
  const now=Date.now(),baseline=JSON.stringify({employees:[{id:'s1',name:'Sales',active:true}],leads:[{id:'original-lead'}],invoices:[{id:'original-invoice'}]});

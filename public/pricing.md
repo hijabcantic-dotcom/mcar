@@ -32,8 +32,8 @@ Apply for pilot: https://mechanichead.com/pilot?lang=en
 
 | Plan | Monthly per showroom | Annual per showroom | Included |
 | --- | --- | --- | --- |
-| Starter | ฿1,490/mo | ฿14,900/yr | One isolated workspace with up to five active salespeople, a manager dashboard, Thai, English, and Simplified Chinese UI, lead assignment and mobile follow-ups, test-drive booking, manual entry, CSV export, and guided onboarding. |
-| Pro | ฿2,990/mo | ฿29,900/yr | Everything in Starter, unlimited salespeople, automatic lead intake via LINE OA, priority onboarding, staff role setup, migration support, and multi-branch rollout consultation. |
+| Starter | ฿1,490/mo | ฿14,900/yr | One isolated workspace with up to five active salespeople, a manager dashboard, Thai, English, and Simplified Chinese UI, lead assignment and mobile follow-ups, test-drive booking, manual entry, CSV export, and guided onboarding. Includes 30 AI generations/day (cached results do not count), with LINE follow-up drafts, translated summaries, and daily showroom briefings; daily follow-up ring and weekly showroom Top 3 board with PNG share cards. |
+| Pro | ฿2,990/mo | ฿29,900/yr | Everything in Starter, unlimited salespeople, 120 AI generations/day (4x Starter; cached results do not count), automatic lead intake via LINE OA, priority onboarding, staff role setup, migration support, and multi-branch rollout consultation. |
 
 Annual plans are paid upfront for 12 months at the price of 10 months. Starter is equivalent to ฿1,242/mo and saves ฿2,980 per year. Pro is equivalent to ฿2,492/mo and saves ฿5,980 per year.
 

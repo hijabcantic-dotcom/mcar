@@ -14,6 +14,9 @@ type PricingCopy = {
   features: { starter: (maxSalesStaff: number) => string[]; pro: string[] };
   pilotCta: string;
   pilotNote: string;
+  subscribeCta: string; checkoutTitle: string; checkoutIntro: string; showroomNameLabel: string;
+  showroomNamePlaceholder: string; managerEmailLabel: string; continueCheckout: string; checkoutLoading: string;
+  checkoutError: string; checkoutSignedIn: string; close: string;
   assurances: { id: 'pilot' | 'payment' | 'refund'; title: string; body: string }[];
   refundLink: string;
   termsLink: string;
@@ -40,10 +43,13 @@ export const pricingCopy: Record<Locale, PricingCopy> = {
         'สลับภาษาไทย อังกฤษ และจีนได้ทันทีโดยใช้ข้อมูลลีดชุดเดียวกัน',
         'กล่องรับลีด มอบหมายในคลิกเดียว ติดตามลูกค้าและนัดทดลองขับผ่านมือถือ',
         'เพิ่มลีดด้วยตนเอง ส่งออก CSV และมีทีมช่วยเริ่มใช้งาน',
+        'ผู้ช่วย AI ในตัว (30 ครั้ง/วัน): ร่างข้อความติดตาม LINE สรุปบันทึกข้ามภาษา และสรุปภาพรวมโชว์รูมรายวัน',
+        'วงแหวนภารกิจติดตามลูกค้าประจำวัน และกระดาน Top 3 ประจำสัปดาห์ พร้อมส่งออกการ์ด PNG',
       ],
       pro: [
         'ครบทุกฟีเจอร์ของ Starter',
         'เพิ่มพนักงานขายได้ไม่จำกัดในพื้นที่ของโชว์รูม',
+        'โควตาผู้ช่วย AI เพิ่มเป็น 120 ครั้ง/วัน (มากกว่า Starter 4 เท่า และไม่นับซ้ำเมื่อใช้ผลจากแคช)',
         'รับลีดอัตโนมัติผ่าน webhook ของ LINE Official Account (LINE OA)',
         'ทีมช่วยเริ่มใช้งานก่อน พร้อมตั้งค่าสิทธิ์พนักงานและช่วยย้ายข้อมูล',
         'ให้คำปรึกษาในการเริ่มใช้งานหลายสาขา',
@@ -51,6 +57,7 @@ export const pricingCopy: Record<Locale, PricingCopy> = {
     },
     pilotCta: `เริ่มทดลองใช้ฟรี ${PILOT_DAYS} วัน`,
     pilotNote: 'ไม่ต้องใช้บัตรเครดิต ไม่มีการตัดเงินอัตโนมัติหรือค่าติดตั้ง',
+    subscribeCta:'สมัครใช้งานเลย',checkoutTitle:'ยืนยันข้อมูลโชว์รูมก่อนชำระเงิน',checkoutIntro:'หลังชำระเงิน ระบบจะเปิดพื้นที่โชว์รูมให้ทันทีและส่งลิงก์เข้าสู่ระบบไปยังอีเมลผู้จัดการ',showroomNameLabel:'ชื่อโชว์รูม',showroomNamePlaceholder:'เช่น Bangkok EV Center',managerEmailLabel:'อีเมลผู้จัดการ (สำหรับรับลิงก์เข้าสู่ระบบ)',continueCheckout:'ไปหน้าชำระเงินปลอดภัย',checkoutLoading:'กำลังเปิดหน้าชำระเงิน…',checkoutError:'ยังไม่สามารถเปิดหน้าชำระเงินได้ในขณะนี้ กรุณาลองใหม่หรือเริ่มทดลองใช้ฟรี 30 วัน',checkoutSignedIn:'กำลังอัปเกรดโชว์รูมที่เข้าสู่ระบบอยู่: ',close:'ยกเลิก',
     assurances: [
       { id: 'pilot', title: `ทดลองใช้ฟรี ${PILOT_DAYS} วัน`, body: 'ทดลองใช้โดยไม่ต้องใช้บัตรเครดิต ไม่มีการตัดเงินอัตโนมัติหรือค่าติดตั้ง' },
       { id: 'payment', title: 'ชำระเงินและรับใบแจ้งหนี้ออนไลน์', body: 'ชำระค่าสมาชิกด้วยบัตรออนไลน์อย่างปลอดภัยผ่าน Paddle ผู้ขายที่รับผิดชอบธุรกรรม (Merchant of Record) พร้อมใบแจ้งหนี้และใบเสร็จอิเล็กทรอนิกส์' },
@@ -91,10 +98,13 @@ export const pricingCopy: Record<Locale, PricingCopy> = {
         'Instant Thai, English, and Simplified Chinese switching on shared leads',
         'Lead inbox, one-click assignment, mobile follow-ups, and test-drive booking',
         'Manual lead entry, CSV export, and guided onboarding',
+        'Built-in AI Copilot (30 generations/day): LINE follow-up drafts, translated summaries, and daily showroom briefings',
+        'Sales daily follow-up ring and weekly showroom Top 3 board with PNG share cards',
       ],
       pro: [
         'Everything in Starter',
         'Unlimited salespeople in your showroom workspace',
+        'Higher AI Copilot allowance: 120 generations/day (4x Starter; cached results do not count)',
         'Automatic lead intake via a LINE Official Account (LINE OA) webhook',
         'Priority onboarding, staff role setup, and migration support',
         'Multi-branch rollout consultation',
@@ -102,6 +112,7 @@ export const pricingCopy: Record<Locale, PricingCopy> = {
     },
     pilotCta: `Start ${PILOT_DAYS}-day free pilot`,
     pilotNote: 'No credit card required. There’s no automatic charge or setup fee.',
+    subscribeCta:'Subscribe now',checkoutTitle:'Confirm showroom details to subscribe',checkoutIntro:'After payment, your isolated showroom workspace is created automatically and a sign-in link is emailed to the manager.',showroomNameLabel:'Showroom name',showroomNamePlaceholder:'e.g. Bangkok EV Center',managerEmailLabel:'Manager email (for workspace sign-in)',continueCheckout:'Continue to checkout',checkoutLoading:'Opening checkout…',checkoutError:'Unable to open checkout right now. Please try again or start the 30-day free pilot.',checkoutSignedIn:'Upgrading your signed-in showroom: ',close:'Cancel',
     assurances: [
       { id: 'pilot', title: `${PILOT_DAYS}-day free pilot`, body: 'Try the CRM without a credit card. There’s no automatic charge or setup fee.' },
       { id: 'payment', title: 'Online payment and invoicing', body: 'Paddle securely processes online card payments as Merchant of Record and issues electronic invoices and receipts.' },
@@ -142,10 +153,13 @@ export const pricingCopy: Record<Locale, PricingCopy> = {
         '共享同一批线索，随时切换泰语、英语和简体中文界面',
         '线索收件箱、一键分配、手机跟进与试驾预约',
         '手动录入线索、导出 CSV 和上手指导',
+        '内置 AI 助手（每日 30 次额度）：LINE 跟进话术草稿、跨语种进展摘要与每日门店简报',
+        '销售每日跟进闭环与本周门店 Top 3 荣誉榜，支持导出 PNG 战报图',
       ],
       pro: [
         '包含 Starter 全部功能',
         '门店工作区内销售人员数量不限',
+        'AI 助手额度提升至每日 120 次（Starter 的 4 倍），缓存命中不计次',
         '通过 LINE 官方账号（LINE OA）Webhook 自动接收线索',
         '优先协助上手，支持员工权限配置和数据迁移',
         '多门店上线咨询',
@@ -153,6 +167,7 @@ export const pricingCopy: Record<Locale, PricingCopy> = {
     },
     pilotCta: `开始 ${PILOT_DAYS} 天免费试用`,
     pilotNote: '无需信用卡，到期不会自动扣费，免开通费。',
+    subscribeCta:'直接付费订阅',checkoutTitle:'确认门店信息并前往付款',checkoutIntro:'付款成功后系统将自动开通独立门店空间，并发送免密登录链接至店长邮箱。',showroomNameLabel:'门店名称',showroomNamePlaceholder:'例如：Bangkok EV Center',managerEmailLabel:'店长邮箱（用于接收登录链接）',continueCheckout:'前往安全结账',checkoutLoading:'正在打开安全结账…',checkoutError:'暂时无法加载在线结账，请稍后重试或先开启 30 天免费试用。',checkoutSignedIn:'将为当前登录门店直接升级：',close:'取消',
     assurances: [
       { id: 'pilot', title: `${PILOT_DAYS} 天免费试用`, body: '试用无需信用卡，到期不会自动扣费，免开通费。' },
       { id: 'payment', title: '在线付款与电子账单', body: '订阅通过 Paddle 安全处理在线银行卡付款。Paddle 作为名义商户（Merchant of Record）提供电子发票和收据。' },

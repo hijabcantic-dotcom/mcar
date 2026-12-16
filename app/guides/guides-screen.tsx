@@ -40,6 +40,39 @@ function GuidesCta({ lang }: { lang: Locale }) {
   );
 }
 
+const featuredLongGuides = [
+  {
+    href: '/guides/thai-used-car-crm-tent-rot',
+    coverImage: '/images/guides/thai-used-car-crm-tent-rot/thai-hero-benz-certified.jpg',
+    tag: { th: 'ฉบับเต็ม · 2569', en: 'Thai Deep-Dive', zh: '泰语长文深度评测' },
+    title: {
+      th: 'ระบบ CRM เต็นท์รถ: เลือกตัวไหนดี ราคาเท่าไหร่ (2569)',
+      en: 'ระบบ CRM เต็นท์รถ: Thai Used-Car CRM & Cost Guide (2569)',
+      zh: 'ระบบ CRM เต็นท์รถ：泰国车行 CRM 选型与真实成本（2569）',
+    },
+    summary: {
+      th: 'เทียบ MCar Lead, BossCarSoft, TENTCAR และ LINE+Excel พร้อมราคาเป็นบาท ค่า LINE OA ปี 2569 และเช็กลิสต์ก่อนเซ็นสัญญา',
+      en: 'Thai-language buyer guide comparing MCar Lead, BossCarSoft, TENTCAR, and LINE OA 2569 costs in THB.',
+      zh: '泰语深度选型指南：对比 MCar Lead、BossCarSoft、TENTCAR 与 LINE OA 2569 年真实泰铢成本。',
+    },
+  },
+  {
+    href: '/guides/used-car-dealer-crm',
+    coverImage: '/images/guides/used-car-dealer-crm/thai-showroom-benzbkk.jpg',
+    tag: { th: 'English Guide · 2026', en: '2026 Buyer Guide', zh: '英文深度评测 · 2026' },
+    title: {
+      th: 'Used Car Dealer CRM: What It Costs and Which One Fits Your Lot (2026)',
+      en: 'Used Car Dealer CRM: What It Costs and Which One Fits Your Lot (2026)',
+      zh: 'Used Car Dealer CRM: 2026 成本拆解与泰国车行适配评测',
+    },
+    summary: {
+      th: 'เปรียบเทียบค่าใช้จ่ายจริง 8 เครื่องมือ CRM เต็นท์รถ ทั้ง MCar Lead (฿1,490/เดือน), BossCarSoft และระบบต่างประเทศ',
+      en: 'Honest 2026 cost & fit comparison across MCar Lead (฿1,490/mo), Thai DMS tools, and 7 global dealer CRMs.',
+      zh: '拆解 MCar Lead（฿1,490/月）、泰国本地工具与 7 款海外车行 CRM 的首年真实成本与适用性。',
+    },
+  },
+] as const;
+
 export function GuidesHubScreen({ initialLang: lang }: { initialLang: Locale }) {
   const copy = guidesHubCopy[lang];
   return (
@@ -51,6 +84,21 @@ export function GuidesHubScreen({ initialLang: lang }: { initialLang: Locale }) 
 
       <div className="editorial-body">
         <section className="editorial-grid" aria-label={copy.eyebrow}>
+          {featuredLongGuides.map((item) => (
+            <article key={item.href}>
+              <a className="editorial-card guides-card" href={item.href}>
+                <div className="guides-card-media">
+                  <img src={item.coverImage} alt="" width={1440} height={810} decoding="async" loading="lazy" />
+                  <span className="editorial-tag">{item.tag[lang]}</span>
+                </div>
+                <div className="guides-card-copy">
+                  <h2>{item.title[lang]}</h2>
+                  <p>{item.summary[lang]}</p>
+                  <span className="editorial-card-cta">{copy.readGuide} <span aria-hidden="true">→</span></span>
+                </div>
+              </a>
+            </article>
+          ))}
           {guideEntries.map((entry) => (
             <article key={entry.slug}>
               <a className="editorial-card guides-card" href={localizedGuideHref(`/guides/${entry.slug}`, lang)}>

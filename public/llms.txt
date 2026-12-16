@@ -43,7 +43,9 @@
 - [Kommo vs MCar Lead for Thai Car Dealerships](https://mechanichead.com/compare/kommo-vs-mcar-lead?lang=en): Messenger-first sales pipelines vs trilingual Thailand dealership role isolation and finance tools.
 
 ## Practical Guides & Reference Data
-- [Dealership Guides Hub](https://mechanichead.com/guides): Six practical guides for Thai dealerships, available in Thai, English, and Simplified Chinese.
+- [Dealership Guides Hub](https://mechanichead.com/guides): Practical guides for Thai dealerships, available in Thai, English, and Simplified Chinese.
+- [Used Car Dealer CRM: What It Costs and Which One Fits Your Lot (2026)](https://mechanichead.com/guides/used-car-dealer-crm): English deep-dive cost & fit comparison across MCar Lead (฿1,490/mo), Thai DMS tools, and 7 global dealer CRMs.
+- [ระบบ CRM เต็นท์รถ: เลือกตัวไหนดี ราคาเท่าไหร่ (2569)](https://mechanichead.com/guides/thai-used-car-crm-tent-rot): Thai deep-dive comparing MCar Lead, BossCarSoft, TENTCAR, LINE OA 2569 pricing in THB, and pre-contract checklist.
 - [Thai Used-Car Loans: Flat Rate and 7% VAT](https://mechanichead.com/guides/thai-used-car-loan-flat-rate-vat-7?lang=en): Rounding rules and worked BYD ATTO 3 and used Toyota Yaris comparisons with and without added VAT.
 - [Thailand DLT Used-Car Transfer Fees and Stamp Duty](https://mechanichead.com/guides/thailand-dlt-used-car-transfer-fee-stamp-duty?lang=en): Official fee references, a ฿450,000 dutiable-value example, and a buyer and seller checklist.
 - [Thailand PDPA Checklist for Car Dealerships](https://mechanichead.com/guides/thai-car-dealership-pdpa-compliance-checklist?lang=en): Data collection, notices, marketing consent, and identity checks by showroom stage.

@@ -4,6 +4,8 @@
   {"path": "/pilot", "changeFrequency": "weekly", "priority": 0.95},
   {"path": "/guide", "changeFrequency": "monthly", "priority": 0.8},
   {"path": "/guides", "changeFrequency": "monthly", "priority": 0.85},
+  {"path": "/guides/used-car-dealer-crm", "changeFrequency": "monthly", "priority": 0.85},
+  {"path": "/guides/thai-used-car-crm-tent-rot", "changeFrequency": "monthly", "priority": 0.85},
   {"path": "/guides/thai-used-car-loan-flat-rate-vat-7", "changeFrequency": "monthly", "priority": 0.8},
   {"path": "/guides/thailand-dlt-used-car-transfer-fee-stamp-duty", "changeFrequency": "monthly", "priority": 0.8},
   {"path": "/guides/thai-car-dealership-pdpa-compliance-checklist", "changeFrequency": "monthly", "priority": 0.8},

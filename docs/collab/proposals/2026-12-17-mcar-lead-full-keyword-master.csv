@@ -1,0 +1,268 @@
+Cluster,Keyword,TH_Monthly_Volume,KD_Percent,Intent,CPC_USD,Sources_And_Ranks,Sample_Ranking_URLs
+8_Retention_AfterSales_Service,cx,135000,26,I,,oho.chat(#3); oho.chat(#4),www.oho.chat/blog/what-is-customer-experience-cx
+8_Retention_AfterSales_Service,support,40500,45,I,,oho.chat(#8); oho.chat(#5),www.oho.chat/blog/customer-service-vs-customer-support
+8_Retention_AfterSales_Service,service,27100,34,I,,oho.chat(#71); oho.chat(#3),www.oho.chat/blog/3stages-of-customer-service; www.oho.chat/blog/customer-service-vs-customer-support
+6_LINE_OA_Chat_CRM,dashboard,22200,18,I,,oho.chat(#88),www.oho.chat/feature-page/dashboard
+4_PDPA_Compliance,pdpa คือ,22200,24,I,0.08,KM:pdpa คือ; KM:pdpa,
+6_LINE_OA_Chat_CRM,greeting message line,18100,15,I,,oho.chat(#5),help.oho.chat/user-manual/greeting-message
+4_PDPA_Compliance,pdpa,18100,27,I,0.14,KM:pdpa,
+6_LINE_OA_Chat_CRM,ivr true,14800,30,I,,oho.chat(#4),www.oho.chat/blog/what-is-ivr-interactive-voice-response
+8_Retention_AfterSales_Service,customer,14800,30,I,,oho.chat(#2),www.oho.chat/blog/customer-service-vs-customer-support
+6_LINE_OA_Chat_CRM,oa,12100,18,I,,oho.chat(#4); chococrm.com(#72),chococrm.com/ระบบ-crm-line-oa/; www.oho.chat/blog/what-is-line-oa
+5_CRM_Core_Software,crm คือ,8100,20,I,0.10,oho.chat(#10); oho.chat(#5); KM:crm,www.oho.chat/blog/cdp-vs-crm; www.oho.chat/blog/what-is-crm
+5_CRM_Core_Software,crm,8100,21,I,1.48,oho.chat(#6); KM:crm,www.oho.chat/blog/what-is-crm
+4_PDPA_Compliance,กฎหมาย pdpa,8100,21,I,0.07,KM:pdpa,
+8_Retention_AfterSales_Service,แคมเปญ,6600,19,I,,chococrm.com(#10),chococrm.com/โค้งสุดท้าย-peak-season/
+8_Retention_AfterSales_Service,complaint,6600,27,I,,oho.chat(#18),www.oho.chat/blog/omnichannel-complaint-management-system
+8_Retention_AfterSales_Service,customer service,5400,23,N,,oho.chat(#42); oho.chat(#20); oho.chat(#5),www.oho.chat/blog/10-vocabulary-for-team-customers-support; www.oho.chat/blog/customer-service-vs-customer-support; www.oho.chat/blog/importan5skills-for-customerservice
+6_LINE_OA_Chat_CRM,โอ เพ น แช ท,4400,24,I,,oho.chat(#27),www.oho.chat/
+6_LINE_OA_Chat_CRM,ห้อง แช ท,4400,58,I,,oho.chat(#27),www.oho.chat/
+4_PDPA_Compliance,pdpa ย่อมาจาก,3600,14,I,0.11,KM:pdpa,
+7_Sales_Pipeline_Conversion,funnel,3600,25,I,,oho.chat(#9),www.oho.chat/blog/sales-funnel-model
+8_Retention_AfterSales_Service,customer relationship management,3600,53,I,,oho.chat(#26),www.oho.chat/blog/what-is-crm
+6_LINE_OA_Chat_CRM,broadcast,3600,59,I,,oho.chat(#31); oho.chat(#3),www.oho.chat/blog/how-to-broadcast; www.oho.chat/feature-page/broadcast
+8_Retention_AfterSales_Service,cx แปล ภาษา,3600,79,I,,oho.chat(#N),www.oho.chat/blog/what-is-customer-experience-cx
+8_Retention_AfterSales_Service,c s คือ,2900,31,I,,oho.chat(#3),www.oho.chat/blog/customer-service-vs-customer-support
+6_LINE_OA_Chat_CRM,pipeline,2400,19,I,,oho.chat(#7),www.oho.chat/blog/sales-funnel-vs-sales-pipeline-definition
+6_LINE_OA_Chat_CRM,line oa คือ,2400,21,I,,oho.chat(#20); oho.chat(#18),www.oho.chat/blog/what-is-line-oa
+7_Sales_Pipeline_Conversion,value proposition คือ,2400,21,I,,oho.chat(#2); oho.chat(#6),www.oho.chat/blog/value-proposition
+6_LINE_OA_Chat_CRM,ivr,2400,25,N,,oho.chat(#3),www.oho.chat/blog/what-is-ivr-interactive-voice-response
+7_Sales_Pipeline_Conversion,value proposition,2400,28,I,,oho.chat(#1),www.oho.chat/blog/value-proposition
+6_LINE_OA_Chat_CRM,บ รอด แค ส,1900,15,I,,oho.chat(#17); oho.chat(#4),www.oho.chat/blog/how-to-broadcast; www.oho.chat/feature-page/broadcast
+8_Retention_AfterSales_Service,segment,1900,20,I,,chococrm.com(#9),chococrm.com/การแบ่งกลุ่มลูกค้า-customer-segment-คื/
+7_Sales_Pipeline_Conversion,การ ขาย,1600,11,I,,oho.chat(#7),www.oho.chat/blog/5-tecnique-how-to-closethedeal
+8_Retention_AfterSales_Service,customer service คือ,1600,14,I,,oho.chat(#56); oho.chat(#55); oho.chat(#34); oho.chat(#14); oho.chat(#3),www.oho.chat/blog/10-vocabulary-for-team-customers-support; www.oho.chat/blog/3stages-of-customer-service; www.oho.chat/blog/customer-service-vs-customer-support
+5_CRM_Core_Software,ลูกค้าสัมพันธ์,1600,16,I,,oho.chat(#58); oho.chat(#16),www.oho.chat/blog/3stages-of-customer-service; www.oho.chat/blog/customer-service-vs-customer-support
+8_Retention_AfterSales_Service,ฝ่ายบริการลูกค้า,1600,19,I,,oho.chat(#61); oho.chat(#41); oho.chat(#40); oho.chat(#21); oho.chat(#4),www.oho.chat/blog/3stages-of-customer-service; www.oho.chat/blog/customer-service-support-experience-journey-service-blueprint-2025; www.oho.chat/blog/customer-service-vs-customer-support
+2_Automotive_DMS_CRM,automotive,1600,19,I,,technosoftautomotive.com(#10),technosoftautomotive.com/th-th
+4_PDPA_Compliance,พร บ pdpa,1600,22,I,0.09,KM:pdpa,
+6_LINE_OA_Chat_CRM,representative แปลว่า,1600,27,I,,oho.chat(#17); oho.chat(#6); oho.chat(#7),www.oho.chat/blog/sales-representative-for-sales; www.oho.chat/blog/what-is-sales-representative
+1_Direct_Competitor_Brand,zoho crm,1600,60,N,1.95,KM:crm,
+8_Retention_AfterSales_Service,customers,1600,61,I,,oho.chat(#74); oho.chat(#26),www.oho.chat/blog/customer-service-vs-customer-support
+6_LINE_OA_Chat_CRM,ตอบ แช ท,1300,10,I,,oho.chat(#67); oho.chat(#30); oho.chat(#10); oho.chat(#6),help.oho.chat/user-manual/how-to-create-auto-reply; www.oho.chat/blog/how-to-respond-to-customer-faster; www.oho.chat/feature-page/chatbot
+8_Retention_AfterSales_Service,segmentation คือ,1300,13,I,,chococrm.com(#43),chococrm.com/การแบ่งกลุ่มลูกค้า-customer-segment-คื/
+4_PDPA_Compliance,pdpa คือ อะไร,1300,13,I,0.08,KM:pdpa คือ; KM:pdpa,
+5_CRM_Core_Software,ระบบ crm,1300,15,I,1.29,oho.chat(#14); KM:crm,www.oho.chat/blog/what-is-crm
+7_Sales_Pipeline_Conversion,conversion rate คือ,1300,16,I,,oho.chat(#5),www.oho.chat/blog/conversion-rate-customer-journey
+7_Sales_Pipeline_Conversion,พนักงานขาย ภาษาอังกฤษ,1300,22,I,,oho.chat(#5); oho.chat(#8),www.oho.chat/blog/10-vocabulary-for-team-sales
+5_CRM_Core_Software,crm ย่อมาจาก,1300,24,I,0.08,oho.chat(#20); KM:crm,www.oho.chat/blog/what-is-crm
+6_LINE_OA_Chat_CRM,sales representative คือ,1000,13,I,,oho.chat(#15); oho.chat(#8); oho.chat(#7),www.oho.chat/blog/sales-representative-for-sales; www.oho.chat/blog/what-is-sales-representative
+7_Sales_Pipeline_Conversion,การตลาด ภาษาอังกฤษ,1000,20,I,,oho.chat(#8),www.oho.chat/blog/vocabulary-for-marketing
+6_LINE_OA_Chat_CRM,แช ท บอ ท,1000,20,I,,oho.chat(#6),www.oho.chat/blog/chatbot-must-have-innovation-for-digital-business; www.oho.chat/feature-page/chatbot
+4_PDPA_Compliance,pdpa กฎหมาย,1000,28,I,0.08,KM:pdpa,
+4_PDPA_Compliance,pdpa thailand,1000,39,N,0.18,KM:pdpa,
+7_Sales_Pipeline_Conversion,proposition,1000,44,I,,oho.chat(#5),www.oho.chat/blog/value-proposition
+6_LINE_OA_Chat_CRM,line group chat,1000,44,I,,oho.chat(#3),www.oho.chat/feature-page/feature-group-chat
+7_Sales_Pipeline_Conversion,value proposition canvas,1000,44,I,,oho.chat(#15),www.oho.chat/blog/value-proposition
+8_Retention_AfterSales_Service,การแบ่งส่วนตลาด,880,13,I,,chococrm.com(#51); chococrm.com(#48),chococrm.com/การแบ่งกลุ่มลูกค้า-customer-segment-คื/
+6_LINE_OA_Chat_CRM,ประวัติการแชท line ย้อนหลัง,880,26,I,,oho.chat(#4),www.oho.chat/blog/lineoa-chat-history-integration
+1_Direct_Competitor_Brand,choco crm,880,32,N,1.01,chococrm.com(#12); chococrm.com(#6); chococrm.com(#7); chococrm.com(#1); KM:crm,chococrm.com/; lineoa.chococrm.com/; privilege.chococrm.com/privilege
+5_CRM_Core_Software,line crm,720,13,I,0.85,chococrm.com(#13); chococrm.com(#7); KM:crm,chococrm.com/ระบบ-crm-line-oa/
+7_Sales_Pipeline_Conversion,บริการหลังการขาย,720,14,I,,oho.chat(#54); oho.chat(#1); oho.chat(#6),www.oho.chat/blog/3stages-of-customer-service; www.oho.chat/blog/after-sales-service-definition-instruction
+6_LINE_OA_Chat_CRM,line chatbot,720,20,I,,oho.chat(#6),www.oho.chat/blog/chatbot-line-oa-ai-customer-support
+6_LINE_OA_Chat_CRM,หา แช ท,720,27,I,,oho.chat(#11),www.oho.chat/
+6_LINE_OA_Chat_CRM,บ รอด,720,28,I,,oho.chat(#22); oho.chat(#8),www.oho.chat/blog/how-to-broadcast; www.oho.chat/feature-page/broadcast
+6_LINE_OA_Chat_CRM,open chat line,720,29,I,,oho.chat(#61),www.oho.chat/
+4_PDPA_Compliance,pdpa meaning,720,30,I,0.06,KM:pdpa,
+6_LINE_OA_Chat_CRM,chatbot คือ,720,32,I,,oho.chat(#6),www.oho.chat/blog/chatbot-6-misunderstanding
+5_CRM_Core_Software,crm meaning,720,48,I,0.27,oho.chat(#14); KM:crm,www.oho.chat/blog/what-is-crm
+4_PDPA_Compliance,กฎหมาย pdpa คือ,590,12,I,0.07,KM:pdpa คือ; KM:pdpa,
+8_Retention_AfterSales_Service,customer experience,590,15,I,,oho.chat(#4),www.oho.chat/blog/what-is-customer-experience-cx
+4_PDPA_Compliance,กฎหมาย pdpa คืออะไร,590,20,I,0.05,KM:pdpa,
+6_LINE_OA_Chat_CRM,line oa package,590,22,I,,oho.chat(#17),help.oho.chat/pricing/line-oa-import-messages
+5_CRM_Core_Software,crm system,590,22,I,1.89,KM:crm,
+4_PDPA_Compliance,pdpa พร บ,590,27,I,0.06,KM:pdpa,
+6_LINE_OA_Chat_CRM,แอ พ แช ท,590,33,I,,oho.chat(#13),www.oho.chat/
+3_Loan_Calculator,คำนวณค่างวดรถ,590,46,C,0.31,KM:คำนวณค่างวดรถ; KM:โปรแกรม crm,
+6_LINE_OA_Chat_CRM,แอ ป messenger,590,67,I,,oho.chat(#67),www.oho.chat/
+7_Sales_Pipeline_Conversion,กระบวนการ ขาย,480,10,I,,oho.chat(#16),www.oho.chat/blog/5-tecnique-how-to-closethedeal
+6_LINE_OA_Chat_CRM,ขนาด rich menu line,480,12,I,,oho.chat(#17),help.oho.chat/user-manual/rich-menu
+4_PDPA_Compliance,pdpa ตัวอย่าง,480,13,I,0.19,KM:pdpa,
+6_LINE_OA_Chat_CRM,flex message,480,16,I,,oho.chat(#6),www.oho.chat/blog/oho-line-custom-payload
+6_LINE_OA_Chat_CRM,oa online,480,17,N,,oho.chat(#13),help.oho.chat/user-manual/line-official-account-oa
+8_Retention_AfterSales_Service,csat,480,19,I,,oho.chat(#30),www.oho.chat/blog/5tips-csat-score-customer-support
+8_Retention_AfterSales_Service,customer support,480,19,I,,oho.chat(#90); oho.chat(#47); oho.chat(#21); oho.chat(#1); oho.chat(#7),www.oho.chat/blog/10-vocabulary-for-team-customers-support; www.oho.chat/blog/3stages-of-customer-service; www.oho.chat/blog/customer-service-vs-customer-support
+6_LINE_OA_Chat_CRM,open chat,480,24,I,,oho.chat(#23),www.oho.chat/
+8_Retention_AfterSales_Service,customer care,480,26,I,,oho.chat(#21); oho.chat(#2),www.oho.chat/blog/10-vocabulary-for-team-customers-support; www.oho.chat/blog/customer-service-vs-customer-support
+7_Sales_Pipeline_Conversion,sales funnel,480,29,I,,oho.chat(#33); oho.chat(#8),www.oho.chat/blog/sales-funnel-model; www.oho.chat/blog/sales-funnel-vs-sales-pipeline-definition
+7_Sales_Pipeline_Conversion,salesperson,480,47,I,,oho.chat(#72); oho.chat(#35),www.oho.chat/blog/sales-representative-for-sales; www.oho.chat/blog/what-is-sales-representative
+8_Retention_AfterSales_Service,customer relationship คือ,390,12,I,,oho.chat(#21),www.oho.chat/blog/what-is-crm
+2_Automotive_DMS_CRM,dmsx4 0,390,15,I,,keyloop.com(#30),keyloop.com/dms
+5_CRM_Core_Software,crm software,390,20,I,1.90,oho.chat(#31); KM:crm,www.oho.chat/blog/what-is-crm
+6_LINE_OA_Chat_CRM,line flex message,390,25,I,,oho.chat(#8),www.oho.chat/blog/oho-line-custom-payload
+1_Direct_Competitor_Brand,hubspot crm,390,27,N,2.32,KM:crm,
+6_LINE_OA_Chat_CRM,สร้าง line oa,390,42,I,,oho.chat(#15),www.oho.chat/blog/lineoa-provider-verification-guideline
+7_Sales_Pipeline_Conversion,assign งาน,320,13,I,,oho.chat(#25),help.oho.chat/user-manual/auto-assign
+6_LINE_OA_Chat_CRM,sales representative,320,15,I,,oho.chat(#18); oho.chat(#5); oho.chat(#3),www.oho.chat/blog/sales-representative-for-sales; www.oho.chat/blog/what-is-sales-representative
+7_Sales_Pipeline_Conversion,after sales service,320,16,I,,oho.chat(#7); oho.chat(#1),www.oho.chat/blog/after-sales-service-definition-instruction
+5_CRM_Core_Software,โปรแกรม crm,320,16,I,1.19,oho.chat(#21); KM:step_72.json; KM:crm,www.oho.chat/blog/what-is-crm
+2_Automotive_DMS_CRM,automotive solutions,320,16,I,,technosoftautomotive.com(#6); technosoftautomotive.com(#46); technosoftautomotive.com(#49),technosoftautomotive.com/th-th; technosoftautomotive.com/th-th/about-us
+4_PDPA_Compliance,กฎหมาย pdpa บังคับใช้,320,16,I,0.03,KM:pdpa,
+7_Sales_Pipeline_Conversion,personalized แปล,320,17,I,,chococrm.com(#22),chococrm.com/personalized-marketing-คืออะไร-ฉบับเข้าใจง่/
+8_Retention_AfterSales_Service,cross sale,320,18,I,,chococrm.com(#9); chococrm.com(#8),chococrm.com/แคมเปญ-cross-sell-คืออะไร-พร้อมตั/
+8_Retention_AfterSales_Service,rfm,320,20,I,,oho.chat(#10),www.oho.chat/blog/rfm-analysis
+6_LINE_OA_Chat_CRM,flex message simulator,320,25,I,,oho.chat(#10),www.oho.chat/blog/oho-line-custom-payload
+7_Sales_Pipeline_Conversion,sales แปล,320,29,I,,oho.chat(#37); oho.chat(#16),www.oho.chat/blog/10-vocabulary-for-team-sales; www.oho.chat/blog/vocabulary-for-team-sales
+8_Retention_AfterSales_Service,การบริการลูกค้า,260,7,I,,oho.chat(#15); oho.chat(#4),www.oho.chat/blog/customer-service-support-experience-journey-service-blueprint-2025; www.oho.chat/blog/importan5skills-for-customerservice
+5_CRM_Core_Software,ระบบ crm คือ อะไร,260,9,I,,oho.chat(#25); oho.chat(#5),www.oho.chat/blog/what-is-crm
+8_Retention_AfterSales_Service,การ บริการ ลูกค้า ให้ ประทับใจ,260,10,I,,oho.chat(#66),www.oho.chat/blog/5typesofcustomer
+8_Retention_AfterSales_Service,ศูนย์ บริการ ลูกค้า,260,11,C,,oho.chat(#20),www.oho.chat/blog/customer-service-vs-customer-support
+6_LINE_OA_Chat_CRM,line rich menu size,260,13,I,,oho.chat(#21),help.oho.chat/user-manual/rich-menu
+6_LINE_OA_Chat_CRM,rich menu size,260,14,I,,oho.chat(#27),help.oho.chat/user-manual/rich-menu
+4_PDPA_Compliance,ropa pdpa คือ,260,14,I,0.03,KM:pdpa คือ,
+6_LINE_OA_Chat_CRM,roas,260,16,I,,oho.chat(#3); oho.chat(#7),www.oho.chat/blog/how-difference-between-roi-roas
+6_LINE_OA_Chat_CRM,line greeting message,260,18,I,,oho.chat(#55); oho.chat(#4),help.oho.chat/user-manual/greeting-message; help.oho.chat/user-manual/welcome-back-message
+8_Retention_AfterSales_Service,service แปล,260,25,I,,oho.chat(#7),www.oho.chat/blog/customer-service-support-experience-journey-service-blueprint-2025
+6_LINE_OA_Chat_CRM,group line,260,26,I,,oho.chat(#T),www.oho.chat/feature-page/feature-group-chat
+7_Sales_Pipeline_Conversion,okr vs kpi,260,26,I,,oho.chat(#39),www.oho.chat/blog/how-different-between-kpi-and-okr
+6_LINE_OA_Chat_CRM,sales pipeline,260,41,I,,oho.chat(#13),www.oho.chat/blog/sales-funnel-vs-sales-pipeline-definition
+8_Retention_AfterSales_Service,cx ภาษา,260,78,I,,oho.chat(#6),www.oho.chat/blog/what-is-customer-experience-cx
+2_Automotive_DMS_CRM,i dealer,210,13,I,,seniorcom.co.th(#16),www.seniorcom.co.th/DealerVision.html
+6_LINE_OA_Chat_CRM,package line oa,210,19,I,,oho.chat(#17),help.oho.chat/pricing/line-oa-import-messages
+6_LINE_OA_Chat_CRM,line flex message simulator,210,24,I,,oho.chat(#6),www.oho.chat/blog/oho-line-custom-payload
+6_LINE_OA_Chat_CRM,flex message line,210,24,I,,oho.chat(#9),www.oho.chat/blog/oho-line-custom-payload
+6_LINE_OA_Chat_CRM,โปรแกรม แช ท,210,25,I,,oho.chat(#5),www.oho.chat/
+8_Retention_AfterSales_Service,customer แปล,210,25,I,,oho.chat(#12),www.oho.chat/blog/customer-service-vs-customer-support
+8_Retention_AfterSales_Service,cross selling,210,27,I,,chococrm.com(#19); chococrm.com(#6),chococrm.com/แคมเปญ-cross-sell-คืออะไร-พร้อมตั/
+6_LINE_OA_Chat_CRM,chat bubble,210,28,I,,oho.chat(#77); oho.chat(#62),www.oho.chat/blog/career
+6_LINE_OA_Chat_CRM,chat online ไทย,210,54,I,,oho.chat(#12),www.oho.chat/
+1_Direct_Competitor_Brand,choco pos,170,8,I,,chococrm.com(#N),app.chococrm.com/; chococrm.com/; chococrm.com/category/chococrm/
+1_Direct_Competitor_Brand,zendesk คือ,170,14,I,,oho.chat(#9),www.oho.chat/blog/ohochat-vs-zendesk
+7_Sales_Pipeline_Conversion,personal marketing,170,17,I,,oho.chat(#43); chococrm.com(#5),chococrm.com/personalized-marketing-คืออะไร-ฉบับเข้าใจง่/; www.oho.chat/blog/omnichannel-crm-conversion-marketing-personalized
+7_Sales_Pipeline_Conversion,marketing automation,170,18,I,,chococrm.com(#6),chococrm.com/marketing-automation-คืออะไร-พร้อมตัวอย่า/
+8_Retention_AfterSales_Service,ฝ่าย สนับสนุน,170,21,I,,oho.chat(#31),www.oho.chat/blog/customer-service-vs-customer-support
+5_CRM_Core_Software,crm system คือ,170,21,I,,oho.chat(#13),www.oho.chat/blog/what-is-crm
+7_Sales_Pipeline_Conversion,sales team,170,22,I,,oho.chat(#5),www.oho.chat/business-team/sales
+8_Retention_AfterSales_Service,aftermarketing,170,23,I,,oho.chat(#23),www.oho.chat/blog/after-sales-service-definition-instruction
+6_LINE_OA_Chat_CRM,representative แปล,170,25,I,,oho.chat(#19); oho.chat(#3),www.oho.chat/blog/sales-representative-for-sales; www.oho.chat/blog/what-is-sales-representative
+7_Sales_Pipeline_Conversion,omnichannel marketing,170,29,I,,oho.chat(#10),www.oho.chat/blog/brands-omni-channel-marketing-4-0
+6_LINE_OA_Chat_CRM,line click,170,30,I,,oho.chat(#2),www.oho.chat/blog/click-to-line-measurement
+7_Sales_Pipeline_Conversion,personalized marketing,170,42,I,,chococrm.com(#14),chococrm.com/personalized-marketing-คืออะไร-ฉบับเข้าใจง่/
+5_CRM_Core_Software,โปรแกรม crm คือ,140,8,I,0.38,KM:step_72.json,
+7_Sales_Pipeline_Conversion,user flow คือ,140,11,I,,oho.chat(#2); oho.chat(#7),www.oho.chat/blog/user-flow-and-sitemap
+7_Sales_Pipeline_Conversion,sales service,140,13,I,,oho.chat(#1); oho.chat(#4),www.oho.chat/blog/after-sales-service-definition-instruction
+8_Retention_AfterSales_Service,support support,140,13,I,,oho.chat(#2); oho.chat(#7),www.oho.chat/blog/customer-service-vs-customer-support
+8_Retention_AfterSales_Service,ฝ่าย บริการ,140,15,I,,oho.chat(#3); oho.chat(#7),www.oho.chat/blog/customer-service-support-experience-journey-service-blueprint-2025
+8_Retention_AfterSales_Service,customer service มี หน้าที่ อะไร,140,15,I,,oho.chat(#73); oho.chat(#16); oho.chat(#6); oho.chat(#4),www.oho.chat/blog/10-vocabulary-for-team-customers-support; www.oho.chat/blog/3stages-of-customer-service; www.oho.chat/blog/customer-service-vs-customer-support
+7_Sales_Pipeline_Conversion,value proposition แปล,140,15,I,,oho.chat(#7),www.oho.chat/blog/value-proposition
+8_Retention_AfterSales_Service,customer service มี อะไร บ้าง,140,16,I,,oho.chat(#23); oho.chat(#3),www.oho.chat/blog/10-vocabulary-for-team-customers-support; www.oho.chat/blog/importan5skills-for-customerservice
+7_Sales_Pipeline_Conversion,ตํา แห น่ ง เซลล์ ภาษา อังกฤษ,140,17,I,,oho.chat(#17),www.oho.chat/blog/10-vocabulary-for-team-sales
+6_LINE_OA_Chat_CRM,greeting message,140,18,I,,oho.chat(#12),help.oho.chat/user-manual/greeting-message
+7_Sales_Pipeline_Conversion,sales and service,140,19,C,,oho.chat(#56); oho.chat(#1),www.oho.chat/blog/after-sales-service-definition-instruction; www.oho.chat/business-team/sales
+7_Sales_Pipeline_Conversion,proposition แปล,140,20,I,,oho.chat(#2); oho.chat(#6),www.oho.chat/blog/value-proposition
+8_Retention_AfterSales_Service,ตำแหน่ง cs,140,21,I,,oho.chat(#27),www.oho.chat/blog/customer-service-vs-customer-support
+1_Direct_Competitor_Brand,boss car,140,29,T,,bosscarsoft.com(#75); bosscarsoft.com(#18); bosscarsoft.com(#2),bdemo.bosscarsoft.com/; www.bosscarsoft.com/; www.bosscarsoft.com/portfolio.php
+7_Sales_Pipeline_Conversion,marketing team,140,34,I,,oho.chat(#3),www.oho.chat/business-team/marketing
+7_Sales_Pipeline_Conversion,website page flow,140,48,I,,oho.chat(#6),www.oho.chat/blog/user-flow-and-sitemap
+8_Retention_AfterSales_Service,cx แปล ไทย,140,71,I,,oho.chat(#5),www.oho.chat/blog/what-is-customer-experience-cx
+6_LINE_OA_Chat_CRM,โปรแกรม รวม แช ท,110,8,I,,oho.chat(#74); oho.chat(#48); oho.chat(#30); oho.chat(#1); oho.chat(#4),www.oho.chat/; www.oho.chat/blog/omnichannel-crm-software-review; www.oho.chat/blog/what-is-omnichannel-chat-2025
+5_CRM_Core_Software,cdp ย่อ มา จาก,110,8,I,,oho.chat(#5),www.oho.chat/blog/cdp-vs-crm
+7_Sales_Pipeline_Conversion,tracking คือ อะไร,110,9,I,,oho.chat(#26),www.oho.chat/blog/data-tracking
+6_LINE_OA_Chat_CRM,ขนาด rich menu,110,10,I,,oho.chat(#13),help.oho.chat/user-manual/rich-menu
+8_Retention_AfterSales_Service,พนักงาน บริการ ลูกค้า คือ,110,10,I,,oho.chat(#53); oho.chat(#36); oho.chat(#7),www.oho.chat/blog/customer-service-support-experience-journey-service-blueprint-2025; www.oho.chat/blog/customer-service-vs-customer-support; www.oho.chat/blog/importan5skills-for-customerservice
+8_Retention_AfterSales_Service,after service,110,10,I,,oho.chat(#1); oho.chat(#6),www.oho.chat/blog/after-sales-service-definition-instruction
+8_Retention_AfterSales_Service,customer service ทํา อะไร บ้าง,110,11,I,,oho.chat(#47); oho.chat(#27); oho.chat(#14); oho.chat(#4),www.oho.chat/blog/3stages-of-customer-service; www.oho.chat/blog/customer-service-support-experience-journey-service-blueprint-2025; www.oho.chat/blog/customer-service-vs-customer-support
+5_CRM_Core_Software,การ ทำ crm,110,13,I,,oho.chat(#7),www.oho.chat/blog/what-is-crm
+6_LINE_OA_Chat_CRM,โปรแกรม สนทนา,110,14,I,,oho.chat(#5),www.oho.chat/blog/oho-chat-top-8-omnichannel-features
+8_Retention_AfterSales_Service,customer care agent,110,15,I,,oho.chat(#54); oho.chat(#25),www.oho.chat/blog/customer-service-vs-customer-support; www.oho.chat/blog/importan5skills-for-customerservice
+6_LINE_OA_Chat_CRM,sales representative แปล,110,18,I,,oho.chat(#56); oho.chat(#11); oho.chat(#8); oho.chat(#4),www.oho.chat/blog/10-vocabulary-for-team-sales; www.oho.chat/blog/sales-representative-for-sales; www.oho.chat/blog/what-is-sales-representative
+7_Sales_Pipeline_Conversion,sales rep,110,21,I,,oho.chat(#3),www.oho.chat/blog/sales-representative-for-sales
+6_LINE_OA_Chat_CRM,ticketing system,110,21,I,,oho.chat(#5),www.oho.chat/blog/ticketing-system-oho-chat
+5_CRM_Core_Software,application crm,110,22,I,,oho.chat(#1),www.oho.chat/blog/what-is-crm
+1_Direct_Competitor_Brand,senior com,110,22,N,,seniorcom.co.th(#1); seniorcom.co.th,www.seniorcom.co.th/
+8_Retention_AfterSales_Service,ผู้ จำหน่าย ภาษา อังกฤษ,110,24,I,,oho.chat(#11),www.oho.chat/blog/10-vocabulary-for-team-sales
+6_LINE_OA_Chat_CRM,line flex simulator,110,24,I,,oho.chat(#7); oho.chat(#5),www.oho.chat/blog/oho-line-custom-payload
+7_Sales_Pipeline_Conversion,seller แปล,110,25,I,,oho.chat(#22),www.oho.chat/blog/10-vocabulary-for-team-sales
+5_CRM_Core_Software,program crm,110,25,I,,oho.chat(#11),www.oho.chat/blog/what-is-crm
+5_CRM_Core_Software,ตํา แห น่ ง crm คือ,110,28,I,,oho.chat(#33),www.oho.chat/blog/what-is-crm
+6_LINE_OA_Chat_CRM,วิธี ทํา line official,110,32,I,,oho.chat(#6),www.oho.chat/blog/lineoa-provider-verification-guideline
+6_LINE_OA_Chat_CRM,แช ท 24 ชม,110,49,I,,oho.chat(#6),www.oho.chat/
+5_CRM_Core_Software,ระบบ เก็บ ข้อมูล ลูกค้า,90,8,I,,oho.chat(#87); oho.chat(#40); oho.chat(#9); oho.chat(#7),www.oho.chat/blog/omnichannel-crm-software-review; www.oho.chat/blog/what-is-crm; www.oho.chat/feature-page/contact
+8_Retention_AfterSales_Service,แผนก บริการ ลูกค้า,90,13,I,,oho.chat(#60); oho.chat(#6),www.oho.chat/blog/3stages-of-customer-service; www.oho.chat/blog/customer-service-vs-customer-support
+8_Retention_AfterSales_Service,after sale,90,14,I,,oho.chat(#1); oho.chat(#5),www.oho.chat/blog/after-sales-service-definition-instruction
+7_Sales_Pipeline_Conversion,ค่า roi คือ,90,14,I,,oho.chat(#5),www.oho.chat/blog/how-difference-between-roi-roas
+8_Retention_AfterSales_Service,support คือ อะไร,90,15,I,,oho.chat(#4),www.oho.chat/blog/customer-service-vs-customer-support
+8_Retention_AfterSales_Service,แผนก cs คือ,90,15,I,,oho.chat(#10),www.oho.chat/blog/customer-service-vs-customer-support
+6_LINE_OA_Chat_CRM,ivr application web service version,90,16,I,,oho.chat(#N),www.oho.chat/blog/what-is-ivr-interactive-voice-response
+8_Retention_AfterSales_Service,marketing support,90,17,I,,oho.chat(#25),www.oho.chat/business-team/marketing
+6_LINE_OA_Chat_CRM,line oa chatbot,90,23,I,,oho.chat(#60); oho.chat(#13); oho.chat(#5),www.oho.chat/; www.oho.chat/blog/chatbot-line-oa-ai-customer-support
+5_CRM_Core_Software,platform crm,90,23,I,,oho.chat(#37); oho.chat(#12),www.oho.chat/blog/omnichannel-crm-software-review; www.oho.chat/blog/what-is-crm
+6_LINE_OA_Chat_CRM,line simulator,90,27,I,,oho.chat(#7); oho.chat(#6),www.oho.chat/blog/oho-line-custom-payload
+7_Sales_Pipeline_Conversion,the value proposition canvas,90,28,I,,oho.chat(#23),www.oho.chat/blog/value-proposition
+5_CRM_Core_Software,crm platform,90,28,I,,oho.chat(#49); oho.chat(#17),www.oho.chat/blog/omnichannel-crm-software-review; www.oho.chat/blog/what-is-crm
+5_CRM_Core_Software,crm marketing,90,28,I,,oho.chat(#32),www.oho.chat/blog/what-is-crm
+7_Sales_Pipeline_Conversion,stickiness,90,33,I,,oho.chat(#3),www.oho.chat/blog/customer-stickiness
+6_LINE_OA_Chat_CRM,วิธี สมัคร ไลน์ official,90,35,I,,oho.chat(#5),www.oho.chat/blog/lineoa-provider-verification-guideline
+7_Sales_Pipeline_Conversion,website flow,90,42,I,,oho.chat(#4); oho.chat(#3),www.oho.chat/blog/user-flow-and-sitemap
+6_LINE_OA_Chat_CRM,วิธี สมัคร ไลน์ oa,90,48,I,,oho.chat(#10),www.oho.chat/blog/lineoa-provider-verification-guideline
+8_Retention_AfterSales_Service,ระบบ บัตร สมาชิก,70,8,I,,chococrm.com(#56); chococrm.com(#55); chococrm.com(#17); chococrm.com(#2); chococrm.com(#3),chococrm.com/services/crm/; chococrm.com/บัตรสมาชิกสะสมแต้ม/; chococrm.com/ระบบสมาชิกสะสมแต้ม-line-oa/
+8_Retention_AfterSales_Service,ระบบ สะสม แต้ม ฟรี,70,8,I,,chococrm.com(#30); chococrm.com(#19),chococrm.com/services/crm/; chococrm.com/บัตรสมาชิกสะสมแต้ม/
+7_Sales_Pipeline_Conversion,value based คือ,70,11,I,,oho.chat(#39); oho.chat(#25),www.oho.chat/blog/value-proposition
+6_LINE_OA_Chat_CRM,ระบบ สะสม แต้ม ออนไลน์,70,12,I,,chococrm.com(#33),chococrm.com/บัตรสมาชิกสะสมแต้ม/
+8_Retention_AfterSales_Service,การ บริการ ลูกค้า คือ,70,14,I,,oho.chat(#86); oho.chat(#81); oho.chat(#27); oho.chat(#6),www.oho.chat/blog/3stages-of-customer-service; www.oho.chat/blog/customer-service-vs-customer-support; www.oho.chat/blog/importan5skills-for-customerservice
+7_Sales_Pipeline_Conversion,ตำแหน่ง พนักงาน ขาย ภาษา อังกฤษ,70,17,I,,oho.chat(#15),www.oho.chat/blog/10-vocabulary-for-team-sales
+1_Direct_Competitor_Brand,senior service,70,17,I,,seniorcom.co.th(#33); seniorcom.co.th(#62),www.seniorcom.co.th/
+5_CRM_Core_Software,crm login,70,20,I,,chococrm.com(#3),portal.chococrm.com/
+6_LINE_OA_Chat_CRM,chat spam,70,21,I,,oho.chat(#1); oho.chat(#5),help.oho.chat/user-manual/spam-chat
+8_Retention_AfterSales_Service,customer value,70,30,I,,oho.chat(#11),www.oho.chat/blog/value-proposition
+5_CRM_Core_Software,ตัวอย่าง crm ของ บริษัท ต่างๆ,50,8,I,,oho.chat(#10); oho.chat(#4),www.oho.chat/blog/what-is-crm
+8_Retention_AfterSales_Service,ระบบ สะสม คะแนน,50,8,I,,chococrm.com(#71); chococrm.com(#51); chococrm.com(#22); chococrm.com(#4),chococrm.com/services/crm/; chococrm.com/บัตรสมาชิกสะสมแต้ม/; chococrm.com/ระบบสมาชิกสะสมแต้ม-line-oa/
+8_Retention_AfterSales_Service,define cx,50,21,I,,oho.chat(#14),www.oho.chat/blog/what-is-customer-experience-cx
+5_CRM_Core_Software,ตัวอย่าง การ ทำ crm,40,7,I,,oho.chat(#3); oho.chat(#7),www.oho.chat/blog/what-is-crm
+8_Retention_AfterSales_Service,contact cx,40,8,I,,oho.chat(#10); oho.chat(#7),www.oho.chat/blog/what-is-customer-experience-cx
+8_Retention_AfterSales_Service,ประเภท ของ ลูกค้า 10 ประเภท,40,8,I,,oho.chat(#32); chococrm.com(#6),chococrm.com/การแบ่งกลุ่มลูกค้า-customer-segment-คื/; www.oho.chat/blog/5typesofcustomer
+8_Retention_AfterSales_Service,cross sell แปล ว่า,40,8,I,,chococrm.com(#8); chococrm.com(#9),chococrm.com/แคมเปญ-cross-sell-คืออะไร-พร้อมตั/
+7_Sales_Pipeline_Conversion,เจ้าหน้าที่ ฝ่าย ขาย หน้าที่,40,9,I,,oho.chat(#22),www.oho.chat/blog/what-is-sales-representative
+5_CRM_Core_Software,cddp,40,10,I,,chococrm.com(#60),chococrm.com/cdp-customer-data-platform-คืออะไร-ช่วยอะไร-ทำอ/
+6_LINE_OA_Chat_CRM,online value proposition คือ,40,11,I,,oho.chat(#3); oho.chat(#5),www.oho.chat/blog/value-proposition
+6_LINE_OA_Chat_CRM,customer and sales representative,40,11,I,,oho.chat(#2),www.oho.chat/blog/what-is-sales-representative
+6_LINE_OA_Chat_CRM,lead pipeline,40,13,I,,oho.chat(#7),www.oho.chat/blog/sales-funnel-vs-sales-pipeline-definition
+7_Sales_Pipeline_Conversion,การ ส่งเสริม การ ขาย ภาษา อังกฤษ,40,15,I,,oho.chat(#12),www.oho.chat/blog/10-vocabulary-for-team-sales
+7_Sales_Pipeline_Conversion,sales agent,40,16,I,,oho.chat(#15),www.oho.chat/blog/sales-representative-for-sales
+6_LINE_OA_Chat_CRM,customer support executive,40,17,I,,oho.chat(#12),www.oho.chat/blog/customer-service-vs-customer-support
+6_LINE_OA_Chat_CRM,line chat screen,40,23,I,,oho.chat(#62),www.oho.chat/blog/career
+6_LINE_OA_Chat_CRM,app แช ท,40,24,I,,oho.chat(#5),www.oho.chat/
+8_Retention_AfterSales_Service,customer service skills,40,27,I,,oho.chat(#3),www.oho.chat/blog/importan5skills-for-customerservice
+8_Retention_AfterSales_Service,retail cx,40,32,I,,oho.chat(#34),www.oho.chat/blog/what-is-customer-experience-cx
+8_Retention_AfterSales_Service,customer service industry,40,39,I,,oho.chat(#42),www.oho.chat/blog/importan5skills-for-customerservice
+8_Retention_AfterSales_Service,customer service definition,40,59,I,,oho.chat(#11),www.oho.chat/blog/customer-service-vs-customer-support
+5_CRM_Core_Software,crm โปรแกรม,30,7,I,1.50,KM:step_72.json,
+1_Direct_Competitor_Brand,senior systems,30,14,I,,seniorcom.co.th(#11); seniorcom.co.th(#55),www.seniorcom.co.th/; www.seniorcom.co.th/index-TH.html
+1_Direct_Competitor_Brand,yana dms,30,14,I,,technosoftautomotive.com; technosoftautomotive.com(#1); technosoftautomotive.com(#16),technosoftautomotive.com/beyond-dealer-management-systems; technosoftautomotive.com/dealer-management-system-yana; technosoftautomotive.com/modules/yana-after-sales-service
+2_Automotive_DMS_CRM,toyota crm,30,17,I,,technosoftautomotive.com(#4),technosoftautomotive.com/th-th/toyota-interyont-cholburi-driving-ambitious-growth-through-customer-experience
+2_Automotive_DMS_CRM,car inventory,30,17,I,,keyloop.com; keyloop.com(#6); keyloop.com(#12),keyloop.com/blog/industry-insights/what-is-a-vehicle-inventory-management-system
+2_Automotive_DMS_CRM,auto dealer crm,30,27,I,,technosoftautomotive.com(#6),technosoftautomotive.com/dealer-crm-shaping-future-automotive
+2_Automotive_DMS_CRM,car dealership management system,30,30,I,,keyloop.com(#22); keyloop.com(#28),keyloop.com/dms
+2_Automotive_DMS_CRM,dealer services,30,59,C,,seniorcom.co.th(#27),www.seniorcom.co.th/DealerVision.html
+6_LINE_OA_Chat_CRM,แอ พ รวม แช ท,20,6,I,,inblox.co(#42),inblox.co/guide/best-unified-chat
+2_Automotive_DMS_CRM,auto bi,20,8,I,,technosoftautomotive.com(#15); keyloop.com(#6),keyloop.com/approved-partners/autobi; technosoftautomotive.com/technosoft-automotive-power-bi
+1_Direct_Competitor_Brand,autoline dms,20,8,I,,keyloop.com; keyloop.com(#12); keyloop.com(#29); keyloop.com(#32); keyloop.com(#35),keyloop.com/de/dms; keyloop.com/dms; keyloop.com/fr/dms
+5_CRM_Core_Software,โปรแกรม crm ฟรี,20,9,I,0.80,KM:step_72.json,
+2_Automotive_DMS_CRM,auto software,20,11,I,,bosscarsoft.com(#29),www.bosscarsoft.com/
+2_Automotive_DMS_CRM,automotive dms,20,11,I,,keyloop.com(#38),keyloop.com/dms
+2_Automotive_DMS_CRM,automotive case,20,12,I,,technosoftautomotive.com(#31),technosoftautomotive.com/automotive-case-studies
+2_Automotive_DMS_CRM,automotive dealer management,20,15,I,,keyloop.com(#34),keyloop.com/blog/retailers/a-guide-to-dealer-management-systems
+2_Automotive_DMS_CRM,auto dealer management,20,18,I,,technosoftautomotive.com(#3); keyloop.com(#30),keyloop.com/blog/retailers/a-guide-to-dealer-management-systems; technosoftautomotive.com/dealer-management-solution-that-redefines-sales-productivity
+2_Automotive_DMS_CRM,automotive software,20,18,I,,technosoftautomotive.com(#36); technosoftautomotive.com(#80),technosoftautomotive.com/tag/automotive-software; technosoftautomotive.com/th-th
+2_Automotive_DMS_CRM,automotive dealer crm,20,22,I,0.00,technosoftautomotive.com(#1); KM:automotive CRM,technosoftautomotive.com/ru-ru/dealer-crm-shaping-future-automotive
+2_Automotive_DMS_CRM,dealer dms,20,23,I,,seniorcom.co.th; seniorcom.co.th(#6),www.seniorcom.co.th/DealerVision.html
+2_Automotive_DMS_CRM,dealer management system,20,24,I,1.03,KM:dealer management system,
+2_Automotive_DMS_CRM,auto dealer management system,20,27,I,0.00,technosoftautomotive.com(#17); keyloop.com(#25); keyloop.com(#27); KM:dealer management system,keyloop.com/blog/dms/a-guide-to-dealer-management-systems; keyloop.com/dms; technosoftautomotive.com/dealer-management-solution-that-redefines-sales-productivity
+6_LINE_OA_Chat_CRM,live chat bot,20,28,I,,inblox.co(#39),inblox.co/features/live-chat-widget
+2_Automotive_DMS_CRM,auto dealership management system,20,31,I,,technosoftautomotive.com(#21),technosoftautomotive.com/dealer-management-solution-that-redefines-sales-productivity
+2_Automotive_DMS_CRM,auto dealership management,20,,I,,technosoftautomotive.com(#12),technosoftautomotive.com/dealer-management-solution-that-redefines-sales-productivity
+2_Automotive_DMS_CRM,crm รถยนต์,20,,,0.00,KM:CRM รถยนต์,
+5_CRM_Core_Software,โปรแกรม crm ราคา,20,,,1.24,KM:step_72.json,
+2_Automotive_DMS_CRM,car dealer management system,20,,,0.00,KM:dealer management system,
+2_Automotive_DMS_CRM,sap dealer management system,20,,,0.00,KM:dealer management system,
+4_PDPA_Compliance,pdpa thailand คือ,20,,,0.00,KM:pdpa คือ,
+5_CRM_Core_Software,โปรแกรม crm pantip,10,,,0.00,KM:step_72.json,
+2_Automotive_DMS_CRM,automotive crm,10,,,0.00,KM:automotive CRM,
+2_Automotive_DMS_CRM,automotive crm reviews,10,,,0.00,KM:automotive CRM,
+2_Automotive_DMS_CRM,crm in automotive,10,,,0.00,KM:automotive CRM,
+1_Direct_Competitor_Brand,salesforce automotive crm,10,,,0.00,KM:automotive CRM,
+2_Automotive_DMS_CRM,car dealership crm system,10,,,0.00,KM:car dealership CRM,
+2_Automotive_DMS_CRM,automotive dealer management systems,10,,,0.00,KM:dealer management system,
+2_Automotive_DMS_CRM,best dealer management system,10,,,0.00,KM:dealer management system,
+2_Automotive_DMS_CRM,dealer management system software,10,,,0.00,KM:dealer management system,
+2_Automotive_DMS_CRM,what is dms dealer management system,10,,,0.00,KM:dealer management system,

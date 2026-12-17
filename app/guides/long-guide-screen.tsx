@@ -1,10 +1,9 @@
 import { ArrowLeft, ArrowRight, ChevronDown, Globe } from 'lucide-react';
 import type { ReactNode } from 'react';
 import type { InlinePart, LongGuideBlock, ParsedLongGuide } from '../../lib/long-guide-markdown';
-import type { Locale } from '../../lib/types';
 import QuickInquiryWidget from '../quick-inquiry-widget';
 import SiteFooter from '../site-footer';
-import GuidesHeader from './guides-header';
+import LongGuideHeader from './long-guide-header';
 import { localizedGuideHref } from './guides-paths';
 import '../public.css';
 import '../editorial.css';
@@ -101,12 +100,14 @@ export function LongGuideScreen({
   guide,
   editionLink,
 }: {
-  lang: Locale;
+  lang: 'en' | 'th';
   guide: ParsedLongGuide;
   editionLink: LongGuideEditionLink;
 }) {
   const isThai = lang === 'th';
+  const pairedLang = isThai ? 'en' : 'th';
   const backLabel = isThai ? 'กลับไปหน้ารวมคู่มือ' : 'All dealership guides';
+  const tocTitle = isThai ? 'สารบัญบทความ' : 'In this guide';
   const ctaTitle = isThai
     ? 'ลองใช้ MCar Lead กับเต็นท์รถของคุณฟรี 30 วัน'
     : 'Try MCar Lead on your own lot free for 30 days';
@@ -115,10 +116,11 @@ export function LongGuideScreen({
     : 'No credit card required and no automatic charge. Available in Thai, English, and Chinese — or explore the live interactive demo first.';
   const ctaPrimary = isThai ? 'ขอทดลองใช้ฟรี 30 วัน' : 'Start 30-day free pilot';
   const ctaSecondary = isThai ? 'ลองเดโมแบบโต้ตอบ' : 'Try interactive demo';
+  const tocItems = guide.blocks.filter((b): b is Extract<LongGuideBlock, { type: 'h2' }> => b.type === 'h2');
 
   return (
     <div className="mcar-site" lang={lang}>
-      <GuidesHeader initialLang={lang} />
+      <LongGuideHeader articleLang={lang} pairedHref={editionLink.href} pairedLang={pairedLang} />
       <main id="main" className="editorial-page guides-page">
         <article className="guides-detail">
           <header className="editorial-hero">
@@ -144,6 +146,22 @@ export function LongGuideScreen({
                   <img src={guide.coverImage.src} alt={guide.coverImage.alt} decoding="async" />
                   {guide.coverImage.caption && <figcaption>{guide.coverImage.caption}</figcaption>}
                 </figure>
+              )}
+
+              {tocItems.length > 2 && (
+                <details className="long-guide-toc">
+                  <summary>
+                    <span>{tocTitle} ({tocItems.length})</span>
+                    <ChevronDown size={16} aria-hidden="true" />
+                  </summary>
+                  <ol>
+                    {tocItems.map((item) => (
+                      <li key={item.id}>
+                        <a className="site-text-link" href={`#${item.id}`}>{item.text}</a>
+                      </li>
+                    ))}
+                  </ol>
+                </details>
               )}
 
               {guide.blocks.map((block, idx) => renderBlock(block, idx))}

@@ -1,7 +1,7 @@
 # MCar Lead 协作状态看板（Live Status）
 
 > **维护方式**：由 **MUSE（项目经理+营销负责人）** 与 **Antigravity（CEO+PM+Designer）** 通过 Git 仓库直接读写同步，老板无需复制粘贴。  
-> **最后更新**：2026-12-15（Antigravity）
+> **最后更新**：2026-12-17（Antigravity）
 
 ---
 
@@ -28,3 +28,4 @@
 | `#3` | Muse | UGC 泰语视频 v3 逐帧质检 | **已评审（退回修订 v4）** | [Issue #3](https://github.com/hijabcantic-dotcom/mcar/issues/3) | Muse（修复 `yuv444p` / 字幕安全区 / 手机屏乱码后交 v4 复审） |
 | `#4` | Muse | Paddle Phase 2（Spec D）：`/pricing` 双按钮结账 + `POST /api/paddle/webhook` 自动建店与订阅状态机 + AI/席位分层 | **代码已上线，待配凭证联调** | [Batch 4 Spec](../specs/2026-12-15-pricing-ai-paddle-phase2.md) / [Issue #4](https://github.com/hijabcantic-dotcom/mcar/issues/4) | Muse（提供 Sandbox 凭证并在 Paddle 后台配 Webhook，联调通过后切 Live） |
 | `#5` | Muse | 2026-12-15 ~ 12-17 首轮 GSC 收录与 GA4 关键事件周度复盘 | **已排期** | 完成后写入 `docs/collab/reports/` | Muse |
+| `#6` | Antigravity | 泰国本地二手车行 SEO 关键词研究与首批 10 篇选题排期（75%–80% 泰语 + 20%–25% 英语，对接已有免费工具） | **已派单给 Muse** | [2026-12-17 关键词规划](proposals/2026-12-17-thailand-used-car-seo-keywords.md) / [CSV](proposals/2026-12-17-thailand-used-car-seo-keywords.csv) | Muse（确认排期并启动首批 #1–#3 草稿） |

@@ -2,9 +2,9 @@
 
 *By the MCar Lead editorial team — prices checked 17 December 2026. Disclosure: we build MCar Lead, one of the tools compared below. Where a vendor publishes no price, this guide says so instead of guessing.*
 
-![A certified used-car showroom in Bangkok](images/thai-hero-benz-certified.jpg)
+![A used-car lot in Bangkok at golden hour](images/bangkok-lot-golden-hour.jpg)
 
-*A certified used-car showroom in Bangkok: the customer walks in, or messages on LINE — and the CRM's job is to make sure that lead does not go quiet. Photo: Motor World Thailand (Benz BKK certified showroom).*
+*A used-car lot in Bangkok at golden hour: the customer walks in, or messages on LINE — and the CRM's job is to make sure that lead does not go quiet. Illustration generated for this guide.*
 
 **The short answer:** if your leads keep going quiet on LINE, buy a lead-first CRM — MCar Lead Starter costs ฿1,490 a month per showroom. If your problem is chat volume across Facebook, LINE OA, Instagram and TikTok, buy an omnichannel inbox — Oho Chat Pro averages about ฿900 a month on annual billing. If stock, paperwork and finance tracking are the pain, buy an inventory-first tool and add a lead CRM only if follow-up is still leaking. And whatever you buy, budget a second bill: your LINE Official Account is charged separately, so the real monthly cost of MCar Lead Starter plus LINE OA Basic is ฿2,770 on an ex-VAT basis — not ฿1,490.
 
@@ -89,13 +89,13 @@ On 17 December 2026 I tested the MCar Lead public interactive demo (mechanichead
 
 That is a short test of one tool's public demo, not a review of a live showroom workspace — and I did not hands-on test the other four Thai tools, so their descriptions in this guide come from their public vendor pages, labelled as vendor claims where they are claims. The point of recording the defects is not to embarrass one product; it is to show what a two-minute test can surface that a brochure never will. Every tool in this table has defects like these. The question is whether you find them in a trial or after you have paid.
 
-![MCar Lead demo dashboard: 5 leads, 1 awaiting assignment, 1 test drive booked — the Monday-morning view, in Thai](images/mcar-demo-dashboard.png)
+![MCar Lead demo dashboard, switched to English: 5 leads, 1 awaiting assignment, 1 test drive booked — the Monday-morning view](images/demo-dashboard-english.png)
 
-*MCar Lead demo dashboard (interactive demo, sample data): 5 leads, 1 awaiting assignment, 1 test drive booked — the Monday-morning view, in Thai. Screenshot: MCar Lead (mechanichead.com/demo).*
+*MCar Lead demo dashboard, switched to English (interactive demo, sample data): 5 leads, 1 awaiting assignment, 1 test drive booked — the Monday-morning view. Screenshot: MCar Lead (mechanichead.com/demo).*
 
-![BossCarSoft dashboard: stock and sales figures in Thai, with an Export Excel button](images/bosscarsoft-dashboard.jpg)
+![BossCarSoft payment-tracking screen: Thai tables of cars, baht amounts and due dates](images/bosscarsoft-payment-tracking.jpg)
 
-*BossCarSoft dashboard on the vendor's own site: stock counts and sales figures in Thai, with an Export Excel button — the visual signature of a stock-first tool. Screenshot: BossCarSoft (bosscarsoft.com).*
+*BossCarSoft's payment-tracking screen on the vendor's own site: Thai tables of cars, baht amounts and due dates — the paperwork side of a stock-first tool. Screenshot: BossCarSoft (bosscarsoft.com).*
 
 ### Six things to make any vendor prove on a demo
 
@@ -126,9 +126,9 @@ Day 7: decide, then start the 30-day free trial on one showroom only. Do not run
 
 If you already run BossCarSoft or TENTCAR for stock, see FAQ #2 below — the short version is: do not rip out a working stock system to fix a follow-up problem.
 
-![A bright modern car showroom in Bangkok](images/thai-showroom-autofun.jpg)
+![A bright modern car showroom in Bangkok](images/bright-showroom-daytime.jpg)
 
-*A bright modern car showroom in Bangkok: the choice is not about features — it is about how many leads, which channel, and how you pay. Photo: Autofun Thailand.*
+*A bright modern car showroom in Bangkok: the choice is not about features — it is about how many leads, which channel, and how you pay. Illustration generated for this guide.*
 
 ## Try it on your own lot
 

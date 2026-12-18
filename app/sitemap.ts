@@ -1,12 +1,10 @@
 import type { MetadataRoute } from 'next';
-import { longGuidesRegistry } from '../lib/long-guides-registry';
+import { getGuideEntry } from '../lib/guides-data';
+import { getLongGuideMeta, longGuidesRegistry } from '../lib/long-guides-registry';
 import { SITE_ORIGIN } from '../lib/seo';
 import pages from '../lib/sitemap-pages.json';
 
 const changeFrequencies = { weekly: 'weekly', monthly: 'monthly', yearly: 'yearly' } as const;
-
-// Date of the latest substantive page update, independent of build time.
-const lastModified = '2026-12-18';
 
 const longGuideAlternates: Record<string, Record<string, string>> = Object.fromEntries(
   longGuidesRegistry.map((item) => {
@@ -25,6 +23,9 @@ const longGuideAlternates: Record<string, Record<string, string>> = Object.fromE
 export default function sitemap(): MetadataRoute.Sitemap {
   return pages.map(({ path, changeFrequency, priority }) => {
     const url = new URL(path, SITE_ORIGIN).href;
+    // Reuse the same editorial dates as guide metadata. Other pages lack a verified date.
+    const slug = path.startsWith('/guides/') ? path.slice('/guides/'.length) : undefined;
+    const lastModified = slug ? getLongGuideMeta(slug)?.updatedAt ?? getGuideEntry(slug)?.updatedAt : undefined;
     const alternates = longGuideAlternates[path] ?? {
       th: url,
       en: `${url}?lang=en`,
@@ -33,7 +34,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     };
     return {
       url,
-      lastModified,
+      ...(lastModified ? { lastModified } : {}),
       changeFrequency: changeFrequencies[changeFrequency as keyof typeof changeFrequencies],
       priority,
       alternates: { languages: alternates },

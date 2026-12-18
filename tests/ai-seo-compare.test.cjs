@@ -90,8 +90,11 @@ async function main() {
         if (Page === HomePage) {
           const primaryNav = html.match(/<nav class="site-nav-links".*?<\/nav>/s)[0];
           const pricing = primaryNav.indexOf(`href="/pricing?lang=${lang}"`);
-          const pilot = primaryNav.indexOf(`href="/pilot?lang=${lang}"`);
-          assert.ok(pricing >= 0 && pricing < pilot);
+          const demo = primaryNav.indexOf(`href="/demo?lang=${lang}"`);
+          const loan = primaryNav.indexOf(`href="/loan-calculator?lang=${lang}"`);
+          const guides = primaryNav.indexOf(`href="/guides?lang=${lang}"`);
+          const compare = primaryNav.indexOf(`href="/compare?lang=${lang}"`);
+          assert.ok(demo >= 0 && demo < loan && loan < guides && guides < compare && compare < pricing);
           const resources = html.match(/<div class="site-tools-resources">(.*?)<\/div>/s)[1];
           assert.ok(resources.includes(`href="/guides${query}">${publicGrowthCopy[lang].guidesLink}`));
           assert.ok(resources.includes(`href="/compare${query}">${publicGrowthCopy[lang].compareLink.replaceAll('&', '&amp;')}`));
@@ -154,7 +157,7 @@ async function main() {
       assert.match(footer, /href="\/pdpa-template\?lang=(?:en|zh)"/);
       assert.match(footer, /href="\/guides\?lang=en"/);
       assert.match(footer, /class="site-footer-legal"><span>© \d{4} MCar Lead<\/span>/);
-      assert.match(html, /href="\/compare\?lang=en" aria-current="true">Compare<\/a>/);
+      assert.match(html, /href="\/compare\?lang=en" aria-current="page">Compare<\/a>/);
     }
     const faqRows = [...detail.matchAll(/<details\b([^>]*)>/g)];
     assert.equal(faqRows.length, entry.faqs.length);

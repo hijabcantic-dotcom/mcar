@@ -195,14 +195,14 @@
 .site-tool-card h3 { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 18px; font-weight: 500; }
 .site-tool-card p { color: var(--apple-ink-secondary); font-size: 15px; }
 @media (max-width: 760px) {
-  .site-nav:not(.site-nav-content) .site-nav-inner:has(> .site-nav-links) {
+  .site-nav .site-nav-inner:has(> .site-nav-links) {
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;
     row-gap: 4px;
     padding-block: 10px 0;
   }
 
-  .site-nav:not(.site-nav-content) .site-nav-links {
+  .site-nav .site-nav-links {
     display: flex;
     grid-column: 1 / -1;
     grid-row: 2;
@@ -515,7 +515,7 @@
 @media (max-width: 760px) {
   .mcar-site .site-end .inquiry-trigger { display: flex; position: static; margin: 16px auto 0; }
   .site-nav-links a { display: inline-flex; align-items: center; min-height: 44px; }
-  .mcar-site .site-nav:not(.site-nav-content) .site-nav-links { padding-block: 0; }
+  .mcar-site .site-nav .site-nav-links { padding-block: 0; }
   .mcar-site.inquiry-dialog .inquiry-close { min-height: 44px; min-width: 44px; }
   .mcar-site .inquiry-form :is(input:not([type=checkbox]), textarea) { min-height: 44px; }
 }

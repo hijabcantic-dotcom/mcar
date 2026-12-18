@@ -106,7 +106,7 @@ test('guide hub and detail render the shared four-column footer and collapsed FA
     assert.match(footer, /href="\/pdpa-template\?lang=(?:en|zh)"/);
     assert.match(footer, /href="\/compare\?lang=zh"/);
     assert.match(footer, /class="site-footer-legal"><span>© \d{4} MCar Lead<\/span>/);
-    assert.match(html, /href="\/guides\?lang=zh" aria-current="true">指南<\/a>/);
+    assert.match(html, /href="\/guides\?lang=zh" aria-current="page">指南<\/a>/);
   }
   const faqRows = [...detail.matchAll(/<details\b([^>]*)>/g)];
   assert.equal(faqRows.length, entry.faqs.length);

@@ -8,7 +8,7 @@ export default function robots(): MetadataRoute.Robots {
       allow: [
         '/', '/pilot', '/guide', '/guides', '/compare', '/calculator', '/loan-calculator', '/pdpa-template',
         '/margin-calculator', '/transfer-fee-calculator', '/script-templates', '/privacy', '/terms',
-        '/llms.txt', '/pricing.md',
+        '/llms.txt', '/pricing.md', '/pricing', '/refund', '/demo',
       ],
       disallow: ['/app', '/api/', '/login', '/register', '/auth/', '/r/', '/embed/'],
     }],

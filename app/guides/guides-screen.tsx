@@ -1,15 +1,15 @@
 import { ArrowLeft, ArrowRight, ChevronDown } from 'lucide-react';
 import type { ReactNode } from 'react';
 import {
-  getGuideEntry, guideEntries, guidesHubCopy,
+  getGuideEntry, guidesHubCopy,
   type GuideBlock, type GuideEntry,
 } from '../../lib/guides-data';
-import { longGuidesRegistry } from '../../lib/long-guides-registry';
 import type { Locale } from '../../lib/types';
 import QuickInquiryWidget from '../quick-inquiry-widget';
 import SiteFooter from '../site-footer';
 import GuidesHeader from './guides-header';
-import { localizedGuideHref } from './guides-paths';
+import { getGuideCards, type GuideCard } from './guides-hub';
+import { guideLanguageTags, localizedGuideHref } from './guides-paths';
 import '../public.css';
 import '../editorial.css';
 import './guides.css';
@@ -41,8 +41,29 @@ function GuidesCta({ lang }: { lang: Locale }) {
   );
 }
 
+function GuideCardLink({ card, lang }: { card: GuideCard; lang: Locale }) {
+  const Title = card.originalLang ? 'h3' : 'h2';
+  return (
+    <article>
+      <a className="editorial-card guides-card" href={card.href} hrefLang={card.originalLang && guideLanguageTags[card.originalLang]}>
+        <div className={card.coverFit === 'contain' ? 'guides-card-media guides-card-media-chart' : 'guides-card-media'}>
+          <img src={card.coverImage} alt="" width={1440} height={810} decoding="async" loading="lazy" />
+          <span className="editorial-tag">{card.tag}</span>
+        </div>
+        <div className="guides-card-copy">
+          <Title>{card.title}</Title>
+          <p>{card.summary}</p>
+          <span className="editorial-card-cta">{guidesHubCopy[lang].readGuide} <span aria-hidden="true">→</span></span>
+        </div>
+      </a>
+    </article>
+  );
+}
+
 export function GuidesHubScreen({ initialLang: lang }: { initialLang: Locale }) {
   const copy = guidesHubCopy[lang];
+  const { primary, other } = getGuideCards(lang);
+  const renderCard = (card: GuideCard) => <GuideCardLink key={card.href} card={card} lang={lang} />;
   return (
     <GuidesLayout lang={lang} currentPath="/guides">
       <header className="editorial-hero editorial-hero-centered">
@@ -52,37 +73,15 @@ export function GuidesHubScreen({ initialLang: lang }: { initialLang: Locale }) 
 
       <div className="editorial-body">
         <section className="editorial-grid" aria-label={copy.eyebrow}>
-          {longGuidesRegistry.map((item) => (
-            <article key={item.slug}>
-              <a className="editorial-card guides-card" href={`/guides/${item.slug}`}>
-                <div className={item.coverFit === 'contain' ? 'guides-card-media guides-card-media-chart' : 'guides-card-media'}>
-                  <img src={item.coverImage} alt="" width={1440} height={810} decoding="async" loading="lazy" />
-                  <span className="editorial-tag">{item.tag[lang]}</span>
-                </div>
-                <div className="guides-card-copy">
-                  <h2>{item.cardTitle[lang]}</h2>
-                  <p>{item.cardSummary[lang]}</p>
-                  <span className="editorial-card-cta">{copy.readGuide} <span aria-hidden="true">→</span></span>
-                </div>
-              </a>
-            </article>
-          ))}
-          {guideEntries.map((entry) => (
-            <article key={entry.slug}>
-              <a className="editorial-card guides-card" href={localizedGuideHref(`/guides/${entry.slug}`, lang)}>
-                <div className="guides-card-media">
-                  <img src={entry.coverImage} alt="" width={1440} height={810} decoding="async" loading="lazy" />
-                  <span className="editorial-tag">{entry.category[lang]}</span>
-                </div>
-                <div className="guides-card-copy">
-                  <h2>{entry.title[lang]}</h2>
-                  <p>{entry.cardSummary[lang]}</p>
-                  <span className="editorial-card-cta">{copy.readGuide} <span aria-hidden="true">→</span></span>
-                </div>
-              </a>
-            </article>
-          ))}
+          {primary.map(renderCard)}
         </section>
+        {other.length > 0 && (
+          <section className="guides-section guides-other-lang" aria-labelledby="other-lang-title">
+            <h2 id="other-lang-title">{copy.otherLangTitle}</h2>
+            <p className="guides-other-lang-intro">{copy.otherLangIntro}</p>
+            <div className="editorial-grid">{other.map(renderCard)}</div>
+          </section>
+        )}
         <GuidesCta lang={lang} />
       </div>
     </GuidesLayout>

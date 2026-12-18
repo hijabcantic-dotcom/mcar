@@ -203,3 +203,142 @@ test('every guide publishes its rendered cover and organization attribution in l
     });
   }
 });
+
+const { getLongGuideMeta, longGuidesRegistry } = loadSource('lib/long-guides-registry.ts');
+const { loadLongGuide } = loadSource('lib/long-guide-markdown.ts');
+const { guidesHubCopy } = loadSource('lib/guides-data.ts');
+const origin = 'https://mechanichead.com';
+const languageTags = { th: 'th', en: 'en', zh: 'zh-Hans' };
+const pillarEditions = [
+  { th: 'thai-used-car-crm-tent-rot', en: 'used-car-dealer-crm', zh: 'used-car-dealer-crm-zh' },
+  ...[
+    'line-crm-used-car-showroom-thailand',
+    'how-to-calculate-used-car-installment-thailand',
+    'crm-software-used-car-dealer-thailand',
+  ].map((th) => ({ th, en: th + '-en', zh: th + '-zh' })),
+];
+const structuredData = (html) => JSON.parse(html.match(/<script type="application\/ld\+json">(.*?)<\/script>/s)[1])['@graph'];
+
+test('all 19 long guides have localized previews and four symmetric edition groups', () => {
+  const files = fs.readdirSync(path.join(root, 'content/guides')).filter((name) => name.endsWith('.md'));
+  assert.equal(longGuidesRegistry.length, 19);
+  assert.deepEqual(longGuidesRegistry.map((item) => item.slug + '.md').sort(), files.sort());
+  assert.equal(longGuidesRegistry.filter((item) => item.editions).length, 12);
+  for (const editions of pillarEditions) {
+    for (const [lang, slug] of Object.entries(editions)) {
+      const item = getLongGuideMeta(slug);
+      assert.equal(item.lang, lang, slug);
+      assert.deepEqual(item.editions, editions, slug);
+    }
+  }
+  for (const item of longGuidesRegistry) {
+    assert.ok(fs.existsSync(path.join(root, 'public', item.coverImage)), item.slug);
+    for (const field of [item.tag, item.cardTitle, item.cardSummary]) {
+      assert.match(field.th, /[ก-๙]/u, item.slug);
+      assert.match(field.zh, /\p{Script=Han}/u, item.slug);
+      assert.match(field.en, /[A-Za-z]/, item.slug);
+      assert.doesNotMatch(field.zh, /[ก-๙]|2569|^[A-Za-z][A-Za-z -]+[:：]/u, item.slug);
+      assert.doesNotMatch(field.en, /[ก-๙]|2569|\p{Script=Han}/u, item.slug);
+    }
+  }
+});
+
+test('all seven translations parse the full FAQ and reuse existing cover and body images', () => {
+  const translations = longGuidesRegistry.filter(({ slug }) => /-(en|zh)$/.test(slug));
+  assert.equal(translations.length, 7);
+  for (const item of translations) {
+    const { slug, imageSlug, fallbackDescription } = item;
+    const base = slug.replace(/-(en|zh)$/, '');
+    assert.equal(imageSlug, base);
+    assert.equal(item.updatedAt, '2026-12-18');
+    assert.equal(item.coverImage, getLongGuideMeta(base).coverImage);
+    const guide = loadLongGuide(slug, fallbackDescription, imageSlug);
+    assert.equal(guide.slug, slug);
+    assert.equal(guide.faqs.length, base === 'used-car-dealer-crm' ? 4 : 6, slug);
+    assert.ok(guide.faqs.every(({ q, aText }) => q.trim() && aText.trim()), slug);
+    const faqIndex = guide.blocks.findIndex((block) => block.type === 'faq');
+    assert.match(guide.blocks[faqIndex - 1].text, /常见问题|frequently asked questions/i);
+    const figures = guide.blocks.filter((block) => block.type === 'figure');
+    assert.ok(figures.length > 0, slug);
+    for (const { src } of [guide.coverImage, ...figures]) {
+      assert.ok(src.startsWith(`/images/guides/${base}/`), src);
+      assert.ok(fs.existsSync(path.join(root, 'public', src)), src);
+    }
+  }
+});
+
+test('localized hubs list native guides first and label only untranslated originals, in schema order', async () => {
+  const { default: Page } = loadSource('app/guides/page.tsx');
+  for (const [lang, counts] of Object.entries({ th: [15, 2], en: [12, 5], zh: [10, 7] })) {
+    const page = await Page({ searchParams: Promise.resolve({ lang }) });
+    const html = renderScreen(() => page);
+    const [primary, other] = html.split('class="guides-section guides-other-lang"');
+    assert.ok(other.includes(guidesHubCopy[lang].otherLangTitle));
+    assert.ok(other.indexOf('guides-other-lang-intro') < other.indexOf('editorial-cta'));
+    const links = (part) => [...part.matchAll(/class="editorial-card guides-card" href="([^"]+)"/g)].map((m) => m[1]);
+    const native = links(primary);
+    const originals = links(other);
+    assert.deepEqual([native.length, originals.length], counts);
+    const query = lang === 'th' ? '' : '?lang=' + lang;
+    assert.deepEqual(native.slice(-6), expectedSlugs.map((slug) => '/guides/' + slug + query));
+    const all = [...native, ...originals];
+    for (const item of longGuidesRegistry) {
+      const href = '/guides/' + item.slug;
+      assert.equal(native.includes(href), item.lang === lang, href);
+      assert.equal(originals.includes(href), item.lang !== lang && !item.editions?.[lang], href);
+      if (originals.includes(href)) {
+        const card = other.split('href="' + href + '"')[1].split('</a>')[0];
+        assert.ok(card.includes(guidesHubCopy[lang].originalLanguage[item.lang]), href);
+        assert.ok(card.includes(item.cardTitle[lang]), href);
+      }
+    }
+    const list = structuredData(html)[0].mainEntity.itemListElement;
+    assert.deepEqual(list.map(({ url }) => url), all.map((href) => origin + href));
+  }
+});
+
+test('long guide pages, sitemap and llms.txt agree on canonical paths and all language editions', async () => {
+  const dynamic = loadSource('app/guides/[slug]/page.tsx');
+  const dedicated = new Set(['thai-used-car-crm-tent-rot', 'used-car-dealer-crm']);
+  const pages = JSON.parse(read('lib/sitemap-pages.json'));
+  const sitemap = loadSource('app/sitemap.ts').default();
+  const llms = read('public/llms.txt');
+  const slugs = [...expectedSlugs, ...longGuidesRegistry.map((item) => item.slug)];
+  assert.deepEqual(dynamic.generateStaticParams().map(({ slug }) => slug).sort(), slugs.filter((slug) => !dedicated.has(slug)).sort());
+  assert.deepEqual(pages.map(({ path }) => path).filter((p) => p.startsWith('/guides/')).sort(),
+    slugs.map((slug) => '/guides/' + slug).sort());
+  assert.deepEqual(sitemap.map(({ url }) => url), pages.map(({ path }) => new URL(path, origin).href));
+
+  for (const { slug, lang, editions } of longGuidesRegistry) {
+    const route = dedicated.has(slug) ? loadSource(`app/guides/${slug}/page.tsx`) : dynamic;
+    const props = { params: Promise.resolve({ slug }), searchParams: Promise.resolve({}) };
+    const canonical = '/guides/' + slug;
+    const languages = editions
+      ? { th: '/guides/' + editions.th, en: '/guides/' + editions.en, 'zh-Hans': '/guides/' + editions.zh }
+      : { [languageTags[lang]]: canonical };
+    languages['x-default'] = languages.th ?? canonical;
+    const metadata = await route.generateMetadata(props);
+    assert.deepEqual(metadata.alternates, { canonical, languages }, slug);
+    const entry = sitemap.find(({ url }) => url === origin + canonical);
+    assert.deepEqual(entry.alternates.languages,
+      Object.fromEntries(Object.entries(languages).map(([tag, href]) => [tag, origin + href])), slug);
+    assert.ok(llms.includes(`(${entry.url})`), slug);
+
+    const page = await route.default(props);
+    const html = renderScreen(() => page);
+    const [article, crumbs, faq] = structuredData(html);
+    assert.equal(article.inLanguage, languageTags[lang]);
+    assert.equal(article.image.url, metadata.openGraph.images[0].url);
+    assert.ok(html.includes(`src="${article.image.url.slice(origin.length)}"`));
+    const query = lang === 'th' ? '' : '?lang=' + lang;
+    assert.deepEqual(crumbs.itemListElement.map(({ item }) => item), [origin + '/' + query, origin + '/guides' + query, entry.url]);
+    assert.equal(crumbs.itemListElement[1].name, guidesHubCopy[lang].eyebrow);
+    const pills = [...html.matchAll(/class="long-guide-edition" href="([^"]+)"/g)].map((m) => m[1]);
+    assert.deepEqual(pills.sort(), Object.values(editions ?? {}).filter((s) => s !== slug).map((s) => '/guides/' + s).sort());
+    if (/-(en|zh)$/.test(slug)) {
+      assert.equal(faq.inLanguage, languageTags[lang]);
+      assert.equal(faq.mainEntity.length, html.match(/<details>/g).length);
+      assert.ok(html.indexOf('class="editorial-faq"') < html.lastIndexOf('<h2 id='));
+    }
+  }
+});

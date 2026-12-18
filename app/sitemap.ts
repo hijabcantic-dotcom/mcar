@@ -2,22 +2,13 @@ import type { MetadataRoute } from 'next';
 import { getGuideEntry } from '../lib/guides-data';
 import { getLongGuideMeta, longGuidesRegistry } from '../lib/long-guides-registry';
 import { SITE_ORIGIN } from '../lib/seo';
+import { longGuideLanguages } from './guides/guides-paths';
 import pages from '../lib/sitemap-pages.json';
 
 const changeFrequencies = { weekly: 'weekly', monthly: 'monthly', yearly: 'yearly' } as const;
 
 const longGuideAlternates: Record<string, Record<string, string>> = Object.fromEntries(
-  longGuidesRegistry.map((item) => {
-    const selfUrl = `${SITE_ORIGIN}/guides/${item.slug}`;
-    const languages: Record<string, string> = {
-      [item.lang]: selfUrl,
-      'x-default': selfUrl,
-    };
-    if (item.pairedSlug) {
-      languages[item.lang === 'th' ? 'en' : 'th'] = `${SITE_ORIGIN}/guides/${item.pairedSlug}`;
-    }
-    return [`/guides/${item.slug}`, languages];
-  }),
+  longGuidesRegistry.map((item) => [`/guides/${item.slug}`, longGuideLanguages(item, SITE_ORIGIN)]),
 );
 
 export default function sitemap(): MetadataRoute.Sitemap {

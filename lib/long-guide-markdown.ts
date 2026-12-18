@@ -16,6 +16,7 @@ export type LongGuideBlock =
   | { type: 'list'; ordered: boolean; items: InlinePart[][] }
   | { type: 'table'; headers: InlinePart[][]; rows: InlinePart[][][] }
   | { type: 'figure'; src: string; alt: string; caption?: string }
+  | { type: 'faq'; items: LongGuideFaq[] }
   | { type: 'hr' };
 
 export type LongGuideFaq = {
@@ -119,7 +120,7 @@ function splitTableCells(line: string): string[] {
     .map((cell) => cell.trim());
 }
 
-export function loadLongGuide(slug: string, fallbackDescription: string): ParsedLongGuide {
+export function loadLongGuide(slug: string, fallbackDescription: string, imageSlug?: string): ParsedLongGuide {
   const filePath = path.join(process.cwd(), 'content', 'guides', `${slug}.md`);
   const raw = fs.readFileSync(filePath, 'utf8');
   const lines = raw.split(/\r?\n/);
@@ -129,7 +130,6 @@ export function loadLongGuide(slug: string, fallbackDescription: string): Parsed
   let description = '';
   let coverImage: ParsedLongGuide['coverImage'];
   const blocks: LongGuideBlock[] = [];
-  const faqs: LongGuideFaq[] = [];
 
   let i = 0;
   let headingCounter = 0;
@@ -165,7 +165,7 @@ export function loadLongGuide(slug: string, fallbackDescription: string): Parsed
     if (trimmed.startsWith('## ')) {
       const headingText = trimmed.slice(3).trim();
       headingCounter += 1;
-      inFaqSection = /frequently asked questions|คำถามที่พบบ่อย/i.test(headingText);
+      inFaqSection = /frequently asked questions|คำถามที่พบบ่อย|常见问题/i.test(headingText);
       blocks.push({ type: 'h2', id: slugifyHeading(headingText, headingCounter), text: headingText });
       i += 1;
       continue;
@@ -182,7 +182,7 @@ export function loadLongGuide(slug: string, fallbackDescription: string): Parsed
     const imgMatch = /^!\[([^\]]*)\]\(([^)]+)\)$/.exec(trimmed);
     if (imgMatch) {
       const alt = imgMatch[1].trim();
-      const src = rewriteImagePath(slug, imgMatch[2]);
+      const src = rewriteImagePath(imageSlug ?? slug, imgMatch[2]);
       let caption: string | undefined;
       let nextIdx = i + 1;
       while (nextIdx < lines.length && !lines[nextIdx].trim()) nextIdx += 1;
@@ -273,7 +273,11 @@ export function loadLongGuide(slug: string, fallbackDescription: string): Parsed
       if (faqMatch) {
         const q = faqMatch[1].trim();
         const aRaw = faqMatch[2].trim();
-        faqs.push({ q, a: parseInline(aRaw), aText: stripInline(aRaw) });
+        // Keep the answers under their heading, before any following sources.
+        const faq = { q, a: parseInline(aRaw), aText: stripInline(aRaw) };
+        const previous = blocks.at(-1);
+        if (previous?.type === 'faq') previous.items.push(faq);
+        else blocks.push({ type: 'faq', items: [faq] });
         continue;
       }
     }
@@ -288,6 +292,6 @@ export function loadLongGuide(slug: string, fallbackDescription: string): Parsed
     description: description || fallbackDescription,
     coverImage,
     blocks,
-    faqs,
+    faqs: blocks.flatMap((block) => block.type === 'faq' ? block.items : []),
   };
 }

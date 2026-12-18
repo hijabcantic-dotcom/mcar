@@ -31,9 +31,27 @@ const columns = [
     links: [
       { path: '/compare', zh: 'CRM 方案对比', en: 'CRM Comparisons', th: 'เปรียบเทียบ CRM' },
       { path: '/guides', zh: '泰国车行实战指南', en: 'Dealership Guides', th: 'คู่มือโชว์รูมรถ' },
-      { path: '/guides/thai-used-car-crm-tent-rot', th: 'คู่มือระบบ CRM เต็นท์รถ (2569)', en: 'Thai Used-Car CRM Guide (TH)', zh: '泰国车行 CRM 选型（泰语）' },
-      { path: '/guides/used-car-dealer-crm', th: 'Used Car Dealer CRM (EN)', en: 'Used Car Dealer CRM (2026)', zh: 'Used Car Dealer CRM（英文）' },
-      { path: '/guides/line-crm-used-car-showroom-thailand', th: 'คู่มือ LINE CRM เต็นท์รถ', en: 'LINE CRM for Car Lots (TH)', zh: 'LINE CRM 防飞单指南（泰语）' },
+      {
+        path: '/guides/thai-used-car-crm-tent-rot',
+        paths: { th: '/guides/thai-used-car-crm-tent-rot', en: '/guides/used-car-dealer-crm', zh: '/guides/used-car-dealer-crm-zh' },
+        th: 'คู่มือระบบ CRM เต็นท์รถ (2569)',
+        en: 'Used Car Dealer CRM Guide (2026)',
+        zh: '泰国车行 CRM 选型与费用（2026）',
+      },
+      {
+        path: '/guides/line-crm-used-car-showroom-thailand',
+        paths: { th: '/guides/line-crm-used-car-showroom-thailand', en: '/guides/line-crm-used-car-showroom-thailand-en', zh: '/guides/line-crm-used-car-showroom-thailand-zh' },
+        th: 'คู่มือ LINE CRM เต็นท์รถ',
+        en: 'LINE CRM for Used-Car Showrooms',
+        zh: 'LINE CRM 防飞单与线索分配',
+      },
+      {
+        path: '/guides/crm-software-used-car-dealer-thailand',
+        paths: { th: '/guides/crm-software-used-car-dealer-thailand', en: '/guides/crm-software-used-car-dealer-thailand-en', zh: '/guides/crm-software-used-car-dealer-thailand-zh' },
+        th: 'เทียบโปรแกรม CRM เต็นท์รถไทย',
+        en: 'Thai Used-Car CRM Comparison',
+        zh: '泰国二手车行 CRM 软件横评',
+      },
     ],
   },
 ] as const;
@@ -77,12 +95,19 @@ export default function SiteFooter({
             <nav className="site-footer-column" key={heading.en} aria-label={heading[lang]}>
               <h2>{heading[lang]}</h2>
               <ul>
-                {links.map(({ path, ...label }) => (
-                  <li key={path}>
-                    <a href={path === '/pilot' && pilotUrl ? pilotUrl : path.startsWith('/guides/') ? path : path + query}
-                      aria-current={currentPath === path ? 'page' : undefined}>{label[lang]}</a>
-                  </li>
-                ))}
+                {links.map((item) => {
+                  const targetPath = 'paths' in item ? item.paths[lang] : item.path;
+                  const href = item.path === '/pilot' && pilotUrl
+                    ? pilotUrl
+                    : targetPath.startsWith('/guides/')
+                      ? targetPath
+                      : targetPath + query;
+                  return (
+                    <li key={item.path}>
+                      <a href={href} aria-current={currentPath === targetPath ? 'page' : undefined}>{item[lang]}</a>
+                    </li>
+                  );
+                })}
                 {heading.en === 'Resources' && printAction && <li>{printAction}</li>}
               </ul>
             </nav>

@@ -2,12 +2,11 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import JsonLd from '../../../components/json-ld';
 import { getGuideEntry, guideEntries, guidesHubCopy } from '../../../lib/guides-data';
-import { loadLongGuide } from '../../../lib/long-guide-markdown';
 import { getLongGuideMeta, longGuidesRegistry } from '../../../lib/long-guides-registry';
 import { SITE_ORIGIN, resolveLang, siteOrganization, type LocalizedPageProps } from '../../../lib/seo';
 import { guideAlternates, guideLanguageTags, localizedGuideHref } from '../guides-paths';
 import { GuideDetailScreen } from '../guides-screen';
-import { LongGuideScreen } from '../long-guide-screen';
+import { LongGuidePage, longGuideMetadata } from '../long-guide-page';
 
 type PageProps = LocalizedPageProps & { params: Promise<{ slug: string }> };
 
@@ -25,29 +24,7 @@ export function generateStaticParams() {
 export async function generateMetadata({ params, searchParams }: PageProps): Promise<Metadata> {
   const { slug } = await params;
   const longMeta = getLongGuideMeta(slug);
-  if (longMeta) {
-    const guide = loadLongGuide(longMeta.slug, longMeta.fallbackDescription);
-    const url = `${SITE_ORIGIN}/guides/${longMeta.slug}`;
-    const ogImage = guide.coverImage ? `${SITE_ORIGIN}${guide.coverImage.src}` : `${SITE_ORIGIN}${longMeta.coverImage}`;
-    const languages: Record<string, string> = { [longMeta.lang]: `/guides/${longMeta.slug}` };
-    if (longMeta.pairedSlug) {
-      languages[longMeta.lang === 'th' ? 'en' : 'th'] = `/guides/${longMeta.pairedSlug}`;
-    }
-    return {
-      title: guide.title,
-      description: guide.description,
-      alternates: { canonical: `/guides/${longMeta.slug}`, languages },
-      openGraph: {
-        title: `${guide.title} · MCar Lead`,
-        description: guide.description,
-        url,
-        siteName: 'MCar Lead',
-        type: 'article',
-        modifiedTime: longMeta.updatedAt,
-        images: [{ url: ogImage, alt: guide.title }],
-      },
-    };
-  }
+  if (longMeta) return longGuideMetadata(longMeta);
 
   const entry = getGuideEntry(slug);
   if (!entry) notFound();
@@ -74,57 +51,7 @@ export async function generateMetadata({ params, searchParams }: PageProps): Pro
 export default async function Page({ params, searchParams }: PageProps) {
   const { slug } = await params;
   const longMeta = getLongGuideMeta(slug);
-  if (longMeta) {
-    const guide = loadLongGuide(longMeta.slug, longMeta.fallbackDescription);
-    const pageUrl = `${SITE_ORIGIN}/guides/${longMeta.slug}`;
-    const coverUrl = guide.coverImage ? `${SITE_ORIGIN}${guide.coverImage.src}` : `${SITE_ORIGIN}${longMeta.coverImage}`;
-    const isThai = longMeta.lang === 'th';
-    const jsonLd = {
-      '@context': 'https://schema.org',
-      '@graph': [
-        {
-          '@type': 'Article',
-          headline: guide.title,
-          description: guide.description,
-          url: pageUrl,
-          mainEntityOfPage: pageUrl,
-          image: { '@type': 'ImageObject', url: coverUrl },
-          datePublished: longMeta.updatedAt,
-          dateModified: longMeta.updatedAt,
-          inLanguage: longMeta.lang,
-          author: { '@type': 'Organization', name: 'MCar Lead', url: SITE_ORIGIN },
-          publisher: siteOrganization,
-        },
-        {
-          '@type': 'BreadcrumbList',
-          itemListElement: [
-            { '@type': 'ListItem', position: 1, name: 'MCar Lead', item: isThai ? `${SITE_ORIGIN}/` : `${SITE_ORIGIN}/?lang=en` },
-            { '@type': 'ListItem', position: 2, name: isThai ? 'คู่มือเต็นท์รถ' : 'Dealership Guides', item: isThai ? `${SITE_ORIGIN}/guides` : `${SITE_ORIGIN}/guides?lang=en` },
-            { '@type': 'ListItem', position: 3, name: guide.title, item: pageUrl },
-          ],
-        },
-        ...(guide.faqs.length > 0
-          ? [
-              {
-                '@type': 'FAQPage',
-                mainEntity: guide.faqs.map((faq) => ({
-                  '@type': 'Question',
-                  name: faq.q,
-                  acceptedAnswer: { '@type': 'Answer', text: faq.aText },
-                })),
-              },
-            ]
-          : []),
-      ],
-    };
-
-    return (
-      <>
-        <JsonLd data={jsonLd} />
-        <LongGuideScreen lang={longMeta.lang} guide={guide} />
-      </>
-    );
-  }
+  if (longMeta) return <LongGuidePage longMeta={longMeta} />;
 
   const entry = getGuideEntry(slug);
   if (!entry) notFound();

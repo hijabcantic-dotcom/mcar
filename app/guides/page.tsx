@@ -1,8 +1,9 @@
 import type { Metadata } from 'next';
 import JsonLd from '../../components/json-ld';
-import { guideEntries, guidesHubCopy } from '../../lib/guides-data';
+import { guidesHubCopy } from '../../lib/guides-data';
 import { SITE_ORIGIN, resolveLang, type LocalizedPageProps } from '../../lib/seo';
 import { guideAlternates, guideLanguageTags, localizedGuideHref } from './guides-paths';
+import { getGuideCards } from './guides-hub';
 import { GuidesHubScreen } from './guides-screen';
 
 export const dynamic = 'force-dynamic';
@@ -31,6 +32,7 @@ export default async function Page({ searchParams }: LocalizedPageProps) {
   const hubUrl = SITE_ORIGIN + localizedGuideHref('/guides', lang);
   const homeUrl = SITE_ORIGIN + localizedGuideHref('/', lang);
 
+  const { primary, other } = getGuideCards(lang);
   const jsonLd = {
     '@context': 'https://schema.org',
     '@graph': [
@@ -42,11 +44,11 @@ export default async function Page({ searchParams }: LocalizedPageProps) {
         inLanguage: guideLanguageTags[lang],
         mainEntity: {
           '@type': 'ItemList',
-          itemListElement: guideEntries.map((entry, index) => ({
+          itemListElement: [...primary, ...other].map((card, index) => ({
             '@type': 'ListItem',
             position: index + 1,
-            name: entry.title[lang],
-            url: SITE_ORIGIN + localizedGuideHref(`/guides/${entry.slug}`, lang),
+            name: card.title,
+            url: SITE_ORIGIN + card.href,
           })),
         },
       },

@@ -55,7 +55,7 @@ export function GuidesHubScreen({ initialLang: lang }: { initialLang: Locale }) 
           {longGuidesRegistry.map((item) => (
             <article key={item.slug}>
               <a className="editorial-card guides-card" href={`/guides/${item.slug}`}>
-                <div className="guides-card-media">
+                <div className={item.coverFit === 'contain' ? 'guides-card-media guides-card-media-chart' : 'guides-card-media'}>
                   <img src={item.coverImage} alt="" width={1440} height={810} decoding="async" loading="lazy" />
                   <span className="editorial-tag">{item.tag[lang]}</span>
                 </div>

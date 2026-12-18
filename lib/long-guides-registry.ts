@@ -3,6 +3,7 @@ export type LongGuideMeta = {
   lang: 'th' | 'en';
   updatedAt: string;
   coverImage: string;
+  coverFit?: 'cover' | 'contain';
   fallbackDescription: string;
   pairedSlug?: string;
   tag: { th: string; en: string; zh: string };
@@ -35,7 +36,7 @@ export const longGuidesRegistry: readonly LongGuideMeta[] = [
     slug: 'used-car-dealer-crm',
     lang: 'en',
     updatedAt: '2026-12-16',
-    coverImage: '/images/guides/used-car-dealer-crm/thai-showroom-benzbkk.jpg',
+    coverImage: '/images/guides/used-car-dealer-crm/thai-lot-toyotas.jpg',
     fallbackDescription:
       'Compare used car dealer CRM costs in 2026 for independent Thai and Southeast Asian showrooms, from ฿1,490/mo MCar Lead to BossCarSoft, TENTCAR, and US dealer tools.',
     pairedSlug: 'thai-used-car-crm-tent-rot',
@@ -55,7 +56,8 @@ export const longGuidesRegistry: readonly LongGuideMeta[] = [
     slug: 'thai-crm-system-used-car-lot',
     lang: 'th',
     updatedAt: '2026-12-18',
-    coverImage: '/images/guides/thai-crm-system-used-car-lot/thai-hero-benz-certified.jpg',
+    coverImage: '/images/guides/thai-crm-system-used-car-lot/leak-cost-thb.png',
+    coverFit: 'contain',
     fallbackDescription:
       'ระบบ CRM คืออะไร และทำไมเต็นท์รถมือสองปี 2569 ใช้แค่สมุดกับ LINE ส่วนตัวไม่พอ พร้อมคำนวณต้นทุนลีดหลุดจริงเป็นบาท',
     tag: { th: 'ระบบ CRM · 2569', en: 'Thai CRM Guide', zh: '泰语 · CRM 科普与算账' },
@@ -74,7 +76,8 @@ export const longGuidesRegistry: readonly LongGuideMeta[] = [
     slug: 'line-crm-used-car-showroom-thailand',
     lang: 'th',
     updatedAt: '2026-12-18',
-    coverImage: '/images/guides/line-crm-used-car-showroom-thailand/thai-hero-benz-certified.jpg',
+    coverImage: '/images/guides/line-crm-used-car-showroom-thailand/line-assign-flow.png',
+    coverFit: 'contain',
     fallbackDescription:
       'LINE CRM คืออะไร วิธีเก็บประวัติแชทลูกค้าไว้กับเต็นท์รถ ป้องกันเซลส์ลาออกแล้วลูกค้าหาย พร้อมวิธีแจกงานทันที',
     tag: { th: 'LINE CRM · 2569', en: 'Thai LINE CRM', zh: '泰语 · LINE CRM 防飞单' },
@@ -93,7 +96,8 @@ export const longGuidesRegistry: readonly LongGuideMeta[] = [
     slug: 'how-to-calculate-used-car-installment-thailand',
     lang: 'th',
     updatedAt: '2026-12-18',
-    coverImage: '/images/guides/how-to-calculate-used-car-installment-thailand/thai-hero-benz-certified.jpg',
+    coverImage: '/images/guides/how-to-calculate-used-car-installment-thailand/installment-4-models-thb.png',
+    coverFit: 'contain',
     fallbackDescription:
       'วิธีคำนวณค่างวดรถมือสองแบบ Flat Rate + VAT 7% ใน 30 วินาที พร้อมตัวอย่าง 4 รุ่นยอดนิยมและเครื่องมือส่งใบเสนอราคาทาง LINE',
     tag: { th: 'ค่างวดรถ · 2569', en: 'Thai Loan Guide', zh: '泰语 · 30 秒算车贷分期' },
@@ -112,7 +116,8 @@ export const longGuidesRegistry: readonly LongGuideMeta[] = [
     slug: 'crm-software-used-car-dealer-thailand',
     lang: 'th',
     updatedAt: '2026-12-18',
-    coverImage: '/images/guides/crm-software-used-car-dealer-thailand/thai-hero-benz-certified.jpg',
+    coverImage: '/images/guides/crm-software-used-car-dealer-thailand/positioning-map-thb.png',
+    coverFit: 'contain',
     fallbackDescription:
       'เปรียบเทียบโปรแกรม CRM สำหรับเต็นท์รถมือสองในไทยปี 2569: Oho Chat, Choco CRM, UsedCarCloud, BossCarSoft และ MCar Lead',
     tag: { th: 'เทียบโปรแกรม · 2569', en: 'Thai Comparison', zh: '泰语 · 泰国本土 CRM 对比' },
@@ -131,7 +136,8 @@ export const longGuidesRegistry: readonly LongGuideMeta[] = [
     slug: 'pdpa-guide-used-car-dealership-thailand',
     lang: 'th',
     updatedAt: '2026-12-18',
-    coverImage: '/images/guides/pdpa-guide-used-car-dealership-thailand/thai-hero-benz-certified.jpg',
+    coverImage: '/images/guides/pdpa-guide-used-car-dealership-thailand/pdpa-fine-tiers-thb.png',
+    coverFit: 'contain',
     fallbackDescription:
       'PDPA คืออะไรสำหรับเต็นท์รถมือสองไทย เช็กลิสต์การขอความยินยอม สำเนาบัตรประชาชน และการเก็บข้อมูลลูกค้าใน LINE',
     tag: { th: 'PDPA · 2569', en: 'Thai PDPA Guide', zh: '泰语 · 车行 PDPA 合规' },
@@ -150,7 +156,8 @@ export const longGuidesRegistry: readonly LongGuideMeta[] = [
     slug: 'conversion-rate-used-car-showroom-line',
     lang: 'th',
     updatedAt: '2026-12-18',
-    coverImage: '/images/guides/conversion-rate-used-car-showroom-line/thai-hero-benz-certified.jpg',
+    coverImage: '/images/guides/conversion-rate-used-car-showroom-line/conversion-funnel-200-thb.png',
+    coverFit: 'contain',
     fallbackDescription:
       'Conversion Rate คืออะไร วิธีวัดอัตราปิดการขายเต็นท์รถตั้งแต่ทัก LINE นัดดูรถ ทดลองขับ จนถึงส่งมอบ',
     tag: { th: 'วัดยอดขาย · 2569', en: 'Thai Funnel Guide', zh: '泰语 · 车行转化率漏斗' },
@@ -169,7 +176,8 @@ export const longGuidesRegistry: readonly LongGuideMeta[] = [
     slug: 'after-sales-service-used-car-dealership',
     lang: 'th',
     updatedAt: '2026-12-18',
-    coverImage: '/images/guides/after-sales-service-used-car-dealership/thai-hero-benz-certified.jpg',
+    coverImage: '/images/guides/after-sales-service-used-car-dealership/after-sales-timeline-thb.png',
+    coverFit: 'contain',
     fallbackDescription:
       'บริการหลังการขายสำหรับเต็นท์รถมือสอง ทำอย่างไรให้ลูกค้าประทับใจ แนะนำเพื่อน และกลับมาซื้อคันต่อไป',
     tag: { th: 'หลังการขาย · 2569', en: 'Thai Retention Guide', zh: '泰语 · 车行售后与转介绍' },
@@ -188,7 +196,8 @@ export const longGuidesRegistry: readonly LongGuideMeta[] = [
     slug: 'line-oa-guide-used-car-showroom-thailand',
     lang: 'th',
     updatedAt: '2026-12-18',
-    coverImage: '/images/guides/line-oa-guide-used-car-showroom-thailand/thai-hero-benz-certified.jpg',
+    coverImage: '/images/guides/line-oa-guide-used-car-showroom-thailand/line-oa-break-even-thb.png',
+    coverFit: 'contain',
     fallbackDescription:
       'LINE OA คืออะไร ราคาแพ็กเกจปี 2569 จุดคุ้มทุน Free / Basic / Pro และวิธีเชื่อมต่อการทำงานกับทีมเซลส์เต็นท์รถ',
     tag: { th: 'LINE OA · 2569', en: 'Thai LINE OA Guide', zh: '泰语 · LINE OA 开号与资费' },
@@ -207,7 +216,8 @@ export const longGuidesRegistry: readonly LongGuideMeta[] = [
     slug: 'automotive-dealer-crm-thailand',
     lang: 'en',
     updatedAt: '2026-12-18',
-    coverImage: '/images/guides/automotive-dealer-crm-thailand/thai-hero-benz-certified.jpg',
+    coverImage: '/images/guides/automotive-dealer-crm-thailand/first-year-cost-thb.png',
+    coverFit: 'contain',
     fallbackDescription:
       'How an independent used-car dealership in Thailand should evaluate and choose an automotive dealer CRM in 2026.',
     tag: { th: 'English · 2026', en: 'Dealer CRM Guide', zh: '英文 · 泰国车行 CRM 选型' },
@@ -226,7 +236,8 @@ export const longGuidesRegistry: readonly LongGuideMeta[] = [
     slug: 'auto-dealer-management-system-dms-thailand',
     lang: 'en',
     updatedAt: '2026-12-18',
-    coverImage: '/images/guides/auto-dealer-management-system-dms-thailand/thai-hero-benz-certified.jpg',
+    coverImage: '/images/guides/auto-dealer-management-system-dms-thailand/dms-crm-coverage-matrix.png',
+    coverFit: 'contain',
     fallbackDescription:
       'Auto Dealer Management System (DMS) vs Lead CRM: does an independent Thai used-car lot actually need a full DMS in 2026?',
     tag: { th: 'English · DMS vs CRM', en: 'DMS vs CRM', zh: '英文 · DMS 与 CRM 抉择' },

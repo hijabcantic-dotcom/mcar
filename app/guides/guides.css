@@ -17,6 +17,15 @@
   border-bottom: 1px solid var(--apple-border);
 }
 
+.guides-card-media-chart {
+  background: #ffffff;
+  padding: 12px;
+}
+
+.guides-card-media-chart img {
+  object-fit: contain;
+}
+
 .guides-card-media img,
 .guides-cover img {
   display: block;

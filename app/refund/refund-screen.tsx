@@ -20,7 +20,7 @@ export default function RefundScreen({
 
   return (
     <div className="mcar-site" lang={lang}>
-      <SiteHeader lang={lang} onChange={change} compact />
+      <SiteHeader lang={lang} onChange={change} contentNav="pricing" />
       <main className="site-privacy site-legal">
         <h1>{copy.title}</h1>
         <time dateTime={REFUND_EFFECTIVE_DATE}>{copy.effective}</time>

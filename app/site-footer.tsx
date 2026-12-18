@@ -31,6 +31,9 @@ const columns = [
     links: [
       { path: '/compare', zh: 'CRM 方案对比', en: 'CRM Comparisons', th: 'เปรียบเทียบ CRM' },
       { path: '/guides', zh: '泰国车行实战指南', en: 'Dealership Guides', th: 'คู่มือโชว์รูมรถ' },
+      { path: '/guides/thai-used-car-crm-tent-rot', th: 'คู่มือระบบ CRM เต็นท์รถ (2569)', en: 'Thai Used-Car CRM Guide (TH)', zh: '泰国车行 CRM 选型（泰语）' },
+      { path: '/guides/used-car-dealer-crm', th: 'Used Car Dealer CRM (EN)', en: 'Used Car Dealer CRM (2026)', zh: 'Used Car Dealer CRM（英文）' },
+      { path: '/guides/line-crm-used-car-showroom-thailand', th: 'คู่มือ LINE CRM เต็นท์รถ', en: 'LINE CRM for Car Lots (TH)', zh: 'LINE CRM 防飞单指南（泰语）' },
     ],
   },
 ] as const;
@@ -76,7 +79,7 @@ export default function SiteFooter({
               <ul>
                 {links.map(({ path, ...label }) => (
                   <li key={path}>
-                    <a href={path === '/pilot' && pilotUrl ? pilotUrl : path + query}
+                    <a href={path === '/pilot' && pilotUrl ? pilotUrl : path.startsWith('/guides/') ? path : path + query}
                       aria-current={currentPath === path ? 'page' : undefined}>{label[lang]}</a>
                   </li>
                 ))}

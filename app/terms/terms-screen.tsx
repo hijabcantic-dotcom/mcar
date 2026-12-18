@@ -22,7 +22,7 @@ export default function TermsScreen({
 
   return (
     <div className="mcar-site" lang={lang}>
-      <SiteHeader lang={lang} onChange={change} compact />
+      <SiteHeader lang={lang} onChange={change} />
       <main className="site-privacy site-legal">
         <h1>{copy.title}</h1>
         <p>{copy.updated}</p>

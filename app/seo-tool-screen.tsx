@@ -3,9 +3,8 @@
 import { useState, type ReactNode } from 'react';
 import { ArrowRight, ChevronDown, Copy } from 'lucide-react';
 import QuickInquiryWidget from './quick-inquiry-widget';
-import Brand from './brand';
 import SiteFooter from './site-footer';
-import { Language } from './site-shared';
+import { SiteHeader } from './site-shared';
 import type { ToolGuideStrip } from '../lib/tool-guide-copy';
 import type { Locale } from '../lib/types';
 import './public.css';
@@ -68,16 +67,7 @@ export function SeoToolScreen({ id, lang, onLanguageChange, copy, utmSource, cur
   return (
     <div className={`mcar-site calculator ${id}`} lang={lang}>
       <a className="site-skip" href={`#${id}-main`}>{copy.navLabel}</a>
-      <header className="site-nav">
-        <div className="site-nav-inner calculator-header">
-          <a href={`/${query}`} aria-label="MCar Lead"><Brand /></a>
-          <nav className="site-nav-actions calculator-nav" aria-label={copy.navLabel}>
-            <a href={`/${query}`}>{copy.home}</a>
-            <Language lang={lang} onChange={onLanguageChange} />
-            <a className="site-nav-login" href={pilotUrl}>{copy.pilot}</a>
-          </nav>
-        </div>
-      </header>
+      <SiteHeader lang={lang} onChange={onLanguageChange} contentNav="loan" />
       <main id={`${id}-main`} className="calculator-shell">
         <header className="calculator-intro">
           <h1>{copy.title}</h1>

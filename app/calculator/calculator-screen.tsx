@@ -2,11 +2,10 @@
 
 import { useState } from 'react';
 import { ArrowRight, ChevronDown, Download, FileSpreadsheet, LockKeyhole, Smartphone, UsersRound } from 'lucide-react';
-import Brand from '../brand';
 import QuickInquiryWidget from '../quick-inquiry-widget';
 import { SeoToolGuideNote } from '../seo-tool-screen';
 import SiteFooter from '../site-footer';
-import { Language, useSiteLanguage } from '../site-shared';
+import { SiteHeader, useSiteLanguage } from '../site-shared';
 import { calculatorCopy } from '../../lib/calculator-copy';
 import { leadGuideStrip } from '../../lib/tool-guide-copy';
 import { buildLeadTrackerCsv, calculateLeadLoss, CALCULATOR_LIMITS, DEFAULT_CALCULATOR_INPUT, type CalculatorInput } from '../../lib/calculator-math';
@@ -104,19 +103,10 @@ export default function CalculatorScreen({ initialLang }: { initialLang: Locale 
   return (
     <div className="mcar-site calculator">
       <a className="site-skip" href="#calculator-main">{copy.navLabel}</a>
-      <header className="site-nav">
-        <div className="site-nav-inner calculator-header">
-          <a href={`/${localeQuery}`} aria-label="MCar Lead"><Brand /></a>
-          <nav className="site-nav-actions calculator-nav" aria-label={copy.navLabel}>
-            <a href={`/${localeQuery}`}>{copy.home}</a>
-            <Language lang={lang} onChange={(value) => {
-              setDownloadedLang(null);
-              change(value);
-            }} />
-            <a className="site-nav-login" href={pilotUrl}>{copy.pilot}</a>
-          </nav>
-        </div>
-      </header>
+      <SiteHeader lang={lang} onChange={(value) => {
+        setDownloadedLang(null);
+        change(value);
+      }} contentNav="loan" />
       <main id="calculator-main" className="calculator-shell">
         <header className="calculator-intro">
           <h1>{copy.title}</h1>

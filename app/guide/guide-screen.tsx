@@ -14,7 +14,7 @@ export default function GuideScreen({ initialLang }: { initialLang: Locale }) {
 
   return (
     <div className="mcar-site" lang={lang}>
-      <SiteHeader lang={lang} onChange={change} compact />
+      <SiteHeader lang={lang} onChange={change} contentNav="guides" />
       <main className="guide-main">
         <header className="guide-intro">
           <h1>{copy.title}</h1>

@@ -106,7 +106,7 @@ export default function DemoScreen({ initialLang, period }: { initialLang: Local
   return (
     <div className="mcar-site demo-site" lang={lang}>
       <a className="site-skip" href="#demo-main">{copy.title}</a>
-      <SiteHeader lang={lang} onChange={change} compact />
+      <SiteHeader lang={lang} onChange={change} contentNav="demo" />
       <main className="demo-shell" id="demo-main">
         <header className="demo-intro">
           <div><h1>{copy.title}</h1><p>{copy.intro}</p></div>

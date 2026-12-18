@@ -102,10 +102,10 @@ export function LongGuideScreen({
 }: {
   lang: 'en' | 'th';
   guide: ParsedLongGuide;
-  editionLink: LongGuideEditionLink;
+  editionLink?: LongGuideEditionLink;
 }) {
   const isThai = lang === 'th';
-  const pairedLang = isThai ? 'en' : 'th';
+  const pairedLang = editionLink ? (isThai ? 'en' : 'th') : undefined;
   const backLabel = isThai ? 'กลับไปหน้ารวมคู่มือ' : 'All dealership guides';
   const tocTitle = isThai ? 'สารบัญบทความ' : 'In this guide';
   const ctaTitle = isThai
@@ -120,7 +120,7 @@ export function LongGuideScreen({
 
   return (
     <div className="mcar-site" lang={lang}>
-      <LongGuideHeader articleLang={lang} pairedHref={editionLink.href} pairedLang={pairedLang} />
+      <LongGuideHeader articleLang={lang} pairedHref={editionLink?.href} pairedLang={pairedLang} />
       <main id="main" className="editorial-page guides-page">
         <article className="guides-detail">
           <header className="editorial-hero">
@@ -132,10 +132,12 @@ export function LongGuideScreen({
             <h1>{guide.title}</h1>
             <div className="long-guide-meta">
               {guide.byline && <p className="editorial-updated">{guide.byline}</p>}
-              <a className="long-guide-edition" href={editionLink.href}>
-                <Globe size={14} aria-hidden="true" />
-                <span>{editionLink.label}</span>
-              </a>
+              {editionLink && (
+                <a className="long-guide-edition" href={editionLink.href}>
+                  <Globe size={14} aria-hidden="true" />
+                  <span>{editionLink.label}</span>
+                </a>
+              )}
             </div>
           </header>
 

@@ -46,6 +46,16 @@
 - [Dealership Guides Hub](https://mechanichead.com/guides): Practical guides for Thai dealerships, available in Thai, English, and Simplified Chinese.
 - [Used Car Dealer CRM: What It Costs and Which One Fits Your Lot (2026)](https://mechanichead.com/guides/used-car-dealer-crm): English deep-dive cost & fit comparison across MCar Lead (฿1,490/mo), Thai DMS tools, and 7 global dealer CRMs.
 - [ระบบ CRM เต็นท์รถ: เลือกตัวไหนดี ราคาเท่าไหร่ (2569)](https://mechanichead.com/guides/thai-used-car-crm-tent-rot): Thai deep-dive comparing MCar Lead, BossCarSoft, TENTCAR, LINE OA 2569 pricing in THB, and pre-contract checklist.
+- [ระบบ CRM คืออะไร? เต็นท์รถมือสองปี 2569](https://mechanichead.com/guides/thai-crm-system-used-car-lot): Thai guide on why used-car lots outgrow notebooks and personal LINE, with missed-lead cost math.
+- [LINE CRM คืออะไร? เก็บประวัติแชทไว้กับเต็นท์รถ](https://mechanichead.com/guides/line-crm-used-car-showroom-thailand): Thai playbook on preventing lost LINE leads and instant salesperson assignment.
+- [วิธีคำนวณค่างวดรถมือสองใน 30 วินาที (Flat Rate + VAT 7%)](https://mechanichead.com/guides/how-to-calculate-used-car-installment-thailand): Thai installment math across 4 popular models with LINE quote cards.
+- [โปรแกรม CRM สำหรับเต็นท์รถมือสอง (Oho Chat vs Choco CRM vs UsedCarCloud vs MCar Lead)](https://mechanichead.com/guides/crm-software-used-car-dealer-thailand): Thai software comparison with verified 2026 pricing.
+- [PDPA คืออะไร? เต็นท์รถมือสองต้องรู้ก่อนลูกค้าขอใช้สิทธิ์](https://mechanichead.com/guides/pdpa-guide-used-car-dealership-thailand): Thai PDPA compliance guide for car dealerships.
+- [Conversion Rate คืออะไร? วัดยอดขายเต็นท์รถจาก LINE ถึงส่งมอบ](https://mechanichead.com/guides/conversion-rate-used-car-showroom-line): Stage-by-stage showroom conversion funnel guide in Thai.
+- [บริการหลังการขายคืออะไร? เต็นท์รถมือสองทำยังไงให้ลูกค้ากลับมาซื้ออีก](https://mechanichead.com/guides/after-sales-service-used-car-dealership): Used-car after-sales follow-up and referral playbook in Thai.
+- [LINE OA คืออะไร? เต็นท์รถมือสองเปิดใช้ยังไงให้ลูกค้าไม่หาย](https://mechanichead.com/guides/line-oa-guide-used-car-showroom-thailand): 2026 LINE OA Thailand plans, break-even math, and showroom workflow.
+- [Automotive Dealer CRM: How a Thai Used-Car Lot Should Choose One (2026)](https://mechanichead.com/guides/automotive-dealer-crm-thailand): English buyer framework for independent Thai dealerships.
+- [Auto Dealer Management System (DMS): Does a Thai Used-Car Lot Actually Need One? (2026)](https://mechanichead.com/guides/auto-dealer-management-system-dms-thailand): English DMS vs Lead CRM coverage matrix for independent Thai lots.
 - [Thai Used-Car Loans: Flat Rate and 7% VAT](https://mechanichead.com/guides/thai-used-car-loan-flat-rate-vat-7?lang=en): Rounding rules and worked BYD ATTO 3 and used Toyota Yaris comparisons with and without added VAT.
 - [Thailand DLT Used-Car Transfer Fees and Stamp Duty](https://mechanichead.com/guides/thailand-dlt-used-car-transfer-fee-stamp-duty?lang=en): Official fee references, a ฿450,000 dutiable-value example, and a buyer and seller checklist.
 - [Thailand PDPA Checklist for Car Dealerships](https://mechanichead.com/guides/thai-car-dealership-pdpa-compliance-checklist?lang=en): Data collection, notices, marketing consent, and identity checks by showroom stage.

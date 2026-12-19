@@ -1,3 +1,4 @@
+import type {Lead} from './types';
 export const intakeChannels=['line','facebook','instagram','website','event','other'] as const;
 export type IntakeChannel=typeof intakeChannels[number];
 export type ContactKind='phone'|'line'|'email'|'lineUser';
@@ -57,4 +58,13 @@ export function reviewFields(input: unknown): DeskReview | undefined {
  if(d.monthly)cues.push('monthly');
  if(d.days)cues.push(Number(d.days)<=30?'soon':'later');
  return {cues:[...new Set(cues)], budget:d.budget, monthly:d.monthly, days:d.days, next:d.next.trim(), at:d.at};
+}
+
+export const pausePattern=/不再联系|(?:不要|不用|请勿|别|停止|拒绝)\s*(?:再|继续)?\s*(?:给我)?\s*(?:联系|打电话|发消息|来电|打扰)|不用了|没兴趣|不感兴趣|不考虑|不买了|退订|(?:do not|don['’]?t|stop|no more)\s+(?:ever\s+)?(?:contact|call|messag|text|reach out)|not interested|opt out|ไม่สนใจ|ไม่(?:ต้อง|อยากให้|ต้องการให้)(?:มา|ส่งข้อความ|ติดต่อ|โทร)|งดติดต่อ|อย่าติดต่อ|เลิกติดต่อ|ยกเลิก/i;
+// A stored recommendation must never mask a newer opt-out. Check hand-entered evidence separately.
+export function pauseOutreach(l:Lead){
+ const reviewed=l.buyingSignals;
+ if(reviewed?.cues.includes('pause'))return true;
+ if(pausePattern.test(l.intake?.note??''))return true;
+ return l.activities.some(e=>e.key==='follow'&&pausePattern.test(e.note??''));
 }

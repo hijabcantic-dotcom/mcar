@@ -19,7 +19,7 @@ export function FollowFields({lead,lang,scope,initialNote,enabled=false}:{enable
  function save(next:FollowDraft){setF(next);setStorageError(!writeFormDraft(tabStorage(),key,next));}
  function update(k:Exclude<keyof FollowDraft,'review'|'schema'>,value:string){save({...f,[k]:value});}
  return <>{restored&&<p className="draft-status" role="status">{m.followDraft}</p>}{storageError&&<p role="alert">{m.storageError}</p>}
- {lead.stage!=='delivered'&&<ChatImport key={lang} lead={lead} lang={lang} enabled={enabled} onApply={r=>{
+ {lead.stage!=='delivered'&&<ChatImport key={JSON.stringify([scope,lead.id,lang])} lead={lead} lang={lang} enabled={enabled} onApply={r=>{
    const review={...r.review,next:'',at:''};
    save({...f,review,note:append(f.note,r.note,600),next:f.next||r.review.next,nextAt:f.nextAt||r.review.at});
  }}/>}

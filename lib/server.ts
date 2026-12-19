@@ -3,7 +3,7 @@ import {currentAccount,accountStatus,requestEmailCode,verifyEmailCode,confirmEma
 import {submitApplication,applicationList,updateApplication,recordFunnelEvent,inquiryApplicationInput} from './recruitment-server';
 import {sendNotifyWebhook,type NotifyWebhookEnv} from './inquiry-notify';
 import {receiveLine,lineSettings,lineMessages} from './line-service';
-import type {IntakeItem} from './intake-shared';
+import {pauseOutreach,type IntakeItem} from './intake-shared';
 import {handleIntake,publicIntake} from './intake-server';
 import {backupStatements,listBackups,readBackup,downloadBackup,restoreBusiness} from './pilot-backups';
 import { BusinessError, emptyState, fail, mutate, projectState, seedState } from './business';
@@ -124,7 +124,7 @@ async function aiRoute(r:Request,path:string,ctx:Awaited<ReturnType<typeof conte
  if(daily)return json(await service.dailyBrief({locale,refresh},cacheOnly));
  const lead=data.leads.find(l=>l.id===leadId);
  if(!lead||ctx.actor.role==='sales'&&(!ctx.actor.employeeId||lead.owner!==ctx.actor.employeeId))fail('NOT_FOUND',404);
- if(draft&&!openLead(lead))fail('LEAD_CLOSED',409);
+ if((draft&&!openLead(lead))||pauseOutreach(lead))fail('LEAD_CLOSED',409);
  return json(draft
   ?await service.followDraft(lead,{leadId:lead.id,targetLang,politeParticle,refresh})
   :await service.leadSummary(lead,{leadId:lead.id,locale,refresh}));

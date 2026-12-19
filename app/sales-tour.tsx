@@ -18,7 +18,7 @@ export default function SalesTour({lang,placement='home'}:{lang:Locale;placement
  const pick=(n:number)=>{setStep(n);trackEvent('sales_tour_step',{lang,placement,step:n+1});};
  return <section id="sales-ai" className="sales-tour" aria-labelledby="tour-title">
   <div className="tour-intro">
-   <span>MCar Lead AI</span><h2 id="tour-title">{c.title}</h2><p>{c.body}</p>
+   <span>MCar Lead AI · {{th:'ตัวอย่างในเครื่อง',en:'Local demo',zh:'本地演示'}[lang]}</span><h2 id="tour-title">{lang==='zh'?<>聊完这一句，<br/>接下来做什么？</>:c.title}</h2><p>{c.body}</p>
    <a className="site-text-link" href={'/pilot?lang='+lang} onClick={()=>trackEvent('sales_tour_apply',{lang,placement,step:step+1})}>
     {c.cta}<ArrowRight size={17}/></a>
   </div>

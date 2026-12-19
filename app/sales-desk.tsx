@@ -1,5 +1,5 @@
 'use client';
-import {useState} from 'react';
+import {useEffect,useRef,useState} from 'react';
 import {ArrowRight, ChevronDown, Loader2, Sparkles} from 'lucide-react';
 import {ApiError,request} from '../lib/mutation-client';
 import {aiCopy} from '../lib/ai-copy';
@@ -12,6 +12,16 @@ import './sales-desk.css';
 type Props={lang:Locale;enabled:boolean};
 type Result=ReturnType<typeof readChat>&{hint:Advice;note:string};
 type Copy=typeof deskCopy.en;
+// The parent keys each view by account and record. Invalidate outstanding completions
+// on unmount and when the daily candidate set or language changes.
+function useTicket(scope:string,stop:(value:boolean)=>void){
+ const sequence=useRef({id:0});
+ useEffect(()=>{const counter=sequence.current;stop(false);return ()=>{counter.id++;};},[scope,stop]);
+ return ()=>{
+  const ticket=++sequence.current.id;
+  return ()=>sequence.current.id===ticket;
+ };
+}
 async function analyze(signals:DeskCue[][],trace:string[]=[]){
  return request<DeskPlan>('/api/ai/sales-plan',{method:'POST',body:JSON.stringify({signals,trace})},20000);
 }
@@ -47,16 +57,19 @@ export function ChatImport({lang,enabled,disabled,onApply,lead,raw}:Props&{
  const [text,setText]=useState(''),[expanded,setExpanded]=useState(false),[busy,setBusy]=useState(false);
  const [result,setResult]=useState<Result>(),[source,setSource]=useState(''),[error,setError]=useState('');
  const input=raw??text;
+ const ticket=useTicket(JSON.stringify([lang,lead?.id,raw]),setBusy);
  async function extract(){
   if(busy||disabled)return;
+  const current=ticket();
   const {identity,review}=readChat(input);
   let hint=advice(review.cues);
   setError('');setSource(c.local);setBusy(true);setResult(undefined);
   if(enabled&&review.cues.length){
    try{
     const plan=await analyze([review.cues],semanticTrace(input));
+    if(!current())return;
     hint=plan.items[0];setSource(plan.demoPreview?aiCopy[lang].demoPreview:c.model);
-   }catch(e){setError(problem(e,lang));}
+   }catch(e){if(!current())return;setError(problem(e,lang));}
   }
   const callback=hint.intent==='hold'?'':callbackTime(input,Date.now());
   const note=summary(c,review)||(callback?c.tasks.today+' · '+callback.replace('T',' '):'');
@@ -123,12 +136,14 @@ function Tag({hint,c}:{hint:Advice;c:Copy}){
 export function IntentPanel({lead,lang,now,enabled}:Props&{lead:Lead;now:number}){
  const c=deskCopy[lang],signals=leadCues(lead,now);
  const [smart,setSmart]=useState<Advice>(),[busy,setBusy]=useState(false),[status,setStatus]=useState('');
- const hint=smart??advice(signals);
+ const ticket=useTicket(JSON.stringify([lead.id,lang,signals]),setBusy);
+ const hint=signals.includes('pause')?advice(signals):smart??advice(signals);
  if(['delivered','lost','ordered'].includes(lead.stage)||!signals.length)return null;
  async function run(){
+  const current=ticket();
   setBusy(true);
-  try{const plan=await analyze([signals]);setSmart(plan.items[0]);setStatus(plan.demoPreview?aiCopy[lang].demoPreview:c.model);}
-  catch(e){setStatus(problem(e,lang));}finally{setBusy(false);}
+  try{const plan=await analyze([signals]);if(!current())return;setSmart(plan.items[0]);setStatus(plan.demoPreview?aiCopy[lang].demoPreview:c.model);}
+  catch(e){if(current())setStatus(problem(e,lang));}finally{if(current())setBusy(false);}
  }
  return <section className="desk-insight">
   <div className="desk-title"><b>{c.intent}</b><Tag hint={hint} c={c}/></div>
@@ -147,13 +162,16 @@ export function DailyDesk({lang,tasks,enabled,manager=false,onSelect,owner}:Prop
  const [busy,setBusy]=useState(false),[status,setStatus]=useState(''),[smart,setSmart]=useState<Record<string,Advice>>({});
  const c=deskCopy[lang];
  const candidates=tasks.filter(t=>t.advice.intent!=='hold'&&t.cues.length).slice(0,10);
+ const ticket=useTicket(JSON.stringify([lang,candidates.map(t=>[t.lead.id,t.cues])]),setBusy);
  async function prioritize(){
+  const current=ticket();
   setBusy(true);setStatus('');
   try{
    const plan=await analyze(candidates.map(t=>t.cues));
+   if(!current())return;
    setSmart(Object.fromEntries(candidates.map((t,i)=>[t.lead.id,plan.items[i]])));
    setStatus((plan.demoPreview?aiCopy[lang].demoPreview:c.model)+' · '+plan.items.length);
-  }catch(e){setStatus(problem(e,lang));}finally{setBusy(false);}
+  }catch(e){if(current())setStatus(problem(e,lang));}finally{if(current())setBusy(false);}
  }
  const rows=tasks.map(t=>({...t,hint:smart[t.lead.id]??t.advice})).sort((a,b)=>
   a.rank-b.rank||([0,1,4].includes(a.rank)?a.at-b.at:0)||Number(b.hint.priority==='first')-Number(a.hint.priority==='first')||Number(b.hint.intent==='high')-Number(a.hint.intent==='high')||a.at-b.at);

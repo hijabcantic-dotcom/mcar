@@ -107,3 +107,20 @@ test('confirmed follow changes only owned customer data, leaves invoices and con
  assert.equal(reviewFields({...review,budget:'-1'}),undefined);
  assert.equal(revise({review,note:'edited by hand'},undefined,'th').note,'edited by hand');
 });
+test('a contact objection in a follow-up overrides a previous high-intent suggestion and blocks nudges',()=>{
+ const {pauseOutreach}=loadSource('lib/intake-shared.ts');
+ const {scanDailyAnomalies}=loadSource('lib/ai-brief.ts');
+ for(const note of ['不要再联系我','请别再打电话','ไม่ต้องโทรมาอีก','Please do not call me again']){
+  const customer=lead('pause',{nextFollowUpAt:now-80000,buyingSignals:{at:now-10000,cues:['soon','quote'],monthly:''},
+    activities:[{key:'follow',note,at:now-1000,id:'new'}]});
+  assert.ok(pauseOutreach(customer),note);
+  assert.equal(advice(leadCues(customer,now)).intent,'hold');
+  const tasks=planDay([customer],[],now);
+  assert.equal(tasks[0].advice.intent,'hold');
+  assert.equal(scanDailyAnomalies({...sample,leads:[customer]},now).overdueFollowup.length,0);
+ }
+});
+test('loan duration is not a monthly installment in Thai, Chinese or English',()=>{
+ for(const text of ['ผ่อน 60 เดือน','ผ่อน 72 งวด','monthly over 60 months','月供 60 期'])assert.equal(readChat(text).review.monthly,'');
+ for(const text of ['ผ่อน 60 เดือน ค่างวด 9,000','monthly ฿9,000.','เดือนละ ๙๐๐๐ บาท'])assert.equal(readChat(text).review.monthly,'9000');
+});

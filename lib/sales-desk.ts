@@ -1,4 +1,4 @@
-import { deskCues, extractChat, type DeskCue, type DeskReview } from './intake-shared';
+import { pausePattern, pauseOutreach, deskCues, extractChat, type DeskCue, type DeskReview } from './intake-shared';
 import { canFollow, hasFirstContact, openAppointment, verifiedLead } from './dealer-workflow';
 import { appointmentTime, validLeadEvents } from './ai-brief';
 import { thaiDay } from './form-draft';
@@ -11,7 +11,7 @@ export type TaskKind = 'assign'|'accept'|'first'|'appointment'|'arrived'|'due'|'
 export type Task = {lead:Lead; cues:DeskCue[]; kind:TaskKind; at:number; rank:number; advice:Advice};
 const day=86400000;
 const words: [DeskCue,RegExp][] = [
- ['pause',/不再联系|不要联系|别联系|不用了|没兴趣|不感兴趣|不考虑|不买了|退订|do not contact|don't contact|stop (?:calling|contacting)|not interested|opt out|ไม่สนใจ|ไม่ต้องติดต่อ|ไม่ต้องโทร|ยกเลิก/i],
+ ['pause',pausePattern],
  ['later',/以后再说|暂时不|等等再|明年|not (?:yet|ready|now)|next year|just looking|ยังไม่พร้อม|ปีหน้า|ดูก่อน/i],
  ['visit',/试驾|到店|看车|test[ -]?drive|visit (?:you|the|your)|showroom|ทดลองขับ|ลองขับ|ดูรถ|เข้าโชว์รูม/i],
  ['quote',/报价|询价|最低价|ขอราคา|ใบเสนอราคา|ราคาเท่า|quote|quotation|best price/i],
@@ -32,7 +32,7 @@ export function readChat(input:string){
   return value>0&&value<=999999999?String(value):'';
  };
  const budget=money(/(?:预算|budget|งบ(?:ประมาณ)?)[^\d\n]{0,14}(\d[\d,]*(?:\.\d+)?)\s*(万|แสน|ล้าน|k|m\b)?/i);
- const monthly=money(/(?:月供|monthly|per month|ค่างวด|ผ่อน(?:เดือนละ)?|เดือนละ)[^\d\n]{0,16}(\d[\d,]*(?:\.\d+)?)\s*(万|k)?/i)
+ const monthly=money(/(?:月供|monthly|per month|ค่างวด|ผ่อน(?:เดือนละ)?|เดือนละ)[^\d\n]{0,16}(\d[\d,]*(?:\.\d+)?)\s*(万|k)?(?!\d|[,.]\d|\s*(?:เดือน|งวด|ปี|期|个月|months?|years?|%))/i)
   ||money(/(\d[\d,]*(?:\.\d+)?)\s*(万|k)?\s*(?:บาท|thb|泰铢)?\s*(?:\/mo(?:nth)?\b|per month|ต่อเดือน|\/เดือน|每月)/i);
  // A loan term, a test drive or a callback in 3 days is not a purchase deadline.
  const buyingClause=text.split(/[\n。!?;，,]/).find(t=>/买车|提车|购车|买这|购买|buy|purchase|ซื้อ|ออกรถ/i.test(t)&&!/(?:ผ่อน|loan|installment|贷款|分期)\D{0,10}\d+\s*(?:个月|เดือน|months?)/i.test(t));
@@ -82,6 +82,7 @@ export function leadCues(l:Lead, now:number){
  const extracted=signals?.cues??readChat(last?.note||l.intake?.note||'').review.cues;
  const cues:DeskCue[]=fresh?extracted.filter(c=>!['budget','soon'].includes(c)||!signals):extracted.filter(c=>c==='pause');
  if(l.stage==='tested'&&now-(validLeadEvents(l).find(e=>e.key==='tested')?.at??recent)<14*day)cues.push('tested');
+ if(pauseOutreach(l))cues.push('pause');
  if(l.budget)cues.push('budget');
  if(l.purchaseWindow&&fresh&&Number(l.purchaseWindow)>0)cues.push(Number(l.purchaseWindow)<=30?'soon':'later');
  return unique(cues);

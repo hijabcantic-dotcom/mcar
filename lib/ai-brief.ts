@@ -1,3 +1,4 @@
+import { pauseOutreach } from './intake-shared';
 import { openLead, statusHistory, verifiedLead } from './dealer-workflow';
 import { thaiDay } from './form-draft';
 import type { Activity, Appointment, BusinessState, DailyBriefCategory, DailyBriefItem, Lead } from './types';
@@ -65,7 +66,7 @@ export function scanDailyAnomalies(data: BusinessState, now: number): BriefPool 
   }
 
   for (const lead of data.leads) {
-    if (!openLead(lead)) continue;
+    if (!openLead(lead) || pauseOutreach(lead)) continue;
     if (!lead.owner && lead.stage === 'new' && verifiedLead(lead)) unassigned.push(candidate(lead, lead.createdAt, 'awaiting_assignment'));
 
     const events = validLeadEvents(lead).filter(event => event.at <= now);

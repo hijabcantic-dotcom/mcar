@@ -264,6 +264,11 @@ test('AI routes enforce scope, preserve safe defaults, and use SQLite cache and 
   assert.deepEqual(await api(summarize, leadId), [503, { error: 'AI_NOT_CONFIGURED' }]);
   assert.deepEqual(await api(brief, {}), [503, { error: 'AI_NOT_CONFIGURED' }]);
 
+  const declined={...alice,activities:[event('declined','follow',now,'不要再联系我'),...alice.activities]};
+  setState(state([declined,bob,closed]));
+  assert.equal((await api(draft,leadId,sales))[0],409);
+  assert.equal((await api(summarize,leadId,manager))[0],409);
+  setState(state([alice,bob,closed]));
   const calls = [];
   globalThis.fetch = async (url, options) => {
     const context = JSON.parse(JSON.parse(options.body).contents[0].parts[0].text);

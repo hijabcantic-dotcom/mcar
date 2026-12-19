@@ -13,14 +13,16 @@ const longGuideAlternates: Record<string, Record<string, string>> = Object.fromE
 
 export default function sitemap(): MetadataRoute.Sitemap {
   return pages.map(({ path, changeFrequency, priority }) => {
-    const url = new URL(path, SITE_ORIGIN).href;
+    const isHome = path === '/';
+    const url = isHome ? SITE_ORIGIN : new URL(path, SITE_ORIGIN).href;
+    const queryBase = isHome ? `${SITE_ORIGIN}/` : url;
     // Reuse the same editorial dates as guide metadata. Other pages lack a verified date.
     const slug = path.startsWith('/guides/') ? path.slice('/guides/'.length) : undefined;
     const lastModified = slug ? getLongGuideMeta(slug)?.updatedAt ?? getGuideEntry(slug)?.updatedAt : undefined;
     const alternates = longGuideAlternates[path] ?? {
       th: url,
-      en: `${url}?lang=en`,
-      'zh-Hans': `${url}?lang=zh`,
+      en: `${queryBase}?lang=en`,
+      'zh-Hans': `${queryBase}?lang=zh`,
       'x-default': url,
     };
     return {

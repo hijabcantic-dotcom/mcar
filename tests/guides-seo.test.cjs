@@ -345,7 +345,13 @@ test('long guide pages, sitemap and llms.txt agree on canonical paths and all la
   assert.deepEqual(dynamic.generateStaticParams().map(({ slug }) => slug).sort(), slugs.filter((slug) => !dedicated.has(slug)).sort());
   assert.deepEqual(pages.map(({ path }) => path).filter((p) => p.startsWith('/guides/')).sort(),
     slugs.map((slug) => '/guides/' + slug).sort());
-  assert.deepEqual(sitemap.map(({ url }) => url), pages.map(({ path }) => new URL(path, origin).href));
+  assert.deepEqual(sitemap.map(({ url }) => url), pages.map(({ path }) => (path === '/' ? origin : new URL(path, origin).href)));
+  assert.deepEqual(sitemap[0].alternates.languages, {
+    th: origin,
+    en: `${origin}/?lang=en`,
+    'zh-Hans': `${origin}/?lang=zh`,
+    'x-default': origin,
+  });
 
   for (const { slug, lang, editions } of longGuidesRegistry) {
     const route = dedicated.has(slug) ? loadSource(`app/guides/${slug}/page.tsx`) : dynamic;

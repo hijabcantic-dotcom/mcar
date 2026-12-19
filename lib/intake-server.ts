@@ -1,6 +1,7 @@
+import { reviewFields } from './intake-shared';
 import { clientIp } from './client-network';
 import type { Database } from './database';
-import {fail,mutate} from './business';
+import {applyDeskReview,fail,mutate} from './business';
 import {intakeChannels,csvMaxRows,emptyIntake,contactsOf,contactKey,validContact,type IntakeFields,type IntakeChannel,type IntakeItem} from './intake-shared';
 import type {Actor,BusinessState,Lead} from './types';
 
@@ -11,7 +12,7 @@ const hash=async(v:string)=>Array.from(new Uint8Array(await crypto.subtle.digest
 const text=(p:Record<string,unknown>,k:string,max:number)=>{const v=p[k]??'';if(typeof v!=='string'||v.length>max)fail('INTAKE_FIELDS');return String(v).trim();};
 const channel=(v:unknown)=>{if(!intakeChannels.includes(v as IntakeChannel))fail('INTAKE_FIELDS');return v as IntakeChannel;};
 const operation=(v:unknown)=>{if(typeof v!=='string'||!/^[-\w]{8,80}$/.test(v))fail('BAD_INPUT');return v as string;};
-function fields(v:unknown,allowMissingEvidence=false):IntakeFields{if(!v||typeof v!=='object'||Array.isArray(v))fail('INTAKE_FIELDS');const p=v as Record<string,unknown>,f=emptyIntake();for(const k of Object.keys(f) as (keyof IntakeFields)[]){if(k!=='consent')f[k]=text(p,k,k==='note'?2000:k==='evidence'?500:k==='name'||k==='model'?80:200);}if(typeof p.consent!=='boolean')fail('INTAKE_FIELDS');f.consent=p.consent===true;if(f.consent&&!f.evidence&&!allowMissingEvidence)fail('CONSENT_EVIDENCE');if(f.phone.length>40||f.line.length>31||f.email.length>200)fail('CONTACT_INVALID');for(const c of contactsOf(f))if(!validContact(c.kind,c.value))fail('CONTACT_INVALID');return f;}
+function fields(v:unknown,allowMissingEvidence=false):IntakeFields{if(!v||typeof v!=='object'||Array.isArray(v))fail('INTAKE_FIELDS');const p=v as Record<string,unknown>,f=emptyIntake();for(const k of Object.keys(f) as (keyof IntakeFields)[]){if(k!=='consent'&&k!=='review')f[k]=text(p,k,k==='note'?2000:k==='evidence'?500:k==='name'||k==='model'?80:200);}if(typeof p.consent!=='boolean')fail('INTAKE_FIELDS');f.consent=p.consent===true;if(f.consent&&!f.evidence&&!allowMissingEvidence)fail('CONSENT_EVIDENCE');if(f.phone.length>40||f.line.length>31||f.email.length>200)fail('CONTACT_INVALID');for(const c of contactsOf(f))if(!validContact(c.kind,c.value))fail('CONTACT_INVALID');return f;}
 const keys=(f:IntakeFields)=>contactsOf(f).map(c=>contactKey(c.kind,c.value));
 function leadKeys(l:Lead){return [...(l.contacts||[]).map(c=>contactKey(c.kind,c.value)),...(l.contactKind?[contactKey(l.contactKind,l.contact)]:[])];}
 function duplicateList(f:IntakeFields,leads:Lead[],others:IntakeRow[],self?:string){const k=new Set(keys(f));if(!k.size)return [];return [...leads.filter(l=>leadKeys(l).some(x=>k.has(x))).map(l=>({id:l.id,name:l.name,type:'lead' as const})),...others.filter(r=>r.id!==self&&r.status==='pending'&&keys(JSON.parse(r.payload)).some(x=>k.has(x))).map(r=>({id:r.id,name:JSON.parse(r.payload).name,type:'inquiry' as const}))].slice(0,8);}
@@ -78,6 +79,7 @@ export async function handleIntake(
  if(['intake/paste','intake/manual'].includes(path)&&r.method==='POST'){
   const manual=path==='intake/manual';
   const requestId=operation(p.requestId),f=fields(p.fields,!manual||p.captureMode==='review'),ch=channel(p.channel),raw=text(p,'raw',8000);if(!raw&&!f.name&&!contactsOf(f).length)fail('INTAKE_FIELDS');
+ if((p.fields as IntakeFields).review!==undefined)f.review=reviewFields((p.fields as IntakeFields).review)||fail('INTAKE_FIELDS');
  const fp=await hash(JSON.stringify({f,ch,raw,sample,...(manual?{kind:'manual'}:{})}));
   const previous=await db.prepare('SELECT * FROM crm_intake_items WHERE workspace_id=? AND created_by=? AND request_id=?').bind(w.id,ctx.userId,requestId).first<IntakeRow>();if(previous){if(previous.fingerprint!==fp)fail('INTAKE_REQUEST_CONFLICT',409);return {id:previous.id};}
   const pending=await db.prepare("SELECT count(*) n FROM crm_intake_items WHERE workspace_id=? AND sample_mode=? AND status='pending'").bind(w.id,sample).first<{n:number}>();if((pending?.n||0)>=1200)fail('DATA_LIMIT',413);
@@ -102,7 +104,7 @@ export async function handleIntake(
  }
  if(path.startsWith('intake/items/')){
   const parts=path.slice(13).split('/'),row=await db.prepare('SELECT * FROM crm_intake_items WHERE id=? AND workspace_id=? AND sample_mode=?').bind(parts[0],w.id,sample).first<IntakeRow>();if(!row)fail('NOT_FOUND',404);access(ctx,row!,s);
-  if(r.method==='PATCH'&&!parts[1]){const f=fields(p.fields,true),status=p.status==='dismissed'?'dismissed':'pending';if(p.version===row!.version-1&&JSON.stringify(f)===row!.payload&&status===row!.status)return {ok:true,version:row!.version};if(row!.status!=='pending')fail('INTAKE_CLOSED',409);if(p.version!==row!.version)fail('CONFLICT',409);const out=await db.prepare("UPDATE crm_intake_items SET payload=?,status=?,version=version+1,updated_at=? WHERE id=? AND workspace_id=? AND version=? AND status='pending'").bind(JSON.stringify(f),status,now,row!.id,w.id,row!.version).run();if(out.meta.changes!==1)fail('CONFLICT',409);return {ok:true,version:row!.version+1};}
+  if(r.method==='PATCH'&&!parts[1]){const f=fields(p.fields,true),status=p.status==='dismissed'?'dismissed':'pending';if(['manual','paste'].includes(row!.kind)&&(p.fields as IntakeFields).review!==undefined)f.review=reviewFields((p.fields as IntakeFields).review)||fail('INTAKE_FIELDS');if(p.version===row!.version-1&&JSON.stringify(f)===row!.payload&&status===row!.status)return {ok:true,version:row!.version};if(row!.status!=='pending')fail('INTAKE_CLOSED',409);if(p.version!==row!.version)fail('CONFLICT',409);const out=await db.prepare("UPDATE crm_intake_items SET payload=?,status=?,version=version+1,updated_at=? WHERE id=? AND workspace_id=? AND version=? AND status='pending'").bind(JSON.stringify(f),status,now,row!.id,w.id,row!.version).run();if(out.meta.changes!==1)fail('CONFLICT',409);return {ok:true,version:row!.version+1};}
   if(r.method==='POST'&&parts[1]==='convert'){
    if(row!.status==='converted')return {leadId:row!.lead_id};if(row!.status!=='pending')fail('INTAKE_CLOSED',409);if(row!.version!==p.version)fail('CONFLICT',409);
    const f=JSON.parse(row!.payload) as IntakeFields;const lineThread=await db.prepare('SELECT user_id FROM crm_line_threads WHERE intake_id=?').bind(row!.id).first<{user_id:string}>();if(!f.name||!f.model||(!contactsOf(f).length&&!lineThread)||!f.consent||!f.evidence)fail('INTAKE_INCOMPLETE');
@@ -110,6 +112,12 @@ export async function handleIntake(
    let employeeId:unknown=ctx.actor.role==='sales'?ctx.actor.employeeId:p.employeeId||null;if(employeeId&&!s.employees.some(e=>e.id===employeeId&&e.active))fail('BAD_EMPLOYEE');
    const next=mutate(s,{...ctx.actor,role:'manager'},'new',{name:f.name,model:f.model,source:row!.channel==='line'?'line':['facebook','instagram'].includes(row!.channel)?'facebook':'website',consent:true,contact:first.kind==='line'?first.value.replace(/^@/,''):first.value,contactKind:first.kind,consentEvidence:f.evidence},now,lineThread?{userId:lineThread.user_id}:undefined);
    const lead=next.leads[0];lead.contact=lineThread?.user_id||first.value;lead.contactKind=lineThread?'lineUser':first.kind;lead.contacts=[...contactsOf(f),...(lineThread?[{kind:'lineUser' as const,value:lineThread.user_id}]:[])];lead.consentEvidence=f.evidence;lead.consentAt=now;lead.consentBy=ctx.userId;lead.acquisition='store';lead.intake={id:row!.id,kind:row!.kind,channel:row!.channel,campaign:f.campaign,adId:f.adId,formId:f.formId,raw:row!.raw_text,note:f.note,receivedAt:row!.created_at};
+   if(['manual','paste'].includes(row!.kind)&&f.review){
+    const review=reviewFields(f.review)||fail('INTAKE_FIELDS');
+    applyDeskReview(lead,review,now);
+    lead.nextTask=review.next;
+    lead.nextFollowUpAt=review.at?Date.parse(review.at+':00+07:00'):null;
+   }
    if(employeeId)mutate(next,{...ctx.actor,role:'manager'},'assign',{id:lead.id,employeeId},now);
    const body=JSON.stringify(next);if(body.length>1400000)fail('DATA_LIMIT',413);const mutation=crypto.randomUUID();
    const results=await db.batch([

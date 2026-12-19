@@ -12,6 +12,7 @@ import { aiKeyConfigured } from './ai-client';
 import { createAiService } from './ai-service';
 import { handlePaddleWebhook, subscriptionForWorkspace } from './billing/service';
 import { getPricingConfig, STARTER_AI_DAILY_LIMIT } from './pricing-config';
+import { isCueList, deskVocabulary } from './sales-desk';
 import { openLead } from './dealer-workflow';
 import {mailSettingsView,saveMailSettings,insertInvitationMail,cancelInvitationMail,prepareInvitationMail,prepareTestMail,dispatchMail,receiveMailWebhook,mailSummary,latestInvitationMail,sendPilotApplicationMails,sendLeadAssignedMail} from './mail-service';
 import type { Actor,BusinessState,Lead,Locale,SessionState } from './types';
@@ -66,9 +67,8 @@ async function isPlatformAdmin(ctx:Awaited<ReturnType<typeof context>>){
 }
 async function platformAdmin(ctx:Awaited<ReturnType<typeof context>>){if(!await isPlatformAdmin(ctx))fail('FORBIDDEN',403);}
 const aiLocale=(value:unknown):value is Locale=>value==='th'||value==='zh'||value==='en';
-const aiRoutes=['ai/follow-draft','ai/lead-summary','ai/daily-brief'];
-async function aiInput(r:Request){
- const max=1024;
+const aiRoutes=['ai/sales-plan','ai/follow-draft','ai/lead-summary','ai/daily-brief'];
+async function aiInput(r:Request,max=1024){
  if(r.headers.get('content-type')?.split(';')[0].trim().toLowerCase()!=='application/json')fail('BAD_INPUT',415);
  if(Number(r.headers.get('content-length')||0)>max)fail('BAD_INPUT',413);
  if(!r.body)fail('BAD_INPUT');
@@ -93,6 +93,18 @@ async function aiInput(r:Request){
 
 async function aiRoute(r:Request,path:string,ctx:Awaited<ReturnType<typeof context>>){
  const draft=path==='ai/follow-draft',daily=path==='ai/daily-brief',cacheOnly=r.method==='GET';
+ if(path==='ai/sales-plan'){
+  if(ctx.actor.isTest)fail('READ_ONLY_VIEW',403);
+  const body=await aiInput(r,2048),signals=body.signals,trace=body.trace;
+  if(Object.keys(body).some(k=>k!=='signals'&&k!=='trace')||!Array.isArray(signals)||signals.length<1||signals.length>10||
+    !signals.every(isCueList)||!Array.isArray(trace)||trace.length>36||trace.some(x=>!deskVocabulary.includes(x))||
+    (signals.length!==1&&trace.length>0))fail('BAD_INPUT');
+  const w=await workspace(ctx.m.workspace_id);
+  const sub=await subscriptionForWorkspace(db(),w.id);
+  const service=createAiService({db:db(),workspaceId:w.id,data:JSON.parse(w.data),locale:ctx.m.locale,
+   dailyLimitOverride:sub?.plan==='starter'?STARTER_AI_DAILY_LIMIT:undefined});
+  return json(await service.salesPlan(signals,trace));
+ }
  if(!draft)manager(ctx);
  const query=new URL(r.url).searchParams;
  if(cacheOnly&&([...query.keys()].some(key=>key!=='locale')||query.getAll('locale').length>1))fail('BAD_INPUT');

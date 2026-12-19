@@ -1,0 +1,46 @@
+.desk-day,.desk-insight,.desk-import,.desk-editor{min-width:0;overflow-wrap:anywhere;color:#20242c;font-size:14px;line-height:1.48}
+.desk-day button,.desk-toggle,.desk-smart,.desk-picks button,.desk-undo{appearance:none;cursor:pointer;border:0;background:transparent;text-align:left;font:inherit;color:inherit;min-height:42px;padding:0}
+.desk-day button:disabled,.desk-toggle:disabled,.desk-smart:disabled{opacity:.55;cursor:default}
+.desk-day{padding:14px 18px;border:1px solid #e3e7ee;background:white;border-radius:20px}
+.desk-title,.desk-person,.desk-picks{display:flex;align-items:center;flex-wrap:wrap;gap:6px 10px}
+.desk-title{justify-content:space-between}
+.desk-title h2{font-size:17px;margin:0;letter-spacing:-.025em}
+.desk-person b{font-size:16px}
+.desk-day .desk-smart,.desk-smart,.desk-toggle,.desk-undo{display:flex;align-items:center;gap:6px;font-size:14px;font-weight:550;color:#075cba}
+.desk-picks{margin:6px 0 10px;color:#526073;font-size:13px}
+.desk-picks button{font-size:13px;padding:6px 12px;min-height:36px;border-radius:22px;background:#f1f4f8;color:#425068}
+.desk-picks button[aria-pressed=true]{background:#183252;color:#fff}
+.desk-day .desk-row{display:grid;grid-template-columns:56px minmax(0,1fr) 16px;gap:10px;width:100%;align-items:center;border-top:1px solid #e9ecf1;padding:14px 0}
+.desk-row:hover,.desk-row:focus-visible{background:#f6f9fe}
+.desk-clock{align-self:start;color:#075cba;font-weight:600;font-variant-numeric:tabular-nums}
+.desk-clock small{font-size:12px;display:block;color:#5c6878;font-weight:450}
+.desk-body,.desk-insight,.desk-preview,.desk-compose{display:grid;gap:4px;min-width:0}
+.desk-body>span:not(.desk-person),.desk-insight>span,.desk-preview>span,.desk-compose>span{font-size:13px;color:#506078}
+.desk-body strong,.desk-insight strong{font-weight:550}
+.desk-tag{display:inline-flex;align-items:center;line-height:1.45;font-size:12px;font-weight:600;padding:3px 9px;border-radius:18px;background:#eff2f6;color:#48576a}
+.desk-tag.is-high{background:#ddf5ec;color:#07654c}
+.desk-tag.is-warm{background:#eaf3ff;color:#195ca2}
+.desk-tag.is-hold{background:#fff1d7;color:#834309}
+.desk-insight,.desk-editor,.desk-import{margin:0 0 14px;background:#f4f8ff;border:1px solid #d9e6fc;border-radius:15px;padding:14px;gap:9px}
+.desk-insight .desk-smart{min-height:32px}
+.desk-import{padding:0 14px}
+.desk-toggle{width:100%;min-height:46px}
+.desk-toggle svg:last-child{margin-left:auto}
+.desk-toggle[aria-expanded=true] svg:last-child{transform:rotate(180deg)}
+.desk-compose,.desk-preview{gap:10px;padding-bottom:14px}
+.desk-compose:first-child{padding-top:12px}
+.desk-preview{border-top:1px solid #d1dff4;padding-top:12px;padding-bottom:0}
+.desk-editor{display:grid;grid-template-columns:minmax(0,1fr);width:100%}
+.desk-editor legend{padding:0 5px;font-weight:600}
+.desk-values{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(114px,100%),1fr));gap:10px;align-items:end}
+.desk-editor .field,.desk-compose .field{display:grid;gap:6px;min-width:0;margin:0}
+.desk-editor :is(input,textarea),.desk-compose textarea{display:block;appearance:none;background:white;padding:11px;border-radius:10px;border:1px solid #ced8e7;min-width:0;max-width:100%;width:100%;font:inherit;font-size:16px;min-height:44px}
+.desk-editor .desk-undo{font-size:13px;min-height:32px}
+.desk-picks:empty{display:none}
+@media(max-width:480px){
+ .desk-day{padding:10px 13px}
+ .desk-day .desk-row{grid-template-columns:46px minmax(0,1fr) 14px;gap:6px}
+ .desk-day .desk-title{gap:2px 6px}
+ .desk-day .desk-title h2{font-size:16px}
+ .desk-day .desk-smart{font-size:13px}
+}

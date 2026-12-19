@@ -1,3 +1,4 @@
+import { reviewFields, type DeskReview } from './intake-shared';
 import {customerFields,prepareCustomerEdit} from './customer-edit';
 import {canOrder,canUndoArrival,correctionTarget,openAppointment} from './dealer-workflow';
 import type {Actor,Activity,Appointment,BusinessState,FollowUpSnapshot,Lead,Source,Stage} from './types';
@@ -57,6 +58,14 @@ function followUpTime(value:unknown){
  if(value===null||value==='')return null;
  const time=typeof value==='string'?Date.parse(value):NaN;
  return Number.isFinite(time)&&time>=0?time:fail('BAD_INPUT');
+}
+export function applyDeskReview(lead:Lead, review:DeskReview, now:number){
+ const before={budget:lead.budget,purchaseWindow:lead.purchaseWindow,monthly:lead.buyingSignals?.monthly||''};
+ if(review.budget)lead.budget=review.budget+'–'+review.budget;
+ if(review.days)lead.purchaseWindow=review.days;
+ lead.buyingSignals={cues:review.cues,monthly:review.monthly,at:now};
+ const after={budget:lead.budget,purchaseWindow:lead.purchaseWindow,monthly:review.monthly};
+ return (Object.keys(before) as (keyof typeof before)[]).filter(k=>before[k]!==after[k]).map(field=>({field,before:before[field],after:after[field]}));
 }
 export function mutate(s:BusinessState,a:Actor,action:string,p:Record<string,unknown>,now:number,verifiedLine?:{userId:string}){
  if(a.isTest)fail('READ_ONLY_VIEW',403);
@@ -140,10 +149,14 @@ export function mutate(s:BusinessState,a:Actor,action:string,p:Record<string,unk
   if(!note)fail('NOTE_REQUIRED');
   if(!['connected','unreachable','verify'].includes(result)||!['phone','line','visit','email'].includes(method))fail('BAD_INPUT');
   const nextAt=p.nextAt===undefined?l.nextFollowUpAt??null:followUpTime(p.nextAt);
+  const review=p.review===undefined?undefined:reviewFields(p.review);
+  if(p.review!==undefined&&(!review||postDelivery))fail('BAD_INPUT');
   l.firstAttemptAt=l.firstAttemptAt||now;
   if(result==='connected'){l.contactedAt=l.contactedAt||now;if(['following','assigned'].includes(l.stage))l.stage='contacted';}
   applyFollowUp(l,{task:next,at:nextAt,postDelivery:postDelivery&&!!(next||nextAt)});
-  log(l,'follow',{method,result},note);
+  const entry=log(l,'follow',{method,result},note);
+  if(review)entry.changes=applyDeskReview(l,review,now);
+  else if(result==='connected')delete l.buyingSignals;
  }
  else if(action==='book'){opened(l);const at=str(p.at,50);if(!Number.isFinite(Date.parse(at))||Date.parse(at)<=now)fail('FUTURE_TIME');if(s.appointments.some(ap=>ap.leadId===l.id&&['booked','arrived'].includes(ap.status)))fail('APPT_EXISTS');if(['tested','ordered'].includes(l.stage))fail('INVALID_STAGE');const ap:Appointment={id:'AP-'+crypto.randomUUID().slice(0,8),leadId:l.id,at,status:'booked',note:str(p.note||'',500)};s.appointments.push(ap);l.stage='scheduled';log(l,'booked',{at},ap.note);}
  else if(action==='order'||action==='deliver'){

@@ -377,6 +377,29 @@ test('AI routes enforce scope, preserve safe defaults, and use SQLite cache and 
   const tomorrow = await createAiService({ ...scope, now: now + 24 * hour }).followDraft(alice, leadId);
   assert.equal(tomorrow.cached, false);
   assert.equal(tomorrow.remainingToday, 4);
+
+  const desk='ai/sales-plan', safe={signals:[['family','monthly']],trace:['unsure','family','finance']};
+  assert.equal((await api(desk,safe,preview))[0],403);
+  assert.equal((await api(desk,{...safe,text:'untrusted'}))[0],400);
+  assert.equal((await api(desk,{...safe,trace:['real name']}))[0],400);
+  assert.equal((await api(desk,{...safe,signals:[['phone']]}))[0],400);
+  assert.equal((await api(desk,{...safe,leadId:'bob'},sales))[0],400);
+  assert.equal((await api(desk,safe,sales,{Origin:'https://foreign.invalid'}))[0],403);
+  assert.equal((await api(desk,safe,sales))[0],429);
+  process.env.MCAR_AI_DAILY_LIMIT='6';
+  let upstream=0;
+  globalThis.fetch=async(url,options)=>{
+    upstream++;
+    assert.deepEqual(JSON.parse(JSON.parse(options.body).contents[0].parts[0].text),safe);
+    return geminiResponse({items:[{intent:'warm',focus:'monthly',invented:'drop me'}]});
+  };
+  const [status,plan]=await api(desk,safe,sales);
+  assert.equal(status,200);
+  assert.deepEqual(plan.items,[{intent:'warm',focus:'monthly'}]);
+  assert.equal((await api(desk,safe,manager))[1].cached,true);
+  assert.equal(upstream,1);
+  assert.equal((await api(desk,safe,other))[1].cached,false);
+  assert.equal(upstream,2);
 });
 
 test('copilot and follow-up form render their localized entry points without a browser', async () => {

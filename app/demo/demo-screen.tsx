@@ -1,5 +1,6 @@
 'use client';
 
+import SalesTour from '../sales-tour';
 import SiteFooter from '../site-footer';
 import { useEffect, useReducer, useRef, useState, type Dispatch } from 'react';
 import { ArrowLeft, ArrowRight, Check, ChevronRight, LayoutDashboard, X, RotateCcw, ShieldCheck, Smartphone } from 'lucide-react';
@@ -128,6 +129,7 @@ export default function DemoScreen({ initialLang, period }: { initialLang: Local
         {manager
           ? <Manager key={formVersion} briefOpen={briefOpen} setBriefOpen={setBriefOpen} state={state} lang={lang} send={send} />
           : <Sales state={state} lang={lang} send={send} salesperson={salesperson} setSalesperson={setSalesperson} />}
+        <SalesTour lang={lang} placement="demo"/>
         <div className="demo-conversion">
           <a className="site-button" href={pilotUrl}>{copy.pilot}<ArrowRight size={18} aria-hidden="true" /></a>
           <a className="site-text-link" href={`/?lang=${lang}`}>{copy.home}</a>
@@ -158,9 +160,11 @@ function Stage({ lead, lang }: LeadProps) {
 function DriveTime({ lead, lang }: LeadProps) {
   if (!lead.testDrive) return null;
   const time = lead.testDrive + '+07:00';
-  const dateLocale = { th: 'th-TH', en: 'en-TH', zh: 'zh-CN' }[lang];
-  const label = new Intl.DateTimeFormat(dateLocale, { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Asia/Bangkok' });
-  return <time className="demo-stage" dateTime={time}>{label.format(new Date(time))}</time>;
+  // The stored demo time is already a Bangkok wall time. Browser ICU calendars differ.
+  const [day,clock]=lead.testDrive.split('T');
+  const [year,month,date]=day.split('-');
+  const label=lang==='zh'?day:lang==='th'?date+'/'+month+'/'+(Number(year)+543):date+' '+['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][Number(month)-1]+' '+year;
+  return <time className="demo-stage" dateTime={time}>{label} · {clock.slice(0,5)}</time>;
 }
 
 function modelArea({ lead, lang }: LeadProps) {

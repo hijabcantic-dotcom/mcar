@@ -1,5 +1,6 @@
 'use client';
 import { seoToolLinks } from './seo-tool-links';
+import SalesTour from './sales-tour';
 import SiteFooter from './site-footer';
 import QuickInquiryWidget from './quick-inquiry-widget';
 import {useEffect,useState} from 'react';
@@ -48,6 +49,7 @@ export default function Landing({initialLang='th',lineUrl,supportEmail}:{initial
     <a className="site-text-link" href={`/demo?lang=${lang}`}>{publicGrowthCopy[lang].demoCta}<ChevronRight size={18} aria-hidden="true"/></a>
    </div>
    <div className="site-hero-visual"><ProductScreen c={c} lang={lang} hero/><ProductPhone c={c} lang={lang}/></div><p className="site-preview-label">{c.preview}</p></section>
+  <SalesTour lang={lang}/>
   <section className="site-flow site-section" id="workflow"><div className="site-section-heading"><h2>{c.flowTitle}<br/><span>{c.flowTitle2}</span></h2><p>{c.flowBody}</p></div><div className="site-tour"><div className="site-tour-tabs" role="tablist" aria-label={c.navFlow}>{c.steps.map((t,i)=><button type="button" role="tab" id={'flow-tab-'+i} aria-controls="flow-panel" aria-selected={step===i} key={t} onClick={()=>setStep(i)}><span>0{i+1}</span>{t}</button>)}</div><div className="site-tour-panel" role="tabpanel" id="flow-panel" aria-labelledby={'flow-tab-'+step}>
    <div className="site-tour-copy">
     <h3>{c.steps[step]}</h3><p>{c.stepBodies[step]}</p>

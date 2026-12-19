@@ -2,7 +2,7 @@ export const intakeChannels=['line','facebook','instagram','website','event','ot
 export type IntakeChannel=typeof intakeChannels[number];
 export type ContactKind='phone'|'line'|'email'|'lineUser';
 export type IntakeContact={kind:ContactKind;value:string};
-export type IntakeFields={name:string;model:string;phone:string;line:string;email:string;note:string;consent:boolean;evidence:string;campaign:string;adId:string;formId:string};
+export type IntakeFields={review?:DeskReview;name:string;model:string;phone:string;line:string;email:string;note:string;consent:boolean;evidence:string;campaign:string;adId:string;formId:string};
 export type IntakeEntry={id:string;slug:string;name:string;channel:IntakeChannel;model:string;locale:'zh'|'en'|'th';active:number;sample_mode:number};
 export type IntakeItem={id:string;channel:IntakeChannel;kind:'form'|'paste'|'csv'|'line'|'manual';entry_id:string|null;payload:IntakeFields;raw_text:string;status:'pending'|'converted'|'dismissed';lead_id:string|null;created_at:number;updated_at:number;version:number;line_preview?:string;line_message_type?:string;duplicates:{id:string;name:string;type:'lead'|'inquiry'}[]};
 export const emptyIntake=():IntakeFields=>({name:'',model:'',phone:'',line:'',email:'',note:'',consent:false,evidence:'',campaign:'',adId:'',formId:''});
@@ -39,3 +39,22 @@ export const csvFields=['name','phone','line','email','model','note','consent','
 export type CSVField=typeof csvFields[number];
 export function guessCSVMapping(headers:string[]):Record<CSVField,string>{const aliases:Record<CSVField,RegExp>={name:/^(name|full[ _]?name|customer|姓名|客户|ชื่อ|ชื่อ.*นามสกุล)$/i,phone:/^(phone|phone[ _]?number|mobile|tel|电话|手机|เบอร์โทร|โทรศัพท์)$/i,line:/^(line|line[ _]?id|ไลน์)$/i,email:/^(email|e[ _-]?mail|邮箱|อีเมล)$/i,model:/^(model|vehicle|车型|意向车型|รุ่น|รุ่นรถ)$/i,note:/^(note|message|备注|需求|ข้อความ|หมายเหตุ)$/i,consent:/^(consent|authorized|授权|ยินยอม)$/i,evidence:/^(evidence|consent[ _]?evidence|授权依据|หลักฐาน)$/i,campaign:/^(campaign|campaign[ _]?name|活动|แคมเปญ)$/i,adId:/^(ad[ _]?id|广告编号)$/i,formId:/^(form[ _]?id|表单编号)$/i};return Object.fromEntries(csvFields.map(k=>{const i=headers.findIndex(h=>aliases[k].test(h));return [k,i<0?'':String(i)];})) as Record<CSVField,string>;}
 export function mappedCSV(rows:string[][],mapping:Record<CSVField,string>):{fields:IntakeFields;raw:string}[]{return rows.slice(1).map(row=>{const f=emptyIntake();for(const k of csvFields){if(k==='consent')continue;f[k]=mapping[k]===''?'':row[Number(mapping[k])]||'';}f.consent=mapping.consent!==''&&/^(true|yes|1|已授权|同意|ยินยอม)$/i.test(row[Number(mapping.consent)]||'')&&!!f.evidence;return {fields:f,raw:JSON.stringify(rows[0].map((h,i)=>[h,row[i]]))};});}
+
+// Only these reviewed facts can travel from the capture form into a workspace.
+export const deskCues = ['visit','quote','finance','family','compare','soon','later','pause','budget','monthly','tested'] as const;
+export type DeskCue = typeof deskCues[number];
+export type DeskReview = { cues: DeskCue[]; budget: string; monthly: string; days: string; next: string; at: string };
+export function reviewFields(input: unknown): DeskReview | undefined {
+ if (!input || typeof input !== 'object') return;
+ const d = input as DeskReview;
+ if (Object.keys(d).some(key=>!['cues','budget','monthly','days','next','at'].includes(key)) || !Array.isArray(d.cues) || d.cues.length > deskCues.length || !d.cues.every(c => deskCues.includes(c))) return;
+ const valid = (s:string,max:number) => typeof s==='string' && (!s || (/^[1-9]\d{0,8}$/.test(s) && Number(s)<=max));
+ if (!valid(d.budget,999999999) || !valid(d.monthly,999999999) || !valid(d.days,3650) ||
+     typeof d.next !== 'string' || d.next.length>200 || typeof d.at !== 'string' ||
+     (d.at && (!/^\d{4}-\d\d-\d\dT\d\d:\d\d$/.test(d.at)||!Number.isFinite(Date.parse(d.at+':00+07:00'))))) return;
+ const cues = d.cues.filter(c => !['tested','budget','monthly','soon'].includes(c));
+ if(d.budget)cues.push('budget');
+ if(d.monthly)cues.push('monthly');
+ if(d.days)cues.push(Number(d.days)<=30?'soon':'later');
+ return {cues:[...new Set(cues)], budget:d.budget, monthly:d.monthly, days:d.days, next:d.next.trim(), at:d.at};
+}

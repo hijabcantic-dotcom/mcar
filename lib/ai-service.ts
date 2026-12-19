@@ -1,3 +1,5 @@
+import { advice, parseAdvice, type DeskPlan } from './sales-desk';
+import type { DeskCue } from './intake-shared';
 import { aiConfig, generateAiJson, type AiConfig } from './ai-client';
 import { aiCopy, demoDraftText, demoInsightCopy } from './ai-copy';
 import { anonymizeBrief, appointmentTime, briefCategories, filterBriefItems, ictTime, scanDailyAnomalies, validLeadEvents, type ModelBriefItem } from './ai-brief';
@@ -14,7 +16,7 @@ import type {
 const hour = 3_600_000;
 const briefTtl = hour / 2;
 
-type Kind = 'follow-draft' | 'lead-summary' | 'daily-brief';
+type Kind = 'sales-plan' | 'follow-draft' | 'lead-summary' | 'daily-brief';
 type Scope = {
   db: Database;
   workspaceId: string;
@@ -297,5 +299,18 @@ export function createAiService(scope: Scope) {
     };
   }
 
-  return { followDraft, leadSummary, dailyBrief };
+  async function salesPlan(signals:DeskCue[][], trace:string[]):Promise<DeskPlan>{
+    configured();
+    const input={signals,trace};
+    const validate=(value:unknown)=>parseAdvice(Array.isArray(value)?{items:value}:value,signals);
+    const result=(await cachedResult({
+      kind:'sales-plan',key:input,ttl:hour,validate,
+      load:()=>demo?signals.map(advice):generate(
+       'You triage car enquiries. signals contains one list per lead. trace is the ordered anonymous language of a single pasted chat, or empty for the daily batch. Return {"items":[{"intent":"high|warm|unknown|hold","focus":"one signal from this list","priority":"first|normal"}]} exactly one item per list in the same order. Extract the primary unresolved request from trace, distinguish tentative visits from commitments. Avoid declined options. For a daily batch use priority first for the most actionable unresolved requests compared to other leads in this batch. Never promote deferred or opt-out contacts. A price or loan concern can outweigh a casual visit. Pause means hold. Later means warm. High requires soon, tested, or a visit with a quote or known budget. Budget and monthly are constraints. Do not infer a booking.',input,
+       value=>{const items=validate(value);return items?{items}:undefined;}).then(r=>r.items),
+    }))!;
+    return {items:result.value,cached:result.cached,remainingToday:result.remainingToday,...(demo?{demoPreview:true}:{})};
+  }
+
+  return { followDraft, leadSummary, dailyBrief, salesPlan };
 }

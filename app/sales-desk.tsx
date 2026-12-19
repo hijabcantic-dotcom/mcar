@@ -135,9 +135,12 @@ function Tag({hint,c}:{hint:Advice;c:Copy}){
 }
 export function IntentPanel({lead,lang,now,enabled}:Props&{lead:Lead;now:number}){
  const c=deskCopy[lang],signals=leadCues(lead,now);
+ return <IntentResult key={JSON.stringify([lead.id,lang,enabled,signals])} {...{lead,lang,enabled,signals,c}}/>;
+}
+function IntentResult({lead,lang,enabled,signals,c}:Props&{lead:Lead;signals:DeskCue[];c:Copy}){
  const [smart,setSmart]=useState<Advice>(),[busy,setBusy]=useState(false),[status,setStatus]=useState('');
  const ticket=useTicket(JSON.stringify([lead.id,lang,signals]),setBusy);
- const hint=signals.includes('pause')?advice(signals):smart??advice(signals);
+ const hint=signals.includes('pause')||signals.includes('later')?advice(signals):smart??advice(signals);
  if(['delivered','lost','ordered'].includes(lead.stage)||!signals.length)return null;
  async function run(){
   const current=ticket();
@@ -155,14 +158,21 @@ export function IntentPanel({lead,lang,now,enabled}:Props&{lead:Lead;now:number}
  </section>;
 }
 
-export function DailyDesk({lang,tasks,enabled,manager=false,onSelect,owner}:Props&{
+type DailyProps=Props&{
  tasks:Task[];manager?:boolean;onSelect:(id:string)=>void;owner:(id:string|null)=>string;
-}){
+};
+export function DailyDesk(props:DailyProps){
+ const {lang,tasks,enabled}=props;
+ const candidates=tasks.filter(t=>t.advice.intent!=='hold'&&t.cues.length).slice(0,10);
+ // Invalidate completed results as soon as the analysis inputs change, even within one revision.
+ const scope=JSON.stringify([lang,enabled,candidates.map(t=>[t.lead.id,t.cues])]);
+ return <DailyResults key={scope} {...props} candidates={candidates}/>;
+}
+function DailyResults({lang,tasks,enabled,manager=false,onSelect,owner,candidates}:DailyProps&{candidates:Task[]}){
  const [expanded,setExpanded]=useState(false),[filter,setFilter]=useState(false);
  const [busy,setBusy]=useState(false),[status,setStatus]=useState(''),[smart,setSmart]=useState<Record<string,Advice>>({});
  const c=deskCopy[lang];
- const candidates=tasks.filter(t=>t.advice.intent!=='hold'&&t.cues.length).slice(0,10);
- const ticket=useTicket(JSON.stringify([lang,candidates.map(t=>[t.lead.id,t.cues])]),setBusy);
+ const ticket=useTicket(lang,setBusy);
  async function prioritize(){
   const current=ticket();
   setBusy(true);setStatus('');
@@ -173,7 +183,7 @@ export function DailyDesk({lang,tasks,enabled,manager=false,onSelect,owner}:Prop
    setStatus((plan.demoPreview?aiCopy[lang].demoPreview:c.model)+' · '+plan.items.length);
   }catch(e){if(current())setStatus(problem(e,lang));}finally{if(current())setBusy(false);}
  }
- const rows=tasks.map(t=>({...t,hint:smart[t.lead.id]??t.advice})).sort((a,b)=>
+ const rows=tasks.map(t=>({...t,hint:t.advice.intent==='hold'||t.cues.includes('later')?t.advice:smart[t.lead.id]??t.advice})).sort((a,b)=>
   a.rank-b.rank||([0,1,4].includes(a.rank)?a.at-b.at:0)||Number(b.hint.priority==='first')-Number(a.hint.priority==='first')||Number(b.hint.intent==='high')-Number(a.hint.intent==='high')||a.at-b.at);
  const high=rows.filter(t=>t.hint.intent==='high');
  const visible=filter?high:rows;

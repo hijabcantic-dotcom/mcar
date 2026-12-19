@@ -82,6 +82,7 @@ export function leadCues(l:Lead, now:number){
  const extracted=signals?.cues??readChat(last?.note||l.intake?.note||'').review.cues;
  const cues:DeskCue[]=fresh?extracted.filter(c=>!['budget','soon'].includes(c)||!signals):extracted.filter(c=>c==='pause');
  if(l.stage==='tested'&&now-(validLeadEvents(l).find(e=>e.key==='tested')?.at??recent)<14*day)cues.push('tested');
+ if(last?.note&&signals&&last.at>=signals.at&&now-last.at<30*day&&readChat(last.note).review.cues.includes('later'))cues.push('later');
  if(pauseOutreach(l))cues.push('pause');
  if(l.budget)cues.push('budget');
  if(l.purchaseWindow&&fresh&&Number(l.purchaseWindow)>0)cues.push(Number(l.purchaseWindow)<=30?'soon':'later');

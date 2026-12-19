@@ -124,3 +124,18 @@ test('loan duration is not a monthly installment in Thai, Chinese or English',()
  for(const text of ['ผ่อน 60 เดือน','ผ่อน 72 งวด','monthly over 60 months','月供 60 期'])assert.equal(readChat(text).review.monthly,'');
  for(const text of ['ผ่อน 60 เดือน ค่างวด 9,000','monthly ฿9,000.','เดือนละ ๙๐๐๐ บาท'])assert.equal(readChat(text).review.monthly,'9000');
 });
+test('current manual deferral or opt-out outranks saved buying signals in both views',()=>{
+ const c=deskCopy.zh;
+ for(const [note,intent] of [['以后再说','warm'],['不要再联系我','hold']]){
+  const customer=lead('revised',{nextFollowUpAt:now-1000,buyingSignals:{at:now-10000,cues:['soon','quote'],monthly:''},
+   activities:[{key:'follow',note,at:now-1000,id:'recent'}]});
+  const tasks=planDay([customer],[],now);
+  const props={lang:'zh',enabled:true,lead:customer,now,tasks,manager:true,onSelect(){},owner:()=>''};
+  assert.equal(tasks[0].advice.intent,intent);
+  for(const view of [IntentPanel,DailyDesk]){
+   const html=renderScreen(view,props);
+   assert.ok(html.includes(c[intent]));
+   assert.ok(!html.includes('desk-tag is-high'));
+  }
+ }
+});

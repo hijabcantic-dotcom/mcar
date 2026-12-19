@@ -129,7 +129,7 @@ export default function ExcelMigrationScreen({ initialLang, lineUrl, supportEmai
   const copy = excelMigrationCopy[lang];
   return (
     <div className="mcar-site migration-page" lang={lang}>
-      <SiteHeader compact lang={lang} onChange={change} />
+      <SiteHeader lang={lang} onChange={change} contentNav="migration" />
       <main>
         <section className="migration-hero">
           <div className="migration-symbol" aria-hidden="true">

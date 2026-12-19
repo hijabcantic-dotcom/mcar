@@ -136,6 +136,7 @@ export function Language({lang,onChange}:{lang:Locale;onChange:(v:Locale)=>void}
 
 const contentNavigation = [
   { section: 'demo', path: '/demo', label: { th: 'เดโม', en: 'Demo', zh: '演示' } },
+  { section: 'migration', path: '/excel-migration', label: { th: 'ย้ายจาก Excel', en: 'Excel Import', zh: 'Excel 迁移' } },
   { section: 'loan', path: '/loan-calculator', label: { th: 'คำนวณค่างวด', en: 'Calculator', zh: '车贷计算器' } },
   { section: 'guides', path: '/guides', label: { th: 'คู่มือ', en: 'Guides', zh: '指南' } },
   { section: 'compare', path: '/compare', label: { th: 'เปรียบเทียบ', en: 'Compare', zh: '对比' } },
@@ -152,7 +153,7 @@ export function SiteHeader({ lang, onChange, compact = false, contentNav }: {
   lang: Locale;
   onChange: (value: Locale) => void;
   compact?: boolean;
-  contentNav?: 'demo' | 'loan' | 'compare' | 'guides' | 'pricing';
+  contentNav?: 'demo' | 'migration' | 'loan' | 'compare' | 'guides' | 'pricing';
 }) {
   const c = siteCopy[lang];
   const query = `?lang=${lang}`;

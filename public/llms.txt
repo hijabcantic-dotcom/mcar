@@ -20,6 +20,7 @@
 - [Homepage (English)](https://mechanichead.com/?lang=en): English product overview.
 - [Homepage (Simplified Chinese)](https://mechanichead.com/?lang=zh): Chinese product overview for Thai-Chinese dealerships.
 - [30-Day Free Showroom Pilot & Live Preview](https://mechanichead.com/pilot?lang=en#preview): Apply for a dedicated 30-day free dealership workspace (no credit card required).
+- [Free 24-Hour Excel Lead Migration](https://mechanichead.com/excel-migration): Upload active showroom leads in Excel or CSV (or download the blank Thai template) for free import into MCar Lead within 24 hours, followed by a 15-minute demo and 30-day free pilot.
 - [Pricing & Plans](https://mechanichead.com/pricing): Starter and Pro rates and billing options.
 - [Refund Policy](https://mechanichead.com/refund): First-charge refunds, cancellation, and data export.
 - [Pricing & Plans (Machine-Readable)](https://mechanichead.com/pricing.md): Structured pricing and pilot terms for humans and AI agents.

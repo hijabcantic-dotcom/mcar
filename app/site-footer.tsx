@@ -11,6 +11,7 @@ const columns = [
       { path: '/pricing', zh: '方案与定价', en: 'Pricing', th: 'ราคาและแพ็กเกจ' },
       { path: '/demo', zh: '互动演示', en: 'Interactive Demo', th: 'เดโมแบบโต้ตอบ' },
       { path: '/pilot', zh: '30 天免费试用', en: '30-Day Free Pilot', th: 'ทดลองฟรี 30 วัน' },
+      { path: '/excel-migration', zh: 'Excel 免费迁移', en: 'Free Excel Migration', th: 'ย้ายข้อมูลจาก Excel ฟรี' },
       { path: '/guide', zh: '使用指引', en: 'Getting Started Guide', th: 'คู่มือเริ่มต้นใช้งาน' },
       { path: '/login', zh: '登录', en: 'Sign in', th: 'เข้าสู่ระบบ' },
     ],

@@ -243,6 +243,44 @@ test('all 19 long guides have localized previews and four symmetric edition grou
   }
 });
 
+test('all 19 long guides have FAQs and consistent table column counts', () => {
+  assert.equal(longGuidesRegistry.length, 19);
+  for (const { slug, fallbackDescription, imageSlug } of longGuidesRegistry) {
+    const guide = loadLongGuide(slug, fallbackDescription, imageSlug);
+    assert.ok(guide.faqs.length > 0, `${slug} missing FAQs`);
+    assert.ok(guide.faqs.every(({ q, aText }) => q.trim() && aText.trim()), slug);
+    const tables = guide.blocks.filter(({ type }) => type === 'table');
+    assert.ok(tables.length > 0, `${slug} missing tables`);
+    for (const [index, { headers, rows }] of tables.entries()) {
+      for (const [rowIndex, row] of rows.entries()) {
+        assert.equal(row.length, headers.length, `${slug} table ${index + 1}, row ${rowIndex + 1}`);
+      }
+    }
+    if (slug === 'line-crm-used-car-showroom-thailand' || slug === 'line-oa-guide-used-car-showroom-thailand') {
+      assert.ok(tables.some(({ rows }) => rows.some(([cell]) => cell[0].text === 'MyCustomer | CRM')), slug);
+    }
+  }
+});
+
+test('mixed FAQ formats keep all answer paragraphs and stop at section boundaries', (t) => {
+  t.mock.method(fs, 'readFileSync', () => [
+    '## Frequently asked questions', '**First?** Inline answer.',
+    '**Second?**', 'First paragraph.', 'Another [link](/guides).',
+    '### Third?', 'One.', 'Two.', '---', '**Outside?** Ordinary text.',
+    '## 常见问题', '**第四问？**', '回答。', '## Sources', '### References', 'Source text.',
+    '## Frequently asked questions', '### Last?', 'Final answer.',
+  ].join('\n\n'), { times: 1 });
+  const guide = loadLongGuide('mixed-faq', '');
+  assert.deepEqual(guide.faqs.map(({ q, aText }) => [q, aText]), [
+    ['First?', 'Inline answer.'], ['Second?', 'First paragraph. Another link.'],
+    ['Third?', 'One. Two.'], ['第四问？', '回答。'], ['Last?', 'Final answer.'],
+  ]);
+  assert.ok(guide.faqs[1].a.some((part) => part.type === 'link' && part.href === '/guides'));
+  assert.deepEqual(guide.blocks.map(({ type }) => type),
+    ['h2', 'faq', 'hr', 'paragraph', 'h2', 'faq', 'h2', 'h3', 'paragraph', 'h2', 'faq']);
+  assert.equal(guide.blocks.find(({ text }) => text === 'Sources').id, 'sources-4');
+});
+
 test('all seven translations parse the full FAQ and reuse existing cover and body images', () => {
   const translations = longGuidesRegistry.filter(({ slug }) => /-(en|zh)$/.test(slug));
   assert.equal(translations.length, 7);
@@ -335,10 +373,8 @@ test('long guide pages, sitemap and llms.txt agree on canonical paths and all la
     assert.equal(crumbs.itemListElement[1].name, guidesHubCopy[lang].eyebrow);
     const pills = [...html.matchAll(/class="long-guide-edition" href="([^"]+)"/g)].map((m) => m[1]);
     assert.deepEqual(pills.sort(), Object.values(editions ?? {}).filter((s) => s !== slug).map((s) => '/guides/' + s).sort());
-    if (/-(en|zh)$/.test(slug)) {
-      assert.equal(faq.inLanguage, languageTags[lang]);
-      assert.equal(faq.mainEntity.length, html.match(/<details>/g).length);
-      assert.ok(html.indexOf('class="editorial-faq"') < html.lastIndexOf('<h2 id='));
-    }
+    assert.equal(faq.inLanguage, languageTags[lang]);
+    assert.equal(faq.mainEntity.length, html.match(/<details>/g).length);
+    assert.ok(html.indexOf('class="editorial-faq"') < html.lastIndexOf('<h2 id='), slug);
   }
 });

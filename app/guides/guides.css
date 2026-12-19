@@ -167,6 +167,22 @@
   text-wrap: balance;
 }
 
+.guides-article > h2 {
+  margin: 44px 0 16px;
+  padding-top: 28px;
+  border-top: 1px solid var(--apple-border);
+  font-size: clamp(22px, 3vw, 28px);
+  line-height: 1.3;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: var(--apple-ink);
+  text-wrap: balance;
+}
+
+.guides-article > .editorial-faq {
+  margin: 16px 0 0;
+}
+
 .guides-article h3 {
   margin-block: 28px 16px;
   font-size: 18px;
@@ -174,9 +190,13 @@
   text-wrap: balance;
 }
 
-.guides-article :is(li, td, th) .site-text-link {
+.mcar-site .guides-article .site-text-link {
   display: inline;
   font-size: inherit;
+  min-height: auto;
+  align-items: initial;
+  align-content: initial;
+  overflow-wrap: anywhere;
 }
 
 .guides-table-wrap {
@@ -214,6 +234,10 @@
   background: transparent;
   color: var(--apple-ink);
   font-weight: 500;
+}
+
+.guides-table th[scope="row"] {
+  min-width: 112px;
 }
 
 .guides-table td {
@@ -346,7 +370,31 @@
 }
 
 .long-guide-table {
-  min-width: 640px;
+  width: max-content;
+  min-width: 100%;
+}
+
+.long-guide-table :is(th, td) {
+  min-width: 120px;
+  max-width: 260px;
+}
+
+.long-guide-table thead th {
+  min-width: 120px;
+  line-height: 1.4;
+}
+
+.long-guide-table th[scope="row"] {
+  min-width: 136px;
+}
+
+@media (max-width: 640px) {
+  .long-guide-table :is(th, td),
+  .long-guide-table thead th,
+  .long-guide-table th[scope="row"] {
+    min-width: 112px;
+    max-width: 220px;
+  }
 }
 
 .long-guide-cta-actions {
@@ -354,6 +402,8 @@
   flex-wrap: wrap;
   gap: 12px;
   align-items: center;
+  justify-content: center;
+  margin-top: 24px;
 }
 
 .guides-article :is(h2, h3) {

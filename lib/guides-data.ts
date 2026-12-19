@@ -406,7 +406,7 @@ export const guideEntries: readonly GuideEntry[] = [
       '在相同贷款条件下，对比六款中国品牌电动车的月供。',
     ),
     updatedAt,
-    title: l('เปรียบเทียบค่างวดรถ EV จีน 6 รุ่นในไทย ปี 2026', '2026 Thailand Chinese EV Installment Comparison', '2026 泰国六款中国品牌电动车月供对比'),
+    title: l('เปรียบเทียบค่างวดรถ EV จีน 6 รุ่นในไทย ปี 2569', '2026 Thailand Chinese EV Installment Comparison', '2026 泰国六款中国品牌电动车月供对比'),
     summary: l(
       'เทียบรถ EV จีน 6 รุ่นในไทยด้วยราคาอ้างอิงในเครื่องคำนวณ ดาวน์ 20% ผ่อน 72 เดือน ดอกเบี้ย Flat Rate 2.79% ต่อปี ไม่บวก VAT เพิ่มในค่างวด BYD ATTO 3 ราคา 699,900 บาท ผ่อนประมาณ 9,078 บาทต่อเดือน',
       'Compare six Chinese EVs in Thailand using the same reference prices and loan assumptions as the model calculators. The examples use 20% down, 72 months and a 2.79% annual flat rate, with no additional VAT on the installment. At ฿699,900, the BYD ATTO 3 comes to about ฿9,078 per month.',

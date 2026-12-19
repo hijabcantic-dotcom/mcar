@@ -116,8 +116,16 @@ function splitTableCells(line: string): string[] {
   return line
     .trim()
     .slice(1, -1)
-    .split('|')
-    .map((cell) => cell.trim());
+    .split(/(?<!\\)\|/)
+    .map((cell) => cell.trim().replace(/\\\|/g, '|'));
+}
+
+const boldQuestion = /^\*\*([^*]+[?？])\*\*\s*(.*)$/;
+
+function startsBlock(line: string): boolean {
+  return line.startsWith('#') || line === '---' || line === '***' ||
+    line.startsWith('> ') || line.startsWith('![') ||
+    /^[-*]\s+/.test(line) || /^\d+\.\s+/.test(line) || isTableRow(line);
 }
 
 export function loadLongGuide(slug: string, fallbackDescription: string, imageSlug?: string): ParsedLongGuide {
@@ -157,6 +165,7 @@ export function loadLongGuide(slug: string, fallbackDescription: string, imageSl
     }
 
     if (trimmed === '---' || trimmed === '***') {
+      inFaqSection = false;
       blocks.push({ type: 'hr' });
       i += 1;
       continue;
@@ -169,6 +178,33 @@ export function loadLongGuide(slug: string, fallbackDescription: string, imageSl
       blocks.push({ type: 'h2', id: slugifyHeading(headingText, headingCounter), text: headingText });
       i += 1;
       continue;
+    }
+
+    if (inFaqSection) {
+      const bold = boldQuestion.exec(trimmed);
+      const q = bold?.[1].trim() ?? (trimmed.startsWith('### ') ? trimmed.slice(4).trim() : '');
+      if (q) {
+        const answer = bold?.[2] ? [bold[2]] : [];
+        let next = i + 1;
+        while (next < lines.length) {
+          const text = lines[next].trim();
+          if (startsBlock(text) || boldQuestion.test(text)) break;
+          if (text) answer.push(text);
+          next += 1;
+        }
+        // Leave unanswered headings and paragraphs to the normal block parser.
+        if (answer.length) {
+          // Count FAQ headings so subsequent section anchors stay stable.
+          if (!bold) headingCounter += 1;
+          const rawAnswer = answer.join(' ');
+          const faq = { q, a: parseInline(rawAnswer), aText: stripInline(rawAnswer) };
+          const previous = blocks.at(-1);
+          if (previous?.type === 'faq') previous.items.push(faq);
+          else blocks.push({ type: 'faq', items: [faq] });
+          i = next;
+          continue;
+        }
+      }
     }
 
     if (trimmed.startsWith('### ')) {
@@ -247,16 +283,7 @@ export function loadLongGuide(slug: string, fallbackDescription: string, imageSl
     i += 1;
     while (i < lines.length) {
       const next = lines[i].trim();
-      if (
-        !next ||
-        next.startsWith('#') ||
-        next === '---' ||
-        next.startsWith('> ') ||
-        /^!\[/.test(next) ||
-        /^[-*]\s+/.test(next) ||
-        /^\d+\.\s+/.test(next) ||
-        isTableRow(next)
-      ) {
+      if (!next || startsBlock(next) || (inFaqSection && boldQuestion.test(next))) {
         break;
       }
       paraLines.push(next);
@@ -266,20 +293,6 @@ export function loadLongGuide(slug: string, fallbackDescription: string, imageSl
     const joined = paraLines.join(' ').trim();
     if (!description && blocks.length === 0) {
       description = stripInline(joined).slice(0, 160);
-    }
-
-    if (inFaqSection) {
-      const faqMatch = /^\*\*([^*]+)\*\*\s*(.+)$/.exec(joined);
-      if (faqMatch) {
-        const q = faqMatch[1].trim();
-        const aRaw = faqMatch[2].trim();
-        // Keep the answers under their heading, before any following sources.
-        const faq = { q, a: parseInline(aRaw), aText: stripInline(aRaw) };
-        const previous = blocks.at(-1);
-        if (previous?.type === 'faq') previous.items.push(faq);
-        else blocks.push({ type: 'faq', items: [faq] });
-        continue;
-      }
     }
 
     blocks.push({ type: 'paragraph', parts: parseInline(joined) });

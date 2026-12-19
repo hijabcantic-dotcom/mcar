@@ -315,18 +315,29 @@
   .editorial-cta { background: var(--apple-bg); border-color: var(--apple-border); }
 }
 
-@media (max-width: 400px) {
-  .site-nav-content .site-nav-actions {
-    gap: 6px;
-  }
-
-  .site-nav-content .site-language {
-    padding: 5px 9px;
-    font-size: 12px !important;
+@media (max-width: 760px) {
+  .mcar-site .site-nav-content .site-nav-inner .brand-identity {
+    width: 104px;
   }
 
   .site-nav-content .site-nav-login {
-    max-width: 37vw;
-    padding-inline: 10px;
+    padding: 8px 12px;
+    font-size: 12px;
+    white-space: nowrap;
   }
+}
+
+@media (max-width: 480px) {
+  .site-nav-content .site-nav-inner {
+    padding-inline: 12px;
+  }
+}
+
+@media (max-width: 359px) {
+  .mcar-site .site-nav-content .site-nav-inner .brand-identity {
+    width: 32px;
+  }
+
+  .mcar-site .site-nav-content .brand-lockup { display: none; }
+  .mcar-site .site-nav-content .brand-glyph { display: block; width: 100%; height: auto; }
 }

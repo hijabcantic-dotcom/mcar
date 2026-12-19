@@ -26,17 +26,23 @@ test('sitemap emits editorial dates for guides and omits unverified dates', () =
 
 test('sitemap retains its URLs, change frequencies, priorities, and locale links', () => {
   const entries = sitemap();
-  assert.deepEqual(entries.map(({ url }) => url), pages.map(({ path }) => new URL(path, origin).href));
+  assert.deepEqual(entries.map(({ url }) => url), pages.map(({ path }) => path==='/'?origin:new URL(path, origin).href));
   assert.deepEqual(entries.map(({ changeFrequency, priority }) => ({ changeFrequency, priority })),
     pages.map(({ changeFrequency, priority }) => ({ changeFrequency, priority })));
+  assert.deepEqual(entries.find(entry=>entry.url===origin).alternates.languages,{
+    th:origin,en:origin+'/?lang=en','zh-Hans':origin+'/?lang=zh','x-default':origin,
+  });
   const loan = entries.find(({ url }) => url === origin + '/loan-calculator');
   assert.deepEqual(loan.alternates.languages, {
     th: loan.url, en: loan.url + '?lang=en', 'zh-Hans': loan.url + '?lang=zh', 'x-default': loan.url,
   });
-  for (const { slug, lang, pairedSlug } of longGuidesRegistry) {
+  for (const { slug, lang, editions } of longGuidesRegistry) {
     const url = origin + '/guides/' + slug;
-    const expected = { [lang]: url, 'x-default': url };
-    if (pairedSlug) expected[lang === 'th' ? 'en' : 'th'] = origin + '/guides/' + pairedSlug;
+    const expected = {};
+    for (const [language, alternate] of Object.entries({...editions,[lang]:slug})) {
+      expected[language === 'zh' ? 'zh-Hans' : language] = origin + '/guides/' + alternate;
+    }
+    expected['x-default'] = expected.th || url;
     assert.deepEqual(entries.find((entry) => entry.url === url).alternates.languages, expected);
   }
 });

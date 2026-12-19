@@ -177,7 +177,9 @@ test('isolated Next.js + libSQL E2E: pages, www redirect, no dead legacy link, T
     const sitemap = await sitemapResponse.text();
     for (const [route] of toolRoutes) {
       const entry = sitemap.split('</url>').find(item => item.includes(`<loc>https://mechanichead.com${route}</loc>`));
-      assert.ok(entry?.includes('<lastmod>2026-12-04</lastmod>'));
+      assert.ok(entry, 'tool URL is present in sitemap');
+      // Only guides with verified editorial dates receive a lastmod.
+      assert.doesNotMatch(entry, /<lastmod>/);
       assert.ok(entry.includes('<changefreq>monthly</changefreq>'));
       assert.ok(entry.includes('<priority>0.85</priority>'));
       for (const locale of ['en', 'zh']) {

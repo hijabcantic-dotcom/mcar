@@ -4,8 +4,9 @@ import SalesTour from './sales-tour';
 import SiteFooter from './site-footer';
 import QuickInquiryWidget from './quick-inquiry-widget';
 import {useEffect,useState} from 'react';
-import {ArrowRight,ContactRound,LayoutDashboard,ShieldCheck,ChevronRight} from 'lucide-react';
+import {ArrowRight,ContactRound,FileSpreadsheet,LayoutDashboard,ShieldCheck,ChevronRight} from 'lucide-react';
 import {SiteHeader,useSiteLanguage} from './site-shared';
+import {excelMigrationCopy} from '../lib/excel-migration-copy';
 import {recruitmentCopy} from '../lib/recruitment-copy';
 import { publicGrowthCopy } from '../lib/site-copy';
 import {captureAttribution} from '../lib/analytics';
@@ -15,9 +16,23 @@ import './public.css';
 import {ProductPhone,ProductScreen} from './product-preview';
 function FreeTools({ lang }: { lang: Locale }) {
   const copy = publicGrowthCopy[lang];
+  const migration = excelMigrationCopy[lang];
   const query = lang === 'th' ? '' : `?lang=${lang}`;
   return (
     <section className="site-section site-tools" aria-labelledby="site-tools-title">
+      <div className="site-migration-banner">
+        <div className="site-migration-badge" aria-hidden="true">
+          <FileSpreadsheet size={26} />
+        </div>
+        <div className="site-migration-copy">
+          <h3>{migration.hero}</h3>
+          <p>{migration.intro}</p>
+        </div>
+        <a className="site-button" href={'/excel-migration' + query}>
+          {migration.cta}
+          <ArrowRight size={17} aria-hidden="true" />
+        </a>
+      </div>
       <h2 id="site-tools-title">{copy.tools}</h2>
       <div className="site-tools-grid">
         {seoToolLinks(lang).map(({ path, title, description, Icon }) => (

@@ -5,7 +5,7 @@ const {planDay,callbackTime,advice,parseAdvice,semanticTrace,readChat,leadCues,s
 const {emptyIntake,reviewFields}=loadSource('lib/intake-shared.ts');
 const {seedState,mutate,projectState}=loadSource('lib/business.ts');
 const {ChatImport,mergeChat,DailyDesk,revise,IntentPanel}=loadSource('app/sales-desk.tsx');
-const Tour=loadSource('app/sales-tour.tsx').default;
+const {default:Tour}=loadSource('app/sales-tour.tsx');
 const {sampleChat,deskCopy}=loadSource('lib/sales-desk-copy.ts');
 const now=Date.parse('2026-12-20T09:00:00+07:00');
 const actor={role:'sales',employeeId:'mali',userId:'A',name:'Sample'};
@@ -38,6 +38,31 @@ for(const lang of ['th','zh','en']){
   const html=renderScreen(Tour,{lang});
   assert.ok(html.includes('/pilot?lang='+lang)&&html.includes('600,000')&&html.includes('9,000'));
  });
+ for(const placement of ['home','demo']){
+  test(lang+' '+placement+' tour shows the chat, lead and next step together with one pilot link',()=>{
+   const html=renderScreen(Tour,{lang,placement});
+   assert.ok(html.includes('id="sales-ai"'));
+   assert.ok(html.includes('lang="'+lang+'"'));
+   assert.ok(html.includes('class="sales-tour is-'+placement+'"'));
+   assert.ok(html.includes('aria-labelledby="tour-title"'));
+   assert.ok(html.includes('<h2 id="tour-title">'));
+   assert.equal(html.match(/<a /g)?.length,1);
+   assert.ok(html.includes('class="site-text-link"'));
+   assert.ok(html.includes('href="/pilot?lang='+lang+'"'));
+   assert.ok(html.includes(sampleChat[lang]));
+   assert.ok(html.includes('<strong>BYD Dolphin</strong>'));
+   assert.ok(html.includes('>'+deskCopy[lang].high+'</span>'));
+   assert.ok(html.includes('<dd>฿600,000</dd>'));
+   const unit={th:'/เดือน',zh:'/月',en:'/mo'}[lang];
+   assert.ok(html.includes('<dd>฿9,000<small>'+unit+'</small></dd>'));
+   assert.ok(html.includes({
+    th:'เตรียมแผนผ่อน ฿9,000/เดือน และยืนยันเวลาลองขับวันเสาร์',
+    zh:'准备 ฿9,000 分期方案，联系确认周六试驾时间',
+    en:'Prepare a ฿9,000/mo financing plan and confirm Saturday’s test drive',
+   }[lang]));
+   assert.doesNotMatch(html,/<button|aria-pressed|site-button|1 \/ 3|10:00|14:00|本地演示|Local demo|ตัวอย่างในเครื่อง/i);
+  });
+ }
 }
 test('Thai digits, declined contact, deferral, and no loan term or callback mistaken for purchase',()=>{
  assert.equal(readChat('งบ ๖ แสน').review.budget,'600000');

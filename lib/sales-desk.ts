@@ -66,7 +66,15 @@ export function parseAdvice(value:unknown, inputs:DeskCue[][]):Advice[]|undefine
   if(!['high','warm','unknown','hold'].includes(intent)||!cues.includes(focus as DeskCue))return;
   // Never promote a prospect on unsupported evidence or override a contact objection.
   if(base.intent==='hold'||cues.includes('later'))result.push(base);
-  else result.push({focus,...(priority?{priority}:{}),intent:intent==='hold'||(intent==='high'&&base.intent!=='high')?base.intent:intent});
+  else {
+   // A chat trace can change the recommended next step, not erase an explicit request.
+   // Keep the same minimum evidence standard for intake, saved details and batch ranking.
+   const strong=cues.includes('tested')||cues.includes('soon')||
+    (cues.includes('visit')&&cues.includes('quote')&&(cues.includes('budget')||cues.includes('monthly')));
+   const calibrated=strong||intent==='hold'||intent==='unknown'||intent==='high'&&base.intent!=='high'
+    ?base.intent:intent;
+   result.push({focus,...(priority?{priority}:{}),intent:calibrated});
+  }
  }
  return result;
 }

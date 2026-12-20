@@ -139,3 +139,19 @@ test('current manual deferral or opt-out outranks saved buying signals in both v
   }
  }
 });
+test('Thai request for a quote with a budget and possible visit stays actionable across model responses',()=>{
+ const input='สนใจ BYD Dolphin งบ 600,000 บาท อยากผ่อนเดือนละไม่เกิน 9,000 บาท เสาร์นี้อาจพาครอบครัวไปลองขับ ขอใบเสนอราคาก่อนค่ะ';
+ const {review}=readChat(input);
+ const saved=reviewFields(review);
+ const cues=leadCues(lead('th',{budget:'600000',buyingSignals:{...saved,at:now}}),now);
+ for(const signals of [review.cues,cues]){
+  for(const intent of ['warm','unknown','high']){
+   assert.deepEqual(parseAdvice({items:[{intent,focus:'quote',priority:'first'}]},[signals]),
+    [{intent:'high',focus:'quote',priority:'first'}]);
+  }
+  for(const flag of ['pause','later']){
+   assert.equal(parseAdvice({items:[{intent:'high',focus:'quote'}]},[[...signals,flag]])[0].focus,flag);
+  }
+ }
+ assert.equal(parseAdvice({items:[{intent:'warm',focus:'visit'}]},[['visit','budget']])[0].intent,'warm');
+});

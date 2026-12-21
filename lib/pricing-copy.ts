@@ -22,6 +22,7 @@ type PricingCopy = {
   termsLink: string;
   tools: { title: string; body: string; calculator: string; guides: string };
   faqTitle: string;
+  linePrompt: string;
   faq: { question: string; answer: string }[];
 };
 
@@ -72,6 +73,7 @@ export const pricingCopy: Record<Locale, PricingCopy> = {
       guides: 'คู่มือโชว์รูม',
     },
     faqTitle: 'คำถามเกี่ยวกับราคา',
+    linePrompt: 'มีคำถามเรื่องจำนวนพนักงานหรือแพ็กเกจรายปี? แชตถามเราทาง LINE ได้เลย',
     faq: [
       { question: 'คิดค่าบริการต่อโชว์รูมหรือต่อผู้ใช้?', answer: 'ทั้งสองแพ็กเกจคิดราคาต่อพื้นที่ทำงานของโชว์รูม แต่ละพื้นที่มีข้อมูลของตัวเอง ราคาที่แสดงครอบคลุมจำนวนพนักงานขายที่กำหนดในแพ็กเกจ' },
       { question: 'แพ็กเกจรายปีจ่ายอย่างไร?', answer: `ชำระล่วงหน้าครั้งเดียวสำหรับ 12 เดือน ในราคาเท่ากับค่าบริการรายเดือน ${ANNUAL_MONTHS_CHARGED} เดือน จึงประหยัดเท่ากับค่าบริการ ${ANNUAL_MONTHS_FREE} เดือน ราคาเฉลี่ยต่อเดือนใช้เพื่อเปรียบเทียบเท่านั้น` },
@@ -127,6 +129,7 @@ export const pricingCopy: Record<Locale, PricingCopy> = {
       guides: 'Showroom guides',
     },
     faqTitle: 'Pricing questions',
+    linePrompt: 'Questions about team seats, annual billing, or invoices? Chat with us on LINE',
     faq: [
       { question: 'Is pricing per showroom or per salesperson?', answer: 'Both plans are billed per showroom workspace. Each showroom has its own isolated workspace. The published price covers the number of active salespeople included in your plan.' },
       { question: 'How does annual billing work?', answer: `You pay upfront for 12 months at the cost of ${ANNUAL_MONTHS_CHARGED} monthly payments, saving the cost of ${ANNUAL_MONTHS_FREE} months. The monthly equivalent is shown for comparison.` },
@@ -182,6 +185,7 @@ export const pricingCopy: Record<Locale, PricingCopy> = {
       guides: '门店实用指南',
     },
     faqTitle: '定价常见问题',
+    linePrompt: '对团队人数、年付或开票有疑问？直接加 LINE 问我们',
     faq: [
       { question: '按门店还是按销售人数收费？', answer: '两个方案均按门店工作区收费。每家门店使用独立工作区，所示价格已涵盖方案规定的销售人员名额。' },
       { question: '年付如何扣款？', answer: `一次付清 12 个月，费用相当于 ${ANNUAL_MONTHS_CHARGED} 个月的月付金额，可省下 ${ANNUAL_MONTHS_FREE} 个月费用。页面所示折合月价仅供比较。` },

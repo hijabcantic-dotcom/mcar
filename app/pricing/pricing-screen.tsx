@@ -2,12 +2,15 @@
 
 import { ArrowRight, CalendarDays, Check, ChevronDown, CreditCard, ShieldCheck } from 'lucide-react';
 import { useEffect, useState } from 'react';
+import { trackEvent } from '../../lib/analytics';
 import { formatThb, type PublicPlan } from '../../lib/pricing-config';
 import { pricingCopy } from '../../lib/pricing-copy';
+import { PUBLIC_SOCIAL_DEFAULTS } from '../../lib/site-config';
 import type { Locale } from '../../lib/types';
 import QuickInquiryWidget from '../quick-inquiry-widget';
 import SiteFooter from '../site-footer';
 import { SiteHeader, useSiteLanguage } from '../site-shared';
+import { LineIcon } from '../social-icons';
 import '../public.css';
 import '../editorial.css';
 import '../pricing.css';
@@ -154,11 +157,16 @@ export default function PricingScreen({
                 </details>
               ))}
             </div>
+            <a className="pricing-line-prompt" href={lineUrl || PUBLIC_SOCIAL_DEFAULTS.lineUrl}
+              target="_blank" rel="noopener noreferrer"
+              onClick={() => trackEvent('social_click', { channel: 'line', placement: 'pricing', lang })}>
+              <LineIcon size={16} /><span>{copy.linePrompt}</span><ArrowRight size={15} aria-hidden="true" />
+            </a>
           </section>
         </div>
       </main>
       <SiteFooter lang={lang} currentPath="/pricing" supportEmail={supportEmail} lineUrl={lineUrl} />
-      <QuickInquiryWidget lang={lang} />
+      <QuickInquiryWidget lang={lang} lineUrl={lineUrl} />
       {checkoutPlan&&<div className="pricing-checkout-backdrop" role="presentation" onMouseDown={e=>{if(e.target===e.currentTarget){setCheckoutPlan(null);setCheckoutError('');}}}><section className="pricing-checkout-modal" role="dialog" aria-modal="true" aria-labelledby="checkout-title"><div className="pricing-checkout-head"><h2 id="checkout-title">{copy.checkoutTitle}</h2><button className="pricing-checkout-close" type="button" onClick={()=>{setCheckoutPlan(null);setCheckoutError('');}}>{copy.close}</button></div><p className="pricing-checkout-summary"><strong>{planNames[checkoutPlan]}</strong> · {copy.billing[billing]} · {formatThb(annual?plans[checkoutPlan].annualPrice:plans[checkoutPlan].monthlyPrice)}</p><p>{copy.checkoutIntro}</p><form onSubmit={e=>{e.preventDefault();void startCheckout();}}>{checkoutConfig?.viewer?.isManager?<p className="pricing-checkout-signed">{copy.checkoutSignedIn}<strong>{checkoutConfig.viewer.workspaceName}</strong> ({checkoutConfig.viewer.email})</p>:<><label>{copy.showroomNameLabel}<input autoFocus required maxLength={80} value={showroomName} placeholder={copy.showroomNamePlaceholder} onChange={e=>setShowroomName(e.target.value)} /></label><label>{copy.managerEmailLabel}<input type="email" required value={managerEmail} onChange={e=>setManagerEmail(e.target.value)} /></label></>}{checkoutError&&<p className="pricing-checkout-error" role="alert">{checkoutError}</p>}<button className="site-button" type="submit" disabled={opening}>{opening?copy.checkoutLoading:copy.continueCheckout}</button></form></section></div>}
     </div>
   );

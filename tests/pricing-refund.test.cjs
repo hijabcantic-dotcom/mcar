@@ -60,6 +60,21 @@ test('pricing defaults, annual math, valid overrides, and invalid environment va
   }
 });
 
+test('pricing FAQ ends with a localized LINE link even without a configured URL', () => {
+  const Screen = loadSource('app/pricing/pricing-screen.tsx').default;
+  for (const [initialLang, prompt] of [
+    ['th', 'มีคำถามเรื่องจำนวนพนักงานหรือแพ็กเกจรายปี? แชตถามเราทาง LINE ได้เลย'],
+    ['en', 'Questions about team seats, annual billing, or invoices? Chat with us on LINE'],
+    ['zh', '对团队人数、年付或开票有疑问？直接加 LINE 问我们'],
+  ]) {
+    const html = renderScreen(Screen, { initialLang, plans: defaults.plans, lineUrl: '', supportEmail: '' });
+    const faq = html.match(/<section class="pricing-faq".*?<\/section>/s)[0];
+    const tail = faq.slice(faq.lastIndexOf('</details>'));
+    assert.ok(tail.includes('href="https://line.me/ti/p/SaLf-kzz_r" target="_blank" rel="noopener noreferrer"'));
+    assert.ok(tail.includes(prompt), initialLang);
+  }
+});
+
 test('trilingual pricing and refund SSR and updated terms agree with metadata, footer, and schema', async (t) => {
   const environment = {
     CRM_PLAN_STARTER_MONTHLY_THB: '1501',
@@ -114,6 +129,7 @@ test('trilingual pricing and refund SSR and updated terms agree with metadata, f
         SITE_ORIGIN + route + query);
 
       if (route === '/pricing') {
+        assert.ok(html.includes('class="pricing-line-prompt" href="https://lin.ee/pricing-test"'));
         const { plans } = element.props.children[1].props;
         assert.deepEqual(plans.starter, {
           monthlyPrice: 1501, annualPrice: 15010, annualMonthlyEquivalent: 1251, annualSavings: 3002, maxSalesStaff: 5,

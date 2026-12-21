@@ -44,6 +44,7 @@ test('isolated Next.js + libSQL E2E: pages, www redirect, no dead legacy link, T
   const port = await findFreePort();
   const origin = `http://127.0.0.1:${port}`;
   const lineUrl = 'https://lin.ee/pilot-test-fixture';
+  const facebookUrl = 'https://fb.com/pilot-test-fixture';
   const supportEmail = 'pilot-support@example.invalid';
   const gaId = 'G-TEST1234';
   const verification = Buffer.from('runtime verification fixture').toString('base64url');
@@ -82,6 +83,7 @@ test('isolated Next.js + libSQL E2E: pages, www redirect, no dead legacy link, T
       CRM_OWNER_EMAIL: 'manager@example.invalid',
       CRM_MAIL_SETTINGS_KEY: mailKey,
       CRM_SUPPORT_LINE_URL: lineUrl,
+      CRM_SUPPORT_FACEBOOK_URL: facebookUrl,
       CRM_SUPPORT_EMAIL: supportEmail,
       CRM_GA_MEASUREMENT_ID: gaId,
       CRM_GSC_VERIFICATION: verification,
@@ -119,7 +121,6 @@ test('isolated Next.js + libSQL E2E: pages, www redirect, no dead legacy link, T
         assert.match(html, /<html lang="th"/);
         assert.ok(html.includes(`https://www.googletagmanager.com/gtag/js?id=${gaId}`));
         assert.ok(html.includes(`window.gtag('config', '${gaId}')`));
-        assert.ok(html.includes(`href="${lineUrl}" target="_blank" rel="noopener noreferrer">LINE</a>`));
         assert.ok(html.includes(`href="mailto:${supportEmail}"`));
         assert.ok(html.includes(`name="google-site-verification" content="${verification}"`));
       }
@@ -127,10 +128,12 @@ test('isolated Next.js + libSQL E2E: pages, www redirect, no dead legacy link, T
         const footer = html.match(/<footer[^>]*>.*?<\/footer>/s)?.[0];
         assert.ok(footer?.includes('href="/loan-calculator"'), p);
         assert.ok(footer?.includes('href="/pdpa-template"'), p);
+        assert.ok(footer.includes(`href="${lineUrl}" target="_blank" rel="noopener noreferrer" aria-label="ติดต่อ MCar Lead ทาง LINE"`), p);
+        assert.ok(footer.includes(`href="${facebookUrl}" target="_blank" rel="noopener noreferrer" aria-label="ดูเพจ Facebook ของ MCar Lead"`), p);
+        assert.match(footer, /<\/svg>LINE<\/a>.*?<\/svg>Facebook<\/a>/s);
       }
       if (p.startsWith('/pilot')) {
         assert.ok(html.includes(`href="${lineUrl}" target="_blank" rel="noopener noreferrer">สอบถามผ่าน LINE</a>`));
-        assert.ok(html.includes(`href="${lineUrl}" target="_blank" rel="noopener noreferrer">LINE</a>`));
         assert.ok(html.includes(`href="mailto:${supportEmail}"`));
         assert.match(html, /สำรวจหน้าจอการทำงาน/);
         assert.match(html, /ดูวิดีโอแนะนำ 33 วินาที/);

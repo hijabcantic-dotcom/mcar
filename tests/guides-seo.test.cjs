@@ -101,6 +101,9 @@ test('guide hub and detail render the shared four-column footer and collapsed FA
     assert.ok(footer);
     assert.match(footer, /class="site-footer-grid"/);
     assert.match(footer, /class="site-footer-brand"><span class="brand-identity"/);
+    const social = footer.match(/<div class="site-footer-social">(.*?)<\/div>/s)[1];
+    assert.match(social, /href="https:\/\/line\.me\/ti\/p\/SaLf-kzz_r" target="_blank" rel="noopener noreferrer" aria-label="通过 LINE 联系 MCar Lead"/);
+    assert.match(social, /href="https:\/\/www\.facebook\.com\/profile\.php\?id=100094296596299" target="_blank" rel="noopener noreferrer" aria-label="访问 MCar Lead Facebook 主页"/);
     assert.equal([...footer.matchAll(/<nav class="site-footer-column"/g)].length, 3);
     assert.match(footer, /href="\/loan-calculator\?lang=(?:en|zh)"/);
     assert.match(footer, /href="\/pdpa-template\?lang=(?:en|zh)"/);

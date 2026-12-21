@@ -1,7 +1,11 @@
+'use client';
+
 import type { ReactNode } from 'react';
+import { PUBLIC_SOCIAL_DEFAULTS } from '../lib/site-config';
 import { siteCopy } from '../lib/site-copy';
 import type { Locale } from '../lib/types';
 import Brand from './brand';
+import { SocialLinks, useSocialUrls } from './social-links';
 
 const columns = [
   {
@@ -66,16 +70,21 @@ type SiteFooterProps = {
   className?: string;
   supportEmail?: string;
   lineUrl?: string;
+  facebookUrl?: string;
   onLineClick?: () => void;
   pilotUrl?: string;
   printAction?: ReactNode;
 };
 
 export default function SiteFooter({
-  lang, currentPath, className, supportEmail, lineUrl, onLineClick, pilotUrl, printAction,
+  lang, currentPath, className, supportEmail, onLineClick, pilotUrl, printAction, ...urls
 }: SiteFooterProps) {
   const query = lang === 'th' ? '' : `?lang=${lang}`;
   const copy = siteCopy[lang];
+  const { lineUrl, facebookUrl } = useSocialUrls(urls);
+  const resolvedEmail = supportEmail || PUBLIC_SOCIAL_DEFAULTS.supportEmail;
+  const resolvedLineUrl = lineUrl || PUBLIC_SOCIAL_DEFAULTS.lineUrl;
+  const resolvedFacebookUrl = facebookUrl || PUBLIC_SOCIAL_DEFAULTS.facebookUrl;
 
   return (
     <footer className={className ? `site-footer ${className}` : 'site-footer'}>
@@ -84,13 +93,14 @@ export default function SiteFooter({
           <div className="site-footer-brand">
             <Brand />
             <p>{copy.footer}</p>
-            {(supportEmail || lineUrl) && (
-              <div className="site-footer-contact">
-                <span>{copy.operator}</span>
-                {supportEmail && <a href={`mailto:${supportEmail}`}>{supportEmail}</a>}
-                {lineUrl && <a href={lineUrl} target="_blank" rel="noopener noreferrer" onClick={onLineClick}>LINE</a>}
-              </div>
-            )}
+            <div className="site-footer-contact">
+              <span>{copy.operator}</span>
+              <a href={`mailto:${resolvedEmail}`}>{resolvedEmail}</a>
+            </div>
+            <div className="site-footer-social">
+              <SocialLinks lang={lang} placement="footer" onLineClick={onLineClick}
+                lineUrl={resolvedLineUrl} facebookUrl={resolvedFacebookUrl} />
+            </div>
           </div>
           {columns.map(({ heading, links }) => (
             <nav className="site-footer-column" key={heading.en} aria-label={heading[lang]}>

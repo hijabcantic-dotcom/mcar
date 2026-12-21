@@ -5,11 +5,14 @@ import {
   ArrowDown, ArrowRight, CalendarCheck, CheckCircle2, Clock3, Download, FileSpreadsheet,
   FileUp, MessageCircle, ShieldCheck, UploadCloud,
 } from 'lucide-react';
+import { trackEvent } from '../../lib/analytics';
 import { excelMigrationCopy, migrationFileLimit, migrationTemplate } from '../../lib/excel-migration-copy';
+import { PUBLIC_SOCIAL_DEFAULTS } from '../../lib/site-config';
 import type { Locale } from '../../lib/types';
 import QuickInquiryWidget from '../quick-inquiry-widget';
 import SiteFooter from '../site-footer';
 import { SiteHeader, useSiteLanguage } from '../site-shared';
+import { LineIcon } from '../social-icons';
 import '../public.css';
 import '../editorial.css';
 import './excel-migration.css';
@@ -117,6 +120,11 @@ function MigrationForm({ lang, lineUrl }: { lang: Locale; lineUrl?: string }) {
             <button type="submit" className="site-button" disabled={sending}>
               {sending ? copy.sending : copy.cta}<ArrowRight size={18} aria-hidden="true" />
             </button>
+            <a className="migration-line-alternative" href={lineUrl || PUBLIC_SOCIAL_DEFAULTS.lineUrl}
+              target="_blank" rel="noopener noreferrer"
+              onClick={() => trackEvent('social_click', { channel: 'line', placement: 'excel_migration', lang })}>
+              <LineIcon size={16} /><span>{copy.lineAlternative}</span><ArrowRight size={15} aria-hidden="true" />
+            </a>
           </fieldset>
         </form>
       )}
@@ -174,7 +182,7 @@ export default function ExcelMigrationScreen({ initialLang, lineUrl, supportEmai
         </div>
       </main>
       <SiteFooter lang={lang} currentPath="/excel-migration" lineUrl={lineUrl} supportEmail={supportEmail} />
-      <QuickInquiryWidget lang={lang} />
+      <QuickInquiryWidget lang={lang} lineUrl={lineUrl} />
     </div>
   );
 }

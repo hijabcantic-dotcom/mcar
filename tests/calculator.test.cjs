@@ -9,7 +9,7 @@ const out = fs.mkdtempSync(path.join(os.tmpdir(), 'mcar-calculator-'));
 after(() => fs.rmSync(out, { recursive: true, force: true }));
 
 for (const file of [
-  'calculator-math', 'calculator-copy', 'seo', 'loan-calculator-copy', 'pdpa-template-copy', 'guide-copy',
+  'calculator-math', 'calculator-copy', 'seo', 'site-config', 'loan-calculator-copy', 'pdpa-template-copy', 'guide-copy',
   'recruitment-copy', 'pricing-config', 'pricing-copy', 'refund-copy', 'site-copy', 'loan-calculator-math', 'loan-model-copy', 'margin-calculator-copy',
   'transfer-fee-copy', 'script-templates-copy',
 ]) {

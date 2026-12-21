@@ -4,6 +4,7 @@ import { headers } from 'next/headers';
 import Script from 'next/script';
 import { SITE_ORIGIN, THAI_HOME_DESCRIPTION, THAI_HOME_TITLE, resolveLang } from '../lib/seo';
 import { getPublicSiteConfig } from '../lib/site-config';
+import { SocialUrlProvider } from './social-links';
 import './globals.css';
 
 const notoSansThai = Noto_Sans_Thai({
@@ -34,12 +35,14 @@ export function generateMetadata(): Metadata {
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const lang = resolveLang((await headers()).get('x-mcar-lang'));
-  const { gaId, gtmId, metaPixelId, lineTagId } = getPublicSiteConfig();
+  const { gaId, gtmId, metaPixelId, lineTagId, lineUrl, facebookUrl } = getPublicSiteConfig();
 
   return (
     <html lang={lang === 'zh' ? 'zh-CN' : lang} className={notoSansThai.variable}>
       <body>
-        {children}
+        <SocialUrlProvider lineUrl={lineUrl} facebookUrl={facebookUrl}>
+          {children}
+        </SocialUrlProvider>
         {gtmId && (
           <>
             <Script src={`https://www.googletagmanager.com/gtm.js?id=${gtmId}`} strategy="afterInteractive" />

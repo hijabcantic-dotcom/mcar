@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import JsonLd from '../../components/json-ld';
 import { excelMigrationCopy } from '../../lib/excel-migration-copy';
 import { resolveLang, SITE_ORIGIN, siteOrganization, type LocalizedPageProps } from '../../lib/seo';
-import { getPublicSiteConfig } from '../../lib/site-config';
+import { getPublicPageContacts } from '../../lib/site-config';
 import ExcelMigrationScreen from './excel-migration-screen';
 
 export const dynamic = 'force-dynamic';
@@ -25,7 +25,7 @@ export async function generateMetadata({ searchParams }: LocalizedPageProps): Pr
 
 export default async function Page({ searchParams }: LocalizedPageProps) {
   const lang = resolveLang((await searchParams).lang);
-  const { supportEmail, lineUrl } = getPublicSiteConfig();
+  const { supportEmail, lineUrl } = getPublicPageContacts();
   const { title, description } = excelMigrationCopy[lang];
   const url = SITE_ORIGIN + paths[lang];
   const home = SITE_ORIGIN + (lang === 'th' ? '/' : '/?lang=' + lang);

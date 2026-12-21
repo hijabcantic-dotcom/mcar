@@ -40,6 +40,7 @@ export const excelMigrationCopy = {
       'หลังดูเดโม ทดลองใช้ได้ฟรี 30 วัน ไม่ต้องใช้บัตร',
     ],
     line: 'สอบถามทาง LINE',
+    lineAlternative: 'ไม่สะดวกอัปโหลดบนเว็บ? ส่งไฟล์ Excel ให้เราทาง LINE ได้เลย',
   },
   en: {
     title: 'Free Excel lead migration in 24 hours',
@@ -77,6 +78,7 @@ export const excelMigrationCopy = {
       'After the demo, your free 30-day pilot begins. No card required.',
     ],
     line: 'Contact us on LINE',
+    lineAlternative: 'Prefer not to upload here? Send your Excel file to us on LINE',
   },
   zh: {
     title: '免费迁移 Excel 客户线索，24 小时内完成',
@@ -114,5 +116,6 @@ export const excelMigrationCopy = {
       '演示结束后即可免费试用 30 天，无需绑卡。',
     ],
     line: '通过 LINE 联系我们',
+    lineAlternative: '不方便网页上传？也可以直接通过 LINE 发文件给我们',
   },
 } as const satisfies Record<Locale, object>;

@@ -73,6 +73,8 @@ async function main() {
           'https://github.com/hijabcantic-dotcom/thai-car-loan-vat-calculator',
           'https://www.saashub.com/mcar-lead',
           'https://alternativeto.net/software/mcar-lead/',
+          'https://www.facebook.com/profile.php?id=100094296596299',
+          'https://line.me/ti/p/SaLf-kzz_r',
         ]);
 
         const faq = graph.find((node) => node['@type'] === 'FAQPage');
@@ -152,6 +154,10 @@ async function main() {
       assert.ok(footer);
       assert.match(footer, /class="site-footer-grid"/);
       assert.match(footer, /class="site-footer-brand"><span class="brand-identity"/);
+      assert.match(footer, /href="mailto:hello@mechanichead\.com">hello@mechanichead\.com<\/a>/);
+      assert.match(footer, /href="https:\/\/line\.me\/ti\/p\/SaLf-kzz_r"[^>]*aria-label="Contact MCar Lead on LINE"><svg[^>]*aria-hidden="true".*?<\/svg>LINE<\/a>/s);
+      assert.match(footer, /href="https:\/\/www\.facebook\.com\/profile\.php\?id=100094296596299"[^>]*aria-label="Visit MCar Lead on Facebook"><svg[^>]*aria-hidden="true".*?<\/svg>Facebook<\/a>/s);
+      assert.equal(footer.match(/>LINE<\/a>/g).length, 1);
       assert.equal([...footer.matchAll(/<nav class="site-footer-column"/g)].length, 3);
       assert.match(footer, /href="\/loan-calculator\?lang=(?:en|zh)"/);
       assert.match(footer, /href="\/pdpa-template\?lang=(?:en|zh)"/);
@@ -162,6 +168,26 @@ async function main() {
     const faqRows = [...detail.matchAll(/<details\b([^>]*)>/g)];
     assert.equal(faqRows.length, entry.faqs.length);
     assert.ok(faqRows.every(([, attributes]) => !/\bopen\b/.test(attributes)));
+  });
+
+  test('quick inquiry shows both chat options between the introduction and form', (t) => {
+    const dialog = loadSource('components/ui/dialog.tsx');
+    // Render the portal contents inline for static markup assertions.
+    t.mock.method(dialog, 'DialogContent', ({ children }) => children);
+    const Widget = loadSource('app/quick-inquiry-widget.tsx').default;
+    for (const [lang, prompt] of [
+      ['th', 'สะดวกคุยผ่านแชตมากกว่า?'], ['en', 'Prefer to chat directly?'], ['zh', '更习惯聊天沟通？'],
+    ]) {
+      const html = renderScreen(Widget, { lang });
+      const strip = html.match(/data-slot="dialog-description".*?<\/p>(.*?)<form class="inquiry-form"/s)[1];
+      assert.ok(strip.includes(prompt), lang);
+      assert.ok(strip.includes('href="https://line.me/ti/p/SaLf-kzz_r" target="_blank" rel="noopener noreferrer"'));
+      assert.ok(strip.includes('href="https://www.facebook.com/profile.php?id=100094296596299" target="_blank" rel="noopener noreferrer"'));
+      assert.match(strip, /<\/svg>LINE<\/a>.*?<\/svg>Facebook<\/a>/s);
+    }
+    const custom = renderScreen(Widget, { lang: 'th', lineUrl: 'https://lin.ee/test', facebookUrl: 'https://fb.com/test' });
+    assert.ok(custom.includes('href="https://lin.ee/test"'));
+    assert.ok(custom.includes('href="https://fb.com/test"'));
   });
 
   test('every comparison publishes the showroom cover in Open Graph and WebPage JSON-LD', async () => {

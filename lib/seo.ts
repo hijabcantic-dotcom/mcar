@@ -12,6 +12,7 @@ import { recruitmentCopy } from './recruitment-copy';
 import { getPricingConfig, REFUND_WINDOW_DAYS } from './pricing-config';
 import { pricingCopy } from './pricing-copy';
 import { REFUND_EFFECTIVE_DATE, refundCopy } from './refund-copy';
+import { PUBLIC_SOCIAL_DEFAULTS } from './site-config';
 import { publicGrowthCopy, siteCopy } from './site-copy';
 import type { Locale } from './types';
 
@@ -33,11 +34,13 @@ export const siteOrganization = {
 const organization = {
   ...siteOrganization,
   url: `${SITE_ORIGIN}/`,
-  email: 'hello@mechanichead.com',
+  email: PUBLIC_SOCIAL_DEFAULTS.supportEmail,
   sameAs: [
     'https://github.com/hijabcantic-dotcom/thai-car-loan-vat-calculator',
     'https://www.saashub.com/mcar-lead',
     'https://alternativeto.net/software/mcar-lead/',
+    PUBLIC_SOCIAL_DEFAULTS.facebookUrl,
+    PUBLIC_SOCIAL_DEFAULTS.lineUrl,
   ],
 };
 const paths = {

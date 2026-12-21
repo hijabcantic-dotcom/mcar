@@ -60,6 +60,19 @@
   cursor: pointer; transition: background-color .15s ease, color .15s ease;
 }
 .inquiry-dialog .inquiry-close:hover { background: rgba(15, 23, 42, .08); color: var(--apple-ink); }
+.inquiry-direct {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--apple-border);
+  color: var(--apple-ink-secondary);
+  font-size: 13px;
+}
+.inquiry-social { display: flex; flex-wrap: wrap; gap: 8px; }
+.inquiry-dialog .inquiry-social .inquiry-social-link { min-height: 40px; }
 .inquiry-form fieldset { display: grid; gap: 12px; min-width: 0; border: 0; margin: 0; padding: 0; }
 .inquiry-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
 .inquiry-form label:not([hidden]) { display: grid; gap: 4px; align-content: start; font-size: 14px; font-weight: 500; }
@@ -85,6 +98,8 @@
 }
 
 @media (max-width: 760px) {
+  .inquiry-dialog .inquiry-social .inquiry-social-link { min-height: 44px; }
+
   .mcar-site:has(> .inquiry-trigger) .site-footer-inner {
     padding-bottom: calc(84px + env(safe-area-inset-bottom, 0px));
   }

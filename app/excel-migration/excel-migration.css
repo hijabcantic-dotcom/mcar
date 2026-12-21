@@ -1,4 +1,4 @@
-.migration-page :is(.site-nav-inner > a, .site-language, .site-language-option, .site-footer a) {
+.migration-page :is(.site-nav-inner > a, .site-language, .site-language-option, .site-footer a:where(:not(.site-footer-social-link))) {
   display: inline-flex;
   align-items: center;
   min-height: 44px;
@@ -181,6 +181,20 @@
 }
 .migration-panel [role=alert] { margin-bottom: 16px; color: var(--apple-danger); }
 .migration-panel button { width: 100%; }
+.migration-panel .migration-line-alternative {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: fit-content;
+  min-height: 44px;
+  margin: 8px auto 0;
+  font-size: 14px;
+  color: #005ab4;
+  text-underline-offset: .2em;
+}
+.migration-line-alternative svg { flex: none; }
+.migration-line-alternative svg:first-child { color: #06c755; }
+.migration-line-alternative:hover { text-decoration: underline; }
 .migration-receipt > svg { color: var(--apple-green); margin-bottom: 12px; }
 .migration-receipt dl { padding: 16px 20px; background: var(--apple-surface-subtle); border-radius: var(--r-control); }
 .migration-receipt dl div { display: flex; flex-wrap: wrap; gap: 6px 20px; justify-content: space-between; }

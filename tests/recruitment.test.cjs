@@ -81,7 +81,7 @@ test('pilot dealer names are sanitized and limited to 80 characters', async t =>
  const out=fs.mkdtempSync(path.join(tmpdir(),'pilot-dealer-'));
  t.after(()=>fs.rmSync(out,{recursive:true,force:true}));
  fs.writeFileSync(path.join(out,'package.json'),'{"type":"module"}');
- transpileLib(out,['seo','calculator-copy','loan-calculator-copy','pdpa-template-copy','guide-copy','recruitment-copy', 'pricing-config', 'pricing-copy', 'refund-copy','site-copy','loan-calculator-math','loan-model-copy', 'margin-calculator-copy', 'transfer-fee-copy', 'script-templates-copy']);
+ transpileLib(out,['seo','site-config','calculator-copy','loan-calculator-copy','pdpa-template-copy','guide-copy','recruitment-copy', 'pricing-config', 'pricing-copy', 'refund-copy','site-copy','loan-calculator-math','loan-model-copy', 'margin-calculator-copy', 'transfer-fee-copy', 'script-templates-copy']);
  const {resolvePilotDealer}=await import(path.join(out,'seo.js'));
 
  assert.equal(resolvePilotDealer('โชว์รูมกรุงเทพ'), 'โชว์รูมกรุงเทพ');
@@ -263,9 +263,13 @@ const sender={
 
 test('public runtime settings only expose validated values',async t=>{
  const {out}=await fixture(t);
- const {getPublicSiteConfig}=await import(path.join(out,'site-config.js'));
+ const {getPublicSiteConfig,getPublicPageContacts,PUBLIC_SOCIAL_DEFAULTS}=await import(path.join(out,'site-config.js'));
+ assert.ok(Object.isFrozen(PUBLIC_SOCIAL_DEFAULTS));
+ assert.equal(getPublicPageContacts({}).supportEmail,'hello@mechanichead.com');
+ assert.equal(getPublicPageContacts({CRM_SUPPORT_EMAIL:'bad address'}).supportEmail,'hello@mechanichead.com');
  const defaults=getPublicSiteConfig({});
  assert.equal(defaults.lineUrl,'');
+ assert.equal(defaults.facebookUrl,'');
  assert.equal(defaults.gaId,'');
  assert.equal(defaults.gtmId,'');
  assert.equal(defaults.gscVerification,'');
@@ -274,15 +278,28 @@ test('public runtime settings only expose validated values',async t=>{
  assert.match(defaults.supportEmail,/^[^\s@]+@[^\s@]+\.[^\s@]+$/);
  const gscVerification=Buffer.from('search-console fixture').toString('base64url');
  const lineTagId='1234abcd-5678-90ef-abcd-1234567890ef';
+ const facebookUrl='https://www.facebook.com/profile.php?id=100094296596299';
  assert.deepEqual(getPublicSiteConfig({
   CRM_SUPPORT_LINE_URL:' '+lineUrl+' ',
+  CRM_SUPPORT_FACEBOOK_URL:facebookUrl,
   CRM_SUPPORT_EMAIL:' contact@example.invalid ',
   CRM_GA_MEASUREMENT_ID:' G-ABCD1234 ',
   CRM_GTM_ID:' GTM-WDCGVRRH ',
   CRM_GSC_VERIFICATION:' '+gscVerification+' ',
   CRM_META_PIXEL_ID:' 123456789012345 ',
   CRM_LINE_TAG_ID:' '+lineTagId+' ',
- }),{lineUrl,supportEmail:'contact@example.invalid',gaId:'G-ABCD1234',gtmId:'GTM-WDCGVRRH',gscVerification,metaPixelId:'123456789012345',lineTagId});
+ }),{lineUrl,facebookUrl,supportEmail:'contact@example.invalid',gaId:'G-ABCD1234',gtmId:'GTM-WDCGVRRH',gscVerification,metaPixelId:'123456789012345',lineTagId});
+ for(const url of ['https://facebook.com/example','https://m.facebook.com/example','https://fb.com/example']){
+  assert.equal(getPublicSiteConfig({CRM_SUPPORT_FACEBOOK_URL:url}).facebookUrl,url);
+ }
+ for(const url of [
+  'javascript:alert(1)','http://facebook.com/','https://facebook.com.example.invalid','https://evilfacebook.com',
+  'https://facebook.com@evil.example','https://user@facebook.com','https://user:password@www.facebook.com',
+  'https:facebook.com','https:///facebook.com','https://facebook.com\\evil','https://facebook.com/a b',
+  ' https://fb.com/example','https://fb.com/example\n','https://fb.com/\u0000','https://fb.com/\u007f','https://fb.com/\u0085',
+ ]){
+  assert.equal(getPublicSiteConfig({CRM_SUPPORT_FACEBOOK_URL:url}).facebookUrl,'',url);
+ }
  assert.equal(getPublicSiteConfig({CRM_SUPPORT_LINE_URL:'https://lin.ee/example-fixture'}).lineUrl,'https://lin.ee/example-fixture');
  for(const url of ['javascript:alert(1)','http://line.me/','https://example.invalid','https://line.me.example.invalid','https://line.me@evil.example','https:line.me','https:///line.me']){
   assert.equal(getPublicSiteConfig({CRM_SUPPORT_LINE_URL:url}).lineUrl,'',url);

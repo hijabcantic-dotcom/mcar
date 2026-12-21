@@ -5,7 +5,9 @@ import { ArrowRight, MessageCircle, X } from 'lucide-react';
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogTitle, DialogTrigger } from '../components/ui/dialog';
 import { captureAttribution, readAttribution, trackEvent } from '../lib/analytics';
 import { inquiryCopy } from '../lib/inquiry-copy';
+import { PUBLIC_SOCIAL_DEFAULTS } from '../lib/site-config';
 import type { Locale } from '../lib/types';
+import { SocialLinks, useSocialUrls } from './social-links';
 import './quick-inquiry.css';
 
 const contactFields = [
@@ -15,8 +17,11 @@ const contactFields = [
   { field: 'phone', max: 40, auto: 'off', required: false },
 ] as const;
 
-export default function QuickInquiryWidget({ lang }: { lang: Locale }) {
+type QuickInquiryProps = { lang: Locale; lineUrl?: string; facebookUrl?: string };
+
+export default function QuickInquiryWidget({ lang, ...urls }: QuickInquiryProps) {
   const copy = inquiryCopy[lang];
+  const { lineUrl, facebookUrl } = useSocialUrls(urls);
   const [open, setOpen] = useState(false);
   const [status, setStatus] = useState<'idle' | 'sending' | 'sent' | 'error' | 'limited'>('idle');
   const attempt = useRef<{ key: string; id: string } | null>(null);
@@ -80,6 +85,16 @@ export default function QuickInquiryWidget({ lang }: { lang: Locale }) {
         </DialogClose>
         <DialogTitle>{copy.title}</DialogTitle>
         <DialogDescription>{copy.intro}</DialogDescription>
+        {status !== 'sent' && (
+          <div className="inquiry-direct">
+            <span>{copy.directChat}</span>
+            <div className="inquiry-social">
+              <SocialLinks lang={lang} placement="inquiry_dialog"
+                lineUrl={lineUrl || PUBLIC_SOCIAL_DEFAULTS.lineUrl}
+                facebookUrl={facebookUrl || PUBLIC_SOCIAL_DEFAULTS.facebookUrl} />
+            </div>
+          </div>
+        )}
         {status !== 'sent' && <form className="inquiry-form" onSubmit={submit}>
           <fieldset disabled={status === 'sending'}>
             <div className="inquiry-fields">

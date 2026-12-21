@@ -42,6 +42,21 @@ test('Thai landing page includes all verbatim Issue #10 strings and privacy comm
   }
 });
 
+test('migration form offers LINE directly below submit in each language before upload', () => {
+  for (const [initialLang, prompt] of [
+    ['th', 'ไม่สะดวกอัปโหลดบนเว็บ? ส่งไฟล์ Excel ให้เราทาง LINE ได้เลย'],
+    ['en', 'Prefer not to upload here? Send your Excel file to us on LINE'],
+    ['zh', '不方便网页上传？也可以直接通过 LINE 发文件给我们'],
+  ]) {
+    for (const lineUrl of ['', 'https://lin.ee/migration-test']) {
+      const html = renderScreen(Screen, { initialLang, lineUrl });
+      const link = html.match(/<button type="submit"[^>]*>.*?<\/button>(<a .*?<\/a>)<\/fieldset>/s)[1];
+      assert.ok(link.includes(`href="${lineUrl || 'https://line.me/ti/p/SaLf-kzz_r'}" target="_blank" rel="noopener noreferrer"`));
+      assert.ok(link.includes(prompt), initialLang);
+    }
+  }
+});
+
 test('metadata emits self-referencing canonical and reciprocal hreflang for th/en/zh', async () => {
   for (const [lang, expected] of [
     ['th', '/excel-migration'],

@@ -363,6 +363,46 @@
 .site-footer :is(a, button):hover { color: var(--apple-blue); text-decoration: underline; text-underline-offset: 3px; }
 .site-footer :is(a, button):focus-visible { outline: 2px solid var(--apple-blue); outline-offset: 3px; }
 
+.site-footer-social {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 14px;
+}
+
+.mcar-site :is(.site-footer-social-link, .inquiry-social-link) {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 36px;
+  padding: 6px 12px;
+  border-radius: var(--r-pill);
+  border: 1px solid var(--apple-border-strong);
+  background: #ffffff;
+  color: var(--apple-ink);
+  font-size: 13px;
+  font-weight: 500;
+  text-decoration: none;
+  transition: border-color .18s ease, color .18s ease, background-color .18s ease;
+}
+
+:is(.site-footer-social-link, .inquiry-social-link).is-line svg { color: #06c755; }
+:is(.site-footer-social-link, .inquiry-social-link).is-facebook svg { color: #1877f2; }
+
+:is(.site-footer-social-link, .inquiry-social-link).is-line:hover {
+  border-color: rgba(6, 199, 85, .45);
+  background: #f3fcf6;
+  color: #057a34;
+  text-decoration: none;
+}
+
+:is(.site-footer-social-link, .inquiry-social-link).is-facebook:hover {
+  border-color: rgba(24, 119, 242, .4);
+  background: #f2f7ff;
+  color: #125bc4;
+  text-decoration: none;
+}
+
 @media (max-width: 900px) {
   .site-footer-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
@@ -533,6 +573,7 @@
     min-height: 44px; align-items: center; align-content: center;
   }
   .mcar-site .site-footer a { display: inline-flex; }
+  .mcar-site .site-footer-social-link { min-height: 44px; padding: 8px 14px; }
   .mcar-site .site-hero { padding-top: 78px; }
   .mcar-site .site-hero h1 { padding-top: 4px; }
   .mcar-site .recruit-preview-tabs button { font-size: 12px; padding-inline: 4px; text-wrap: balance; }

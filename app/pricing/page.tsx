@@ -1,7 +1,7 @@
 import JsonLd from '../../components/json-ld';
 import { getPricingConfig, type PublicPlan } from '../../lib/pricing-config';
 import { buildPageMetadata, pricingJsonLd, resolveLang, type LocalizedPageProps } from '../../lib/seo';
-import { getPublicSiteConfig } from '../../lib/site-config';
+import { getPublicPageContacts } from '../../lib/site-config';
 import PricingScreen from './pricing-screen';
 
 export const dynamic = 'force-dynamic';
@@ -18,7 +18,7 @@ function publicPlan<StaffLimit extends number | null>({
 
 export default async function Page({ searchParams }: LocalizedPageProps) {
   const lang = resolveLang((await searchParams).lang);
-  const { supportEmail, lineUrl } = getPublicSiteConfig();
+  const { supportEmail, lineUrl } = getPublicPageContacts();
   const { plans } = getPricingConfig();
 
   return (

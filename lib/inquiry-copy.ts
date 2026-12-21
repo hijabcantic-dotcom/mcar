@@ -1,5 +1,6 @@
 export const inquiryCopy = {
   th: {
+    directChat: 'สะดวกคุยผ่านแชตมากกว่า?',
     open: 'สอบถามเรา', title: 'ติดต่อ MCar Lead', intro: 'ฝากคำถามหรือขอให้เราติดต่อกลับทางอีเมลหรือ LINE',
     close: 'ปิด', name: 'ชื่อของคุณ', email: 'อีเมล', dealership: 'ชื่อโชว์รูม (ไม่บังคับ)',
     phone: 'เบอร์โทรหรือ LINE ID (ไม่บังคับ)', message: 'ข้อความ', website: 'เว็บไซต์',
@@ -9,6 +10,7 @@ export const inquiryCopy = {
     demo: 'ดูหน้าจอระบบและสมัครทดลองใช้ฟรี 30 วัน',
   },
   en: {
+    directChat: 'Prefer to chat directly?',
     open: 'Quick inquiry', title: 'Contact MCar Lead', intro: 'Ask a question or request a reply by email or LINE.',
     close: 'Close', name: 'Your name', email: 'Email address', dealership: 'Dealership (optional)',
     phone: 'Phone or LINE ID (optional)', message: 'Message', website: 'Website',
@@ -18,6 +20,7 @@ export const inquiryCopy = {
     demo: 'View live screens & free 30-day pilot',
   },
   zh: {
+    directChat: '更习惯聊天沟通？',
     open: '快速咨询', title: '联系 MCar Lead', intro: '留下您的问题，或请我们通过电子邮件或 LINE 联系您。',
     close: '关闭', name: '您的姓名', email: '电子邮箱', dealership: '门店名称（选填）',
     phone: '电话或 LINE ID（选填）', message: '留言', website: '网站',

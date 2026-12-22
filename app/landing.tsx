@@ -5,8 +5,8 @@ import SiteFooter from './site-footer';
 import QuickInquiryWidget from './quick-inquiry-widget';
 import {useEffect,useState} from 'react';
 import {
-  ArrowRight, Check, ChevronRight, ContactRound, Database, FileSpreadsheet,
-  LayoutDashboard, LockKeyhole, ShieldCheck, UserCheck,
+  ArrowRight, ChevronRight, ContactRound, FileSpreadsheet,
+  LayoutDashboard, ShieldCheck,
 } from 'lucide-react';
 import {SiteHeader,useSiteLanguage} from './site-shared';
 import {excelMigrationCopy} from '../lib/excel-migration-copy';
@@ -19,8 +19,6 @@ import { useSocialUrls } from './social-links';
 import {ProductPhone,ProductScreen} from './product-preview';
 import type {Locale} from '../lib/types';
 import './public.css';
-
-const trustIcons = [Database, LockKeyhole, UserCheck];
 
 function FreeTools({ lang }: { lang: Locale }) {
   const copy = publicGrowthCopy[lang];
@@ -69,8 +67,7 @@ export default function Landing({
  const { lang, change, c } = useSiteLanguage(initialLang, { syncMetadata: true });
  const [step, setStep] = useState(0);
  const recruit = recruitmentCopy[lang];
- const { heroTrust, momentsLabel, moments, roleAlts, trustPillars, endTrust, advisor } = homepageTrustCopy[lang];
- const query = lang === 'th' ? '' : `?lang=${lang}`;
+ const { momentsLabel, moments, roleAlts, advisor } = homepageTrustCopy[lang];
  const { lineUrl } = useSocialUrls({ lineUrl: lineUrlOverride });
  const resolvedLineUrl = lineUrl || PUBLIC_SOCIAL_DEFAULTS.lineUrl;
  useEffect(captureAttribution,[]);
@@ -79,9 +76,6 @@ export default function Landing({
     <a className="site-button" href={'/pilot?lang='+lang}>{recruit.apply}<ArrowRight size={18}/></a>
     <a className="site-text-link" href={`/demo?lang=${lang}`}>{publicGrowthCopy[lang].demoCta}<ChevronRight size={18} aria-hidden="true"/></a>
    </div>
-   <ul className="site-hero-trust" role="list">
-    {heroTrust.map(item => <li key={item}><Check size={14} aria-hidden="true" />{item}</li>)}
-   </ul>
    <div className="site-hero-visual"><ProductScreen c={c} lang={lang} hero/><ProductPhone c={c} lang={lang}/></div><p className="site-preview-label">{c.preview}</p></section>
   <SalesTour lang={lang}/>
   <section className="site-flow site-section" id="workflow"><div className="site-section-heading"><h2>{c.flowTitle}<br/><span>{c.flowTitle2}</span></h2><p>{c.flowBody}</p></div><div className="site-tour"><div className="site-tour-tabs" role="tablist" aria-label={c.navFlow}>{c.steps.map((t,i)=><button type="button" role="tab" id={'flow-tab-'+i} aria-controls="flow-panel" aria-selected={step===i} key={t} onClick={()=>setStep(i)}><span>0{i+1}</span>{t}</button>)}</div><div className="site-tour-panel" role="tabpanel" id="flow-panel" aria-labelledby={'flow-tab-'+step}>
@@ -131,17 +125,6 @@ export default function Landing({
      <span>中</span><span>En</span><span>ท</span>
      <div><h3>{c.languages}</h3><p>{c.languagesBody}</p></div>
     </div>
-    <div className="site-trust-strip">
-     {trustPillars.map(([title, body], index) => {
-      const Icon = trustIcons[index];
-      return (
-       <div key={title}>
-        <h3><Icon size={19} strokeWidth={1.6} aria-hidden="true" />{title}</h3>
-        <p>{body}</p>
-       </div>
-      );
-     })}
-    </div>
    </div>
   </section>
   <FreeTools lang={lang}/>
@@ -153,20 +136,13 @@ export default function Landing({
    <h2>{c.endTitle}<br/><span>{c.endTitle2}</span></h2>
    <p>{c.endBody}</p>
    <a className="site-button" href={'/pilot?lang='+lang}>{recruit.apply}<ArrowRight size={18}/></a>
-   <div className="site-end-trust">
-    <a href={`/pricing${query}`}>{endTrust.pricing}<ChevronRight size={14} aria-hidden="true" /></a>
-    <a href={`/excel-migration${query}`}>{endTrust.migration}<ChevronRight size={14} aria-hidden="true" /></a>
-    <a className="is-line" href={resolvedLineUrl} target="_blank" rel="noopener noreferrer"
-     onClick={() => trackEvent('social_click', { channel: 'line', placement: 'home_end', lang })}>
-     <LineIcon size={15} />{endTrust.lineDemo}<ChevronRight size={14} aria-hidden="true" />
-    </a>
-   </div>
    <div className="site-end-advisor">
-    <img src="/images/home/advisor-onboarding.jpg" alt={advisor.alt} width={60} height={60} loading="lazy" decoding="async" />
-    <div>
-     <strong>{advisor.title}</strong>
-     <p>{advisor.body}</p>
-    </div>
+    <img src="/images/home/advisor-onboarding.jpg" alt={advisor.alt} width={52} height={52} loading="lazy" decoding="async" />
+    <p>{advisor.body}</p>
+    <a className="site-end-advisor-link" href={resolvedLineUrl} target="_blank" rel="noopener noreferrer"
+     onClick={() => trackEvent('social_click', { channel: 'line', placement: 'home_end', lang })}>
+     <LineIcon size={15} />{advisor.lineCta}<ChevronRight size={14} aria-hidden="true" />
+    </a>
    </div>
    <QuickInquiryWidget lang={lang}/>
   </section>

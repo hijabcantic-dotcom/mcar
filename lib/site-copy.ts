@@ -131,21 +131,12 @@ export const siteCopy={
 export type SiteCopy=typeof siteCopy.en;
 
 export const homepageTrustCopy: Record<Locale, {
-  heroTrust: readonly string[];
   momentsLabel: string;
   moments: readonly { src: string; caption: string; alt: string }[];
   roleAlts: { manager: string; sales: string };
-  trustPillars: readonly [string, string][];
-  endTrust: { pricing: string; migration: string; lineDemo: string };
-  advisor: { title: string; body: string; alt: string };
+  advisor: { body: string; lineCta: string; alt: string };
 }> = {
   th: {
-    heroTrust: [
-      'ทดลองฟรี 30 วัน ไม่ต้องใช้บัตร',
-      'คืนเงินได้ภายใน 14 วัน (ชำระผ่าน Paddle)',
-      'ส่งออกข้อมูล CSV ได้ทุกเมื่อ',
-      'ไม่อ่านแชต LINE ส่วนตัว',
-    ],
     momentsLabel: 'บรรยากาศการใช้งานจริงในโชว์รูมรถ',
     moments: [
       {
@@ -168,29 +159,13 @@ export const homepageTrustCopy: Record<Locale, {
       manager: 'ผู้จัดการใช้แล็ปท็อปที่โต๊ะในโชว์รูม',
       sales: 'ที่ปรึกษาการขายถือมือถือในโชว์รูมรถ',
     },
-    trustPillars: [
-      ['ข้อมูลแยกเฉพาะโชว์รูม', 'แต่ละร้านมีพื้นที่ทำงานแยกอิสระ ข้อมูลลูกค้าเป็นของโชว์รูม 100% และส่งออก CSV ได้ทุกเมื่อ'],
-      ['ไม่แตะแชต LINE ส่วนตัว', 'ไม่ต้องให้รหัส LINE ส่วนตัว รองรับทั้งการวางข้อความเองและเชื่อมต่อ LINE OA อย่างเป็นทางการ'],
-      ['ส่งต่องานทันทีเมื่อเซลส์ออก', 'ระงับสิทธิ์พนักงานที่ลาออกได้ทันที พร้อมโอนลีดที่กำลังติดตามให้คนอื่นในทีมต่อได้ไม่สะดุด'],
-    ],
-    endTrust: {
-      pricing: 'ราคาชัดเจน เริ่มต้น ฿1,490/เดือน',
-      migration: 'ย้ายไฟล์ Excel ฟรีใน 24 ชม.',
-      lineDemo: 'แอด LINE นัดดูเดโม 15 นาที',
-    },
     advisor: {
-      title: 'ทีมดูแลเริ่มต้นใช้งาน MCar Lead (ไทย / จีน / อังกฤษ)',
-      body: 'ทีมงานตัวจริงช่วยตั้งค่าร้านให้ นัดดูเดโม 15 นาที และช่วยย้ายไฟล์ Excel ฟรีใน 24\u00A0ชม.',
+      body: 'ทีมงานตัวจริง (ไทย / จีน / อังกฤษ) · เดโม 15 นาทีและย้าย Excel ฟรี',
+      lineCta: 'แอด LINE คุยเลย',
       alt: 'ที่ปรึกษาการเริ่มต้นใช้งาน MCar Lead',
     },
   },
   en: {
-    heroTrust: [
-      '30-day free pilot, no card',
-      '14-day refund via Paddle',
-      'Export CSV anytime',
-      'Never reads personal LINE',
-    ],
     momentsLabel: 'Real showroom moments in Thailand',
     moments: [
       {
@@ -213,29 +188,13 @@ export const homepageTrustCopy: Record<Locale, {
       manager: 'Manager using a laptop at a showroom desk',
       sales: 'Sales advisor holding a phone in the showroom',
     },
-    trustPillars: [
-      ['Isolated per showroom', 'Each dealership gets its own private workspace. You own 100% of your records and can export CSV anytime.'],
-      ['Zero access to personal LINE', 'Never asks for personal LINE logins. Paste inquiries manually or connect an official LINE OA webhook.'],
-      ['Instant staff handover', 'Disable access the moment a rep leaves and reassign active leads to another teammate without losing history.'],
-    ],
-    endTrust: {
-      pricing: 'Transparent pricing from ฿1,490/mo',
-      migration: 'Free 24-hour Excel migration',
-      lineDemo: 'Book a 15-min demo on LINE',
-    },
     advisor: {
-      title: 'MCar Lead Human Onboarding Team (TH / EN / ZH)',
-      body: 'Real human setup support—book a 15-min walkthrough and let us migrate your Excel leads free in 24 hours.',
+      body: 'Real human onboarding (TH / EN / ZH) · 15-min demo & free Excel migration',
+      lineCta: 'Chat on LINE',
       alt: 'MCar Lead onboarding advisor',
     },
   },
   zh: {
-    heroTrust: [
-      '30 天免费试用免绑卡',
-      '14 天全额退款（Paddle 收单）',
-      '数据随时导出 CSV',
-      '不读取私人 LINE',
-    ],
     momentsLabel: '泰国车行展厅真实工作场景',
     moments: [
       {
@@ -258,19 +217,9 @@ export const homepageTrustCopy: Record<Locale, {
       manager: '门店经理在展厅办公桌前使用笔记本电脑',
       sales: '销售顾问手持手机站在展厅内',
     },
-    trustPillars: [
-      ['单店独立隔离', '每家门店独立工作区，客户数据 100% 归门店所有，随时一键导出全量 CSV。'],
-      ['不侵入私人聊天', '无需提供私人 LINE 账号或密码，支持手动粘贴消息或对接官方 LINE OA。'],
-      ['离职秒级交接', '销售离职可立即停用权限，名下跟进中的线索无损转派给团队其他人。'],
-    ],
-    endTrust: {
-      pricing: '透明定价 ฿1,490/月起',
-      migration: '24 小时免费迁移 Excel',
-      lineDemo: '加 LINE 约 15 分钟演示',
-    },
     advisor: {
-      title: 'MCar Lead 泰 / 中 / 英真人上手支持团队',
-      body: '真人一对一协助门店开通，预约 15 分钟演示，24 小时内免费帮您迁入 Excel 客户表。',
+      body: '泰 / 中 / 英真人团队 · 15 分钟一对一演示与免费迁移 Excel',
+      lineCta: '加 LINE 联系',
       alt: 'MCar Lead 客户上手顾问',
     },
   },

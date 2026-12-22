@@ -142,33 +142,11 @@
   text-wrap: pretty;
 }
 
-.tour-benefits {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 28px 36px;
-  margin-top: 40px;
-  padding-top: 32px;
-  border-top: 1px solid var(--apple-border);
-}
-.tour-benefits h3 {
-  font-size: 16px;
-  font-weight: 600;
-  line-height: 1.4;
-  color: var(--apple-ink);
-}
-.tour-benefits p {
-  margin-top: 8px;
-  font-size: 14px;
-  line-height: 1.7;
-  color: var(--apple-ink-secondary);
-}
-
 @media (max-width: 780px) {
   .sales-tour { scroll-margin-top: 112px; }
   .tour-frame { grid-template-columns: minmax(0, 1fr); }
   .tour-result { border-left: 0; border-top: 1px solid var(--apple-border); }
   .tour-arrow { top: 0; left: 50%; transform: translate(-50%, -50%) rotate(90deg); }
-  .tour-benefits { grid-template-columns: minmax(0, 1fr); gap: 22px; margin-top: 32px; padding-top: 24px; }
 }
 
 @media (max-width: 350px) {

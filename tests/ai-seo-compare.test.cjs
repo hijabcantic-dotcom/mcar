@@ -112,19 +112,17 @@ async function main() {
   });
 
   for (const lang of ['th', 'en', 'zh']) {
-    test(`homepage shows localized trust commitments and contact links (${lang})`, () => {
+    test(`homepage keeps clean copy with real showroom photos and human advisor bar (${lang})`, () => {
       const { default: Landing } = loadSource('app/landing.tsx');
       const { homepageTrustCopy } = loadSource('lib/site-copy.ts');
-      const { heroTrust, momentsLabel, moments, roleAlts, trustPillars, endTrust, advisor } = homepageTrustCopy[lang];
-      const query = lang === 'th' ? '' : `?lang=${lang}`;
+      const { momentsLabel, moments, roleAlts, advisor } = homepageTrustCopy[lang];
       const page = parse(renderScreen(Landing, { initialLang: lang, lineUrl: '', supportEmail: '' }));
 
-      const hero = page.querySelector('#product .site-cta-row + ul.site-hero-trust[role="list"]');
-      assert.ok(hero);
-      assert.ok(hero.nextElementSibling.classList.contains('site-hero-visual'));
-      const items = hero.querySelectorAll('li');
-      assert.equal(items.length, 4);
-      assert.deepEqual(items.map(item => item.textContent), heroTrust);
+      // Verify the 4 removed text-heavy blocks stay gone
+      assert.equal(page.querySelector('.site-hero-trust'), null);
+      assert.equal(page.querySelector('.tour-benefits'), null);
+      assert.equal(page.querySelector('.site-trust-strip'), null);
+      assert.equal(page.querySelector('.site-end-trust'), null);
 
       function checkPhoto(img, filename, alt) {
         assert.ok(img, filename);
@@ -152,28 +150,17 @@ async function main() {
       checkPhoto(rolePhotos[0], 'role-manager.jpg', roleAlts.manager);
       checkPhoto(rolePhotos[1], 'role-sales.jpg', roleAlts.sales);
 
-      const pillars = page.querySelectorAll('#team .site-language-feature + .site-trust-strip > div');
-      assert.equal(pillars.length, 3);
-      assert.deepEqual(pillars.map(column => [
-        column.querySelector('h3').textContent, column.querySelector('p').textContent,
-      ]), trustPillars);
-
-      const row = page.querySelector('.site-end .site-button[href^="/pilot"] + .site-end-trust');
-      assert.ok(row);
-      const card = row.nextElementSibling;
-      assert.ok(card.classList.contains('site-end-advisor'));
+      const card = page.querySelector('.site-end .site-button[href^="/pilot"] + .site-end-advisor');
+      assert.ok(card);
       checkPhoto(card.querySelector('img'), 'advisor-onboarding.jpg', advisor.alt);
-      assert.equal(card.querySelector('strong').textContent, advisor.title);
       assert.equal(card.querySelector('p').textContent, advisor.body);
+      const lineLink = card.querySelector('a.site-end-advisor-link');
+      assert.ok(lineLink);
+      assert.equal(lineLink.getAttribute('href'), 'https://line.me/ti/p/SaLf-kzz_r');
+      assert.equal(lineLink.getAttribute('target'), '_blank');
+      assert.equal(lineLink.getAttribute('rel'), 'noopener noreferrer');
+      assert.equal(lineLink.textContent, advisor.lineCta);
       assert.ok(card.nextElementSibling.classList.contains('inquiry-trigger'));
-      const links = row.querySelectorAll('a');
-      assert.deepEqual(links.map(link => [link.getAttribute('href'), link.textContent]), [
-        [`/pricing${query}`, endTrust.pricing],
-        [`/excel-migration${query}`, endTrust.migration],
-        ['https://line.me/ti/p/SaLf-kzz_r', endTrust.lineDemo],
-      ]);
-      assert.equal(links[2].getAttribute('target'), '_blank');
-      assert.equal(links[2].getAttribute('rel'), 'noopener noreferrer');
     });
   }
 
@@ -181,7 +168,7 @@ async function main() {
     const { default: Landing } = loadSource('app/landing.tsx');
     const lineUrl = 'https://lin.ee/test';
     const page = parse(renderScreen(Landing, { initialLang: 'th', lineUrl, supportEmail: '' }));
-    assert.equal(page.querySelector('.site-end-trust a[target="_blank"]').getAttribute('href'), lineUrl);
+    assert.equal(page.querySelector('.site-end-advisor a[target="_blank"]').getAttribute('href'), lineUrl);
   });
 
   test('trilingual competitor comparison dataset covers all 4 alternatives and sitemap/robots entries', async (t) => {

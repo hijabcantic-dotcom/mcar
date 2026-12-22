@@ -1,6 +1,7 @@
 const assertPromise = import('node:assert/strict');
 const testPromise = import('node:test');
 const { loadSource, renderScreen } = require('./render-screen.cjs');
+const { parse } = require('next/dist/compiled/node-html-parser');
 
 async function main() {
   const [{ default: assert }, { test }, fs, path, os, { default: ts }] = await Promise.all([
@@ -108,6 +109,79 @@ async function main() {
         }
       }
     }
+  });
+
+  for (const lang of ['th', 'en', 'zh']) {
+    test(`homepage shows localized trust commitments and contact links (${lang})`, () => {
+      const { default: Landing } = loadSource('app/landing.tsx');
+      const { homepageTrustCopy } = loadSource('lib/site-copy.ts');
+      const { heroTrust, momentsLabel, moments, roleAlts, trustPillars, endTrust, advisor } = homepageTrustCopy[lang];
+      const query = lang === 'th' ? '' : `?lang=${lang}`;
+      const page = parse(renderScreen(Landing, { initialLang: lang, lineUrl: '', supportEmail: '' }));
+
+      const hero = page.querySelector('#product .site-cta-row + ul.site-hero-trust[role="list"]');
+      assert.ok(hero);
+      assert.ok(hero.nextElementSibling.classList.contains('site-hero-visual'));
+      const items = hero.querySelectorAll('li');
+      assert.equal(items.length, 4);
+      assert.deepEqual(items.map(item => item.textContent), heroTrust);
+
+      function checkPhoto(img, filename, alt) {
+        assert.ok(img, filename);
+        assert.equal(img.getAttribute('src'), `/images/home/${filename}`);
+        assert.ok(fs.statSync(path.join(root, 'public/images/home', filename)).isFile(), filename);
+        assert.ok(alt.trim());
+        assert.equal(img.getAttribute('alt'), alt);
+        assert.equal(img.getAttribute('loading'), 'lazy');
+        assert.equal(img.getAttribute('decoding'), 'async');
+      }
+
+      const strip = page.querySelector('#workflow + section.site-moments');
+      assert.equal(strip.getAttribute('aria-label'), momentsLabel);
+      assert.equal(strip.nextElementSibling.getAttribute('id'), 'team');
+      const figures = strip.querySelectorAll('.site-moments-grid > figure.site-moment-card');
+      assert.equal(figures.length, 3);
+      const filenames = ['moment-line-intake.jpg', 'moment-test-drive.jpg', 'moment-key-handover.jpg'];
+      figures.forEach((figure, i) => {
+        checkPhoto(figure.querySelector('.site-moment-media > img'), filenames[i], moments[i].alt);
+        assert.equal(figure.querySelector('figcaption').textContent, moments[i].caption);
+      });
+
+      const rolePhotos = page.querySelectorAll('#team .site-role-card .site-role-media > img');
+      assert.equal(rolePhotos.length, 2);
+      checkPhoto(rolePhotos[0], 'role-manager.jpg', roleAlts.manager);
+      checkPhoto(rolePhotos[1], 'role-sales.jpg', roleAlts.sales);
+
+      const pillars = page.querySelectorAll('#team .site-language-feature + .site-trust-strip > div');
+      assert.equal(pillars.length, 3);
+      assert.deepEqual(pillars.map(column => [
+        column.querySelector('h3').textContent, column.querySelector('p').textContent,
+      ]), trustPillars);
+
+      const row = page.querySelector('.site-end .site-button[href^="/pilot"] + .site-end-trust');
+      assert.ok(row);
+      const card = row.nextElementSibling;
+      assert.ok(card.classList.contains('site-end-advisor'));
+      checkPhoto(card.querySelector('img'), 'advisor-onboarding.jpg', advisor.alt);
+      assert.equal(card.querySelector('strong').textContent, advisor.title);
+      assert.equal(card.querySelector('p').textContent, advisor.body);
+      assert.ok(card.nextElementSibling.classList.contains('inquiry-trigger'));
+      const links = row.querySelectorAll('a');
+      assert.deepEqual(links.map(link => [link.getAttribute('href'), link.textContent]), [
+        [`/pricing${query}`, endTrust.pricing],
+        [`/excel-migration${query}`, endTrust.migration],
+        ['https://line.me/ti/p/SaLf-kzz_r', endTrust.lineDemo],
+      ]);
+      assert.equal(links[2].getAttribute('target'), '_blank');
+      assert.equal(links[2].getAttribute('rel'), 'noopener noreferrer');
+    });
+  }
+
+  test('homepage LINE demo uses the configured contact URL', () => {
+    const { default: Landing } = loadSource('app/landing.tsx');
+    const lineUrl = 'https://lin.ee/test';
+    const page = parse(renderScreen(Landing, { initialLang: 'th', lineUrl, supportEmail: '' }));
+    assert.equal(page.querySelector('.site-end-trust a[target="_blank"]').getAttribute('href'), lineUrl);
   });
 
   test('trilingual competitor comparison dataset covers all 4 alternatives and sitemap/robots entries', async (t) => {

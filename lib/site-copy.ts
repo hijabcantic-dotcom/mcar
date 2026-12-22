@@ -1,3 +1,5 @@
+import type { Locale } from './types';
+
 export const siteCopy={
  zh:{navProduct:'产品介绍',navFlow:'工作流程',navAccess:'角色权限',login:'登录',register:'注册',console:'进入工作台',
   eyebrow:'MCar Lead · 泰国汽车经销商 CRM',
@@ -127,6 +129,153 @@ export const siteCopy={
   errors:{NETWORK:'เชื่อมต่อไม่สำเร็จ โปรดลองอีกครั้ง',BAD_INPUT:'โปรดตรวจสอบอีเมลหรือข้อมูลที่กรอก',AUTH_RATE_LIMIT:'ลองบ่อยเกินไป โปรดรอสักครู่',AUTH_CODE_INVALID:'รหัสไม่ถูกต้องหรือหมดอายุ โปรดขอรหัสใหม่',AUTH_MAIL_FAILED:'ส่งอีเมลไม่สำเร็จ โปรดลองภายหลัง',MAIL_NOT_CONFIGURED:'ยังไม่ได้ตั้งค่าอีเมล โปรดติดต่อผู้จัดการ',GOOGLE_NOT_CONFIGURED:'ยังไม่ได้ตั้งค่า Google โปรดใช้อีเมลแทน',GOOGLE_AUTH_FAILED:'เข้าสู่ระบบ Google ไม่สำเร็จ โปรดลองใหม่',GOOGLE_EMAIL_VERIFY:'โปรดยืนยันอีเมลนี้ด้วยรหัสทางอีเมล',SERVER_ERROR:'ไม่สามารถดำเนินการได้ โปรดลองภายหลัง'}}
 };
 export type SiteCopy=typeof siteCopy.en;
+
+export const homepageTrustCopy: Record<Locale, {
+  heroTrust: readonly string[];
+  momentsLabel: string;
+  moments: readonly { src: string; caption: string; alt: string }[];
+  roleAlts: { manager: string; sales: string };
+  trustPillars: readonly [string, string][];
+  endTrust: { pricing: string; migration: string; lineDemo: string };
+  advisor: { title: string; body: string; alt: string };
+}> = {
+  th: {
+    heroTrust: [
+      'ทดลองฟรี 30 วัน ไม่ต้องใช้บัตร',
+      'คืนเงินได้ภายใน 14 วัน (ชำระผ่าน Paddle)',
+      'ส่งออกข้อมูล CSV ได้ทุกเมื่อ',
+      'ไม่อ่านแชต LINE ส่วนตัว',
+    ],
+    momentsLabel: 'บรรยากาศการใช้งานจริงในโชว์รูมรถ',
+    moments: [
+      {
+        src: '/images/home/moment-line-intake.jpg',
+        caption: 'ตอบแชต LINE ข้างรถ แล้วบันทึกข้อมูลทันที',
+        alt: 'พนักงานขายใช้มือถือข้างรถสีขาวในโชว์รูม',
+      },
+      {
+        src: '/images/home/moment-test-drive.jpg',
+        caption: 'ต้อนรับลูกค้าทดลองขับ ไม่พลาดนัดหมาย',
+        alt: 'พนักงานขายพาลูกค้าสองคนเดินชมรถเอสยูวีสีเทา',
+      },
+      {
+        src: '/images/home/moment-key-handover.jpg',
+        caption: 'ติดตามครบตั้งแต่ทักครั้งแรกจนถึงวันส่งมอบ',
+        alt: 'พนักงานขายส่งกุญแจให้ลูกค้าข้างรถสีขาว',
+      },
+    ],
+    roleAlts: {
+      manager: 'ผู้จัดการใช้แล็ปท็อปที่โต๊ะในโชว์รูม',
+      sales: 'ที่ปรึกษาการขายถือมือถือในโชว์รูมรถ',
+    },
+    trustPillars: [
+      ['ข้อมูลแยกเฉพาะโชว์รูม', 'แต่ละร้านมีพื้นที่ทำงานแยกอิสระ ข้อมูลลูกค้าเป็นของโชว์รูม 100% และส่งออก CSV ได้ทุกเมื่อ'],
+      ['ไม่แตะแชต LINE ส่วนตัว', 'ไม่ต้องให้รหัส LINE ส่วนตัว รองรับทั้งการวางข้อความเองและเชื่อมต่อ LINE OA อย่างเป็นทางการ'],
+      ['ส่งต่องานทันทีเมื่อเซลส์ออก', 'ระงับสิทธิ์พนักงานที่ลาออกได้ทันที พร้อมโอนลีดที่กำลังติดตามให้คนอื่นในทีมต่อได้ไม่สะดุด'],
+    ],
+    endTrust: {
+      pricing: 'ราคาชัดเจน เริ่มต้น ฿1,490/เดือน',
+      migration: 'ย้ายไฟล์ Excel ฟรีใน 24 ชม.',
+      lineDemo: 'แอด LINE นัดดูเดโม 15 นาที',
+    },
+    advisor: {
+      title: 'ทีมดูแลเริ่มต้นใช้งาน MCar Lead (ไทย / จีน / อังกฤษ)',
+      body: 'ทีมงานตัวจริงช่วยตั้งค่าร้านให้ นัดดูเดโม 15 นาที และช่วยย้ายไฟล์ Excel ฟรีใน 24\u00A0ชม.',
+      alt: 'ที่ปรึกษาการเริ่มต้นใช้งาน MCar Lead',
+    },
+  },
+  en: {
+    heroTrust: [
+      '30-day free pilot, no card',
+      '14-day refund via Paddle',
+      'Export CSV anytime',
+      'Never reads personal LINE',
+    ],
+    momentsLabel: 'Real showroom moments in Thailand',
+    moments: [
+      {
+        src: '/images/home/moment-line-intake.jpg',
+        caption: 'Reply on LINE beside the car and log in seconds',
+        alt: 'Sales advisor using a phone beside a white car in the showroom',
+      },
+      {
+        src: '/images/home/moment-test-drive.jpg',
+        caption: 'Welcome test-drive visitors with zero missed bookings',
+        alt: 'Sales advisor showing a couple a grey SUV',
+      },
+      {
+        src: '/images/home/moment-key-handover.jpg',
+        caption: 'Track every buyer from first chat to key handover',
+        alt: 'Sales advisor handing a customer the keys beside a white car',
+      },
+    ],
+    roleAlts: {
+      manager: 'Manager using a laptop at a showroom desk',
+      sales: 'Sales advisor holding a phone in the showroom',
+    },
+    trustPillars: [
+      ['Isolated per showroom', 'Each dealership gets its own private workspace. You own 100% of your records and can export CSV anytime.'],
+      ['Zero access to personal LINE', 'Never asks for personal LINE logins. Paste inquiries manually or connect an official LINE OA webhook.'],
+      ['Instant staff handover', 'Disable access the moment a rep leaves and reassign active leads to another teammate without losing history.'],
+    ],
+    endTrust: {
+      pricing: 'Transparent pricing from ฿1,490/mo',
+      migration: 'Free 24-hour Excel migration',
+      lineDemo: 'Book a 15-min demo on LINE',
+    },
+    advisor: {
+      title: 'MCar Lead Human Onboarding Team (TH / EN / ZH)',
+      body: 'Real human setup support—book a 15-min walkthrough and let us migrate your Excel leads free in 24 hours.',
+      alt: 'MCar Lead onboarding advisor',
+    },
+  },
+  zh: {
+    heroTrust: [
+      '30 天免费试用免绑卡',
+      '14 天全额退款（Paddle 收单）',
+      '数据随时导出 CSV',
+      '不读取私人 LINE',
+    ],
+    momentsLabel: '泰国车行展厅真实工作场景',
+    moments: [
+      {
+        src: '/images/home/moment-line-intake.jpg',
+        caption: '车旁手机回复 LINE，顺手建档',
+        alt: '销售顾问在展厅白色轿车旁使用手机',
+      },
+      {
+        src: '/images/home/moment-test-drive.jpg',
+        caption: '展厅接待试驾，排期不错漏',
+        alt: '销售顾问陪同两位顾客参观灰色 SUV',
+      },
+      {
+        src: '/images/home/moment-key-handover.jpg',
+        caption: '从首次询价一路跟到顺利交车',
+        alt: '销售顾问在白色轿车旁把车钥匙交给顾客',
+      },
+    ],
+    roleAlts: {
+      manager: '门店经理在展厅办公桌前使用笔记本电脑',
+      sales: '销售顾问手持手机站在展厅内',
+    },
+    trustPillars: [
+      ['单店独立隔离', '每家门店独立工作区，客户数据 100% 归门店所有，随时一键导出全量 CSV。'],
+      ['不侵入私人聊天', '无需提供私人 LINE 账号或密码，支持手动粘贴消息或对接官方 LINE OA。'],
+      ['离职秒级交接', '销售离职可立即停用权限，名下跟进中的线索无损转派给团队其他人。'],
+    ],
+    endTrust: {
+      pricing: '透明定价 ฿1,490/月起',
+      migration: '24 小时免费迁移 Excel',
+      lineDemo: '加 LINE 约 15 分钟演示',
+    },
+    advisor: {
+      title: 'MCar Lead 泰 / 中 / 英真人上手支持团队',
+      body: '真人一对一协助门店开通，预约 15 分钟演示，24 小时内免费帮您迁入 Excel 客户表。',
+      alt: 'MCar Lead 客户上手顾问',
+    },
+  },
+};
+
 export const publicGrowthCopy = {
   th: {
     workflowDemo: 'เปิดเดโมแบบโต้ตอบฉบับเต็ม', pilotDemo: 'เปิดเดโมแบบโต้ตอบ (ไม่ต้องสมัคร)',

@@ -28,8 +28,8 @@
   --glass-surface-strong: rgba(255, 255, 255, 0.84);
   --glass-border: rgba(255, 255, 255, 0.82);
   --glass-blur: blur(22px) saturate(160%);
-  --glass-nav: rgba(255, 255, 255, 0.90);
-  --glass-nav-blur: blur(20px) saturate(180%);
+  --glass-nav: #ffffff;
+  --glass-nav-blur: none;
   --glass-ribbon: url('/images/visuals/glass-ribbon-bg.jpg');
   --site-ink: var(--apple-ink);
   --site-muted: var(--apple-ink-muted);

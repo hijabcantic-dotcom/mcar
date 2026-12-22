@@ -173,7 +173,7 @@
   line-height: 1.65;
 }
 
-.pricing-subscribe-button { display:flex; width:100%; min-height:48px; justify-content:center; align-items:center; margin-top:10px; padding:10px 16px; border:1px solid var(--apple-border-strong); border-radius:var(--r-control); background:var(--apple-bg); color:var(--pricing-link); font:inherit; font-size:15px; font-weight:500; cursor:pointer; transition:background-color 160ms ease, border-color 160ms ease; }
+.pricing-subscribe-button { display:flex; width:100%; min-height:48px; justify-content:center; align-items:center; margin-top:10px; padding:10px 16px; border:1px solid var(--apple-border-strong); border-radius:var(--r-pill); background:var(--apple-bg); color:var(--pricing-link); font:inherit; font-size:15px; font-weight:500; cursor:pointer; transition:background-color 160ms ease, border-color 160ms ease; }
 .pricing-subscribe-button:hover:not(:disabled) { background:var(--apple-surface-subtle); border-color:var(--pricing-link); }
 .pricing-subscribe-button:focus-visible,.pricing-checkout-modal button:focus-visible,.pricing-checkout-modal input:focus-visible { outline:2px solid var(--apple-blue); outline-offset:2px; }
 .pricing-checkout-backdrop { position:fixed; z-index:1000; inset:0; display:grid; place-items:center; padding:20px; background:rgba(15,23,42,.38); -webkit-backdrop-filter:blur(10px); backdrop-filter:blur(10px); }

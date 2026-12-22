@@ -461,7 +461,7 @@
 .recruit-form-group + .recruit-form-group > legend { float: left; }
 .recruit-form-group + .recruit-form-group > .recruit-fields { clear: both; }
 
-.recruit-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; gap: 15px; }
+.recruit-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: end; gap: 15px; }
 .recruit-field { display: grid; gap: 5px; min-width: 0; }
 .recruit-field > label,
 .recruit-choice > legend { color: var(--apple-ink); font-size: 14px; font-weight: 500; }

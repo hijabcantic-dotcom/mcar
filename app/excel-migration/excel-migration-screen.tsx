@@ -115,7 +115,6 @@ function MigrationForm({ lang, lineUrl }: { lang: Locale; lineUrl?: string }) {
               <label><input type="checkbox" name="privacy" value="true" required />{copy.consent}</label>
               <a href={lang === 'th' ? '/privacy' : '/privacy?lang=' + lang} target="_blank" rel="noopener noreferrer">{copy.privacy}</a>
             </div>
-            <div className="migration-promise"><ShieldCheck aria-hidden="true" /><p>{copy.promise}</p></div>
             {error && <p role="alert">{copy[error]}</p>}
             <button type="submit" className="site-button" disabled={sending}>
               {sending ? copy.sending : copy.cta}<ArrowRight size={18} aria-hidden="true" />
@@ -147,8 +146,8 @@ export default function ExcelMigrationScreen({ initialLang, lineUrl, supportEmai
           <p>{copy.intro}</p>
           <div className="migration-actions">
             <a className="site-button" href="#migration-form">{copy.cta}<ArrowDown size={18} aria-hidden="true" /></a>
-            <a className="site-button migration-download" href={templateUrl} download>
-              <Download size={18} aria-hidden="true" />{copy.download}
+            <a className="site-text-link migration-download-link" href={templateUrl} download>
+              <Download size={17} aria-hidden="true" />{copy.download}
             </a>
           </div>
         </section>
@@ -167,18 +166,21 @@ export default function ExcelMigrationScreen({ initialLang, lineUrl, supportEmai
               })}
             </ol>
           </section>
-          <section className="migration-scope">
-            <div>
-              <h2>{copy.scope}</h2>
-              <p>{copy.scopeNote}</p>
-              <ul>{copy.fields.map(field => <li key={field}>{field}</li>)}</ul>
+          <section className="migration-workspace">
+            <div className="migration-scope">
+              <div>
+                <h2>{copy.scope}</h2>
+                <p>{copy.scopeNote}</p>
+                <ul>{copy.fields.map(field => <li key={field}>{field}</li>)}</ul>
+              </div>
+              <div className="migration-template">
+                <p>{copy.template}</p>
+                <a href={templateUrl} download><Download size={17} aria-hidden="true" />{migrationTemplate}</a>
+              </div>
+              <div className="migration-promise"><ShieldCheck aria-hidden="true" /><p>{copy.promise}</p></div>
             </div>
-            <div>
-              <p>{copy.template}</p>
-              <a href={templateUrl} download><Download size={18} aria-hidden="true" />{migrationTemplate}</a>
-            </div>
+            <MigrationForm lang={lang} lineUrl={lineUrl} />
           </section>
-          <MigrationForm lang={lang} lineUrl={lineUrl} />
         </div>
       </main>
       <SiteFooter lang={lang} currentPath="/excel-migration" lineUrl={lineUrl} supportEmail={supportEmail} />

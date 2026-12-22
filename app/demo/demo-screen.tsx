@@ -1,6 +1,5 @@
 'use client';
 
-import SalesTour from '../sales-tour';
 import SiteFooter from '../site-footer';
 import { useEffect, useReducer, useRef, useState, type Dispatch } from 'react';
 import { ArrowLeft, ArrowRight, Check, ChevronRight, LayoutDashboard, X, RotateCcw, ShieldCheck, Smartphone } from 'lucide-react';
@@ -10,7 +9,6 @@ import {
   matchesDemoFilter, type DemoFilter, type DemoMetric,
 } from '../../lib/demo-ai';
 import { captureAttribution, trackEvent } from '../../lib/analytics';
-import ReferralCard from '../referral-card';
 import { demoAreaCopy, demoCopy, demoLeadName, demoSalespersonLabel } from '../../lib/demo-copy';
 import {
   DEMO_STORAGE_KEY, createDemoState, demoMonth, demoReducer, demoSalespeople,
@@ -46,9 +44,11 @@ function AddLead({ copy, send, onAdd }: { copy: Copy; send: Send; onAdd: () => v
         setModel('');
         setChat('');
       }}>
-        <label>{copy.name}<input value={name} onChange={(event) => setName(event.target.value)} maxLength={80} required={!parsed.name} /></label>
-        <label>{copy.model}<input value={model} onChange={(event) => setModel(event.target.value)} maxLength={80} required={!parsed.model} /></label>
-        <label>{copy.paste}<textarea rows={3} maxLength={1000} value={chat} onChange={(event) => setChat(event.target.value)} placeholder={copy.pasteHint} /></label>
+        <div className="demo-lead-fields">
+          <label>{copy.name}<input value={name} onChange={(event) => setName(event.target.value)} maxLength={80} required={!parsed.name} /></label>
+          <label>{copy.model}<input value={model} onChange={(event) => setModel(event.target.value)} maxLength={80} required={!parsed.model} /></label>
+        </div>
+        <label>{copy.paste}<textarea rows={2} maxLength={1000} value={chat} onChange={(event) => setChat(event.target.value)} placeholder={copy.pasteHint} /></label>
         <div className="demo-actions">
           {(parsed.name || parsed.model) && <button className="site-button site-button-secondary" type="button" onClick={() => {
             if (parsed.name) setName(parsed.name.slice(0, 80));
@@ -110,8 +110,9 @@ export default function DemoScreen({ initialLang, period }: { initialLang: Local
       <SiteHeader lang={lang} onChange={change} contentNav="demo" />
       <main className="demo-shell" id="demo-main">
         <header className="demo-intro">
-          <div><h1>{copy.title}</h1><p>{copy.intro}</p></div>
-          <button className="site-button site-button-secondary" type="button" onClick={() => {
+          <h1>{copy.title}</h1>
+          <p>{copy.intro}</p>
+          <button className="demo-reset" type="button" onClick={() => {
             send({ type: 'reset', period: demoMonth(new Date()) });
             setBriefOpen(false);
             setFormVersion((version) => version + 1);
@@ -129,15 +130,12 @@ export default function DemoScreen({ initialLang, period }: { initialLang: Local
         {manager
           ? <Manager key={formVersion} briefOpen={briefOpen} setBriefOpen={setBriefOpen} state={state} lang={lang} send={send} />
           : <Sales state={state} lang={lang} send={send} salesperson={salesperson} setSalesperson={setSalesperson} />}
-        <SalesTour lang={lang} placement="demo"/>
         <div className="demo-conversion">
           <a className="site-button" href={pilotUrl}>{copy.pilot}<ArrowRight size={18} aria-hidden="true" /></a>
-          <a className="site-text-link" href={`/?lang=${lang}`}>{copy.home}</a>
-          <QuickInquiryWidget lang={lang} />
         </div>
-        <ReferralCard key={"referral-" + formVersion} lang={lang} />
       </main>
       <SiteFooter lang={lang} currentPath="/demo" />
+      <QuickInquiryWidget lang={lang} />
     </div>
   );
 }
@@ -487,7 +485,7 @@ function Sales({ state, lang, send, salesperson, setSalesperson }: Workspace & {
       target?.scrollIntoView({ block: 'nearest' });
     });
   }
-  return <div className={'demo-stack demo-sales' + (current ? ' is-detail' : '')}>
+  return <div className="demo-stack demo-sales">
     <div className="demo-row">
       <label className="demo-sales-choice">{copy.salesperson}
         <select value={salesperson} onChange={event => {

@@ -185,6 +185,8 @@ Two scenarios deserve a direct answer, because no comparison guide covers them a
 
 If you run a small used-car showroom in Thailand and want to see whether a lead-first CRM changes your follow-up rate, MCar Lead offers a 30-day free pilot: no card, no auto-charge, no setup fee, and the first paid subscription is fully refundable within 14 days. Set it up for one showroom, import your open leads, and watch what happens to the ones that used to go quiet. Pricing is on the [pricing page](https://mechanichead.com/pricing); the pilot starts from the [pilot page](https://mechanichead.com/pilot).
 
+For a practical workflow covering customer ownership, handoffs and manager metrics, read the [customer database and sales management guide](/guides/customer-database-sales-management-used-car-thailand-en).
+
 ## Frequently asked questions
 
 **Do I have to pay extra for messaging — LINE Official Account or SMS?** Usually, yes, and it is separate from the CRM subscription. For LINE, Thai guides report Official Account pricing in 2026 as: free plan 300 messages a month, Basic ฿1,280 a month, Pro ฿1,780 a month before VAT, with extra messages about ฿0.06 each — check the current LINE OA plan before budgeting, as LINE has changed these tiers before. MCar Lead includes LINE follow-up templates in the subscription price; LINE's own Official Account message charges still apply. For a Thailand showroom, the combined cost is easy to work out: MCar Lead Starter ฿1,490 plus LINE OA Basic ฿1,280 is about ฿2,770 a month before VAT for a five-person lot, before any extra messages at about ฿0.06 each. Whatever tool you pick, ask for the per-message rate in writing at your actual volume.

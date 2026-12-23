@@ -218,15 +218,16 @@ const pillarEditions = [
     'line-crm-used-car-showroom-thailand',
     'how-to-calculate-used-car-installment-thailand',
     'crm-software-used-car-dealer-thailand',
+    'customer-database-sales-management-used-car-thailand',
   ].map((th) => ({ th, en: th + '-en', zh: th + '-zh' })),
 ];
 const structuredData = (html) => JSON.parse(html.match(/<script type="application\/ld\+json">(.*?)<\/script>/s)[1])['@graph'];
 
-test('all 19 long guides have localized previews and four symmetric edition groups', () => {
+test('all 22 long guides have localized previews and five symmetric edition groups', () => {
   const files = fs.readdirSync(path.join(root, 'content/guides')).filter((name) => name.endsWith('.md'));
-  assert.equal(longGuidesRegistry.length, 19);
+  assert.equal(longGuidesRegistry.length, 22);
   assert.deepEqual(longGuidesRegistry.map((item) => item.slug + '.md').sort(), files.sort());
-  assert.equal(longGuidesRegistry.filter((item) => item.editions).length, 12);
+  assert.equal(longGuidesRegistry.filter((item) => item.editions).length, 15);
   for (const editions of pillarEditions) {
     for (const [lang, slug] of Object.entries(editions)) {
       const item = getLongGuideMeta(slug);
@@ -246,8 +247,8 @@ test('all 19 long guides have localized previews and four symmetric edition grou
   }
 });
 
-test('all 19 long guides have FAQs and consistent table column counts', () => {
-  assert.equal(longGuidesRegistry.length, 19);
+test('all 22 long guides have FAQs and consistent table column counts', () => {
+  assert.equal(longGuidesRegistry.length, 22);
   for (const { slug, fallbackDescription, imageSlug } of longGuidesRegistry) {
     const guide = loadLongGuide(slug, fallbackDescription, imageSlug);
     assert.ok(guide.faqs.length > 0, `${slug} missing FAQs`);
@@ -284,14 +285,14 @@ test('mixed FAQ formats keep all answer paragraphs and stop at section boundarie
   assert.equal(guide.blocks.find(({ text }) => text === 'Sources').id, 'sources-4');
 });
 
-test('all seven translations parse the full FAQ and reuse existing cover and body images', () => {
+test('all nine translations parse the full FAQ and reuse existing cover and body images', () => {
   const translations = longGuidesRegistry.filter(({ slug }) => /-(en|zh)$/.test(slug));
-  assert.equal(translations.length, 7);
+  assert.equal(translations.length, 9);
   for (const item of translations) {
     const { slug, imageSlug, fallbackDescription } = item;
     const base = slug.replace(/-(en|zh)$/, '');
     assert.equal(imageSlug, base);
-    assert.equal(item.updatedAt, '2026-12-18');
+    assert.equal(item.updatedAt, base === 'customer-database-sales-management-used-car-thailand' ? '2026-12-23' : '2026-12-18');
     assert.equal(item.coverImage, getLongGuideMeta(base).coverImage);
     const guide = loadLongGuide(slug, fallbackDescription, imageSlug);
     assert.equal(guide.slug, slug);
@@ -310,7 +311,7 @@ test('all seven translations parse the full FAQ and reuse existing cover and bod
 
 test('localized hubs list native guides first and label only untranslated originals, in schema order', async () => {
   const { default: Page } = loadSource('app/guides/page.tsx');
-  for (const [lang, counts] of Object.entries({ th: [15, 2], en: [12, 5], zh: [10, 7] })) {
+  for (const [lang, counts] of Object.entries({ th: [16, 2], en: [13, 5], zh: [11, 7] })) {
     const page = await Page({ searchParams: Promise.resolve({ lang }) });
     const html = renderScreen(() => page);
     const [primary, other] = html.split('class="guides-section guides-other-lang"');

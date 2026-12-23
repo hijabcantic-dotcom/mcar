@@ -23,6 +23,7 @@ function pillar(
   cover: string,
   imageLocale: Locale = 'th',
   originals: Partial<Record<Locale, { updatedAt: string; cover?: string }>> = {},
+  defaultUpdatedAt = '2026-12-18',
 ): LongGuideMeta[] {
   return (['th', 'en', 'zh'] as const).map((lang) => {
     const slug = editions[lang];
@@ -33,7 +34,7 @@ function pillar(
       editions,
       slug,
       lang,
-      updatedAt: original?.updatedAt ?? '2026-12-18',
+      updatedAt: original?.updatedAt ?? defaultUpdatedAt,
       coverImage: `/images/guides/${imageSlug ?? slug}/${original?.cover ?? cover}`,
       imageSlug,
       fallbackDescription: card.cardSummary[lang],
@@ -264,6 +265,30 @@ export const longGuidesRegistry: readonly LongGuideMeta[] = [
       zh: '对照功能清单，看看哪些日常工作用客户管理系统就能完成，哪些还需要全套门店管理软件。',
     },
   },
+  ...pillar(
+    {
+      th: 'customer-database-sales-management-used-car-thailand',
+      en: 'customer-database-sales-management-used-car-thailand-en',
+      zh: 'customer-database-sales-management-used-car-thailand-zh',
+    },
+    {
+      tag: { th: 'ระบบเก็บข้อมูลลูกค้า', en: 'Customer database', zh: '客户数据管理' },
+      cardTitle: {
+        th: 'ระบบเก็บข้อมูลลูกค้าและโปรแกรมบริหารงานขาย สำหรับเต็นท์รถมือสอง (2569)',
+        en: 'Customer database and sales software for Thai used-car lots (2026)',
+        zh: '2026 年泰国二手车行客户数据与销售管理软件怎么选？',
+      },
+      cardSummary: {
+        th: 'กันเซลส์ลาออกเอาลูกค้าไปด้วย เทียบ MCar Lead, B CARHUB, BossCarSoft และ TENTCAR พร้อมเช็กลิสต์ส่งออกข้อมูลและ PDPA',
+        en: 'Keep buyer history when a salesperson leaves: compare MCar Lead, B CARHUB, BossCarSoft and TENTCAR with export and PDPA checklists.',
+        zh: '防销售离职带走客户：横向对比 MCar Lead、B CARHUB、BossCarSoft 和 TENTCAR，附数据导出与合规清单。',
+      },
+    },
+    'p01-hero-showroom.webp',
+    'th',
+    {},
+    '2026-12-23',
+  ),
 ];
 
 export function getLongGuideMeta(slug: string): LongGuideMeta | undefined {

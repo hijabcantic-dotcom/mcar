@@ -89,6 +89,7 @@ export default function PricingScreen({
                         <span>{formatThb(annual ? plan.annualPrice : plan.monthlyPrice)}</span>
                         {' '}{copy.perShowroom[billing]}
                       </p>
+                      <p className="pricing-tax-note">{copy.taxNote}</p>
                       {annual && (
                         <p className="pricing-savings">
                           {copy.monthlyEquivalent(formatThb(plan.annualMonthlyEquivalent))}

@@ -128,6 +128,13 @@
   font-size: 15px;
 }
 
+.pricing-plan-cost .pricing-tax-note {
+  margin-top: 6px;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--apple-ink-secondary);
+}
+
 .pricing-plan-cost .pricing-savings {
   margin-top: 8px;
   color: var(--apple-green);

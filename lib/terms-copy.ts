@@ -15,7 +15,7 @@ type TermsCopy = {
 export const termsCopy: Record<Locale, TermsCopy> = {
   th: {
     title: 'ข้อกำหนดการให้บริการของ MCar Lead',
-    updated: 'อัปเดต 12 ธันวาคม 2026',
+    updated: 'อัปเดต 23 ธันวาคม 2026',
     intro:
       'ข้อกำหนดฉบับนี้ใช้บังคับกับการเข้าใช้งานเว็บไซต์ mechanichead.com และการทดลองใช้หรือใช้งานระบบ MCar Lead โดยโชว์รูมรถยนต์ เต็นท์รถมือสอง ผู้จัดการ และพนักงานขาย หากมีข้อสงสัยโปรดติดต่อทีมงานที่ {supportEmail}',
     contact: 'ติดต่อทีมงาน MCar Lead',
@@ -33,7 +33,7 @@ export const termsCopy: Record<Locale, TermsCopy> = {
       ],
       [
         'แพ็กเกจสมาชิกแบบชำระเงิน การเรียกเก็บเงิน และการคืนเงิน',
-        `แพ็กเกจ Starter และ Pro คิดค่าบริการต่อโชว์รูมแบบรายเดือนหรือรายปีตามหน้าราคา โดยไม่มีค่าติดตั้ง ชำระค่าสมาชิกด้วยบัตรออนไลน์อย่างปลอดภัยผ่าน Paddle ซึ่งเป็นผู้ขายที่รับผิดชอบธุรกรรม (Merchant of Record) และออกใบแจ้งหนี้กับใบเสร็จอิเล็กทรอนิกส์ โชว์รูมขอคืนเงินเต็มจำนวนได้ภายใน ${REFUND_WINDOW_DAYS} วันปฏิทินนับจากการชำระครั้งแรกตามนโยบายการคืนเงิน และยกเลิกได้ทุกเมื่อก่อนวันต่ออายุเพื่อหยุดการเรียกเก็บครั้งถัดไป โดยยังใช้งานได้จนสิ้นสุดรอบที่ชำระแล้ว`,
+        `แพ็กเกจ Starter และ Pro คิดค่าบริการต่อโชว์รูมแบบรายเดือนหรือรายปีตามหน้าราคา โดยไม่มีค่าติดตั้ง ราคายังไม่รวมภาษีที่เกี่ยวข้อง (เช่น VAT 7% ในประเทศไทย) ซึ่ง Paddle จะคำนวณตามประเทศผู้ซื้อตอนชำระเงิน ชำระค่าสมาชิกด้วยบัตรออนไลน์อย่างปลอดภัยผ่าน Paddle ซึ่งเป็นผู้ขายที่รับผิดชอบธุรกรรม (Merchant of Record) และออกใบแจ้งหนี้กับใบเสร็จอิเล็กทรอนิกส์ โชว์รูมขอคืนเงินเต็มจำนวนได้ภายใน ${REFUND_WINDOW_DAYS} วันปฏิทินนับจากการชำระครั้งแรกตามนโยบายการคืนเงิน และยกเลิกได้ทุกเมื่อก่อนวันต่ออายุเพื่อหยุดการเรียกเก็บครั้งถัดไป โดยยังใช้งานได้จนสิ้นสุดรอบที่ชำระแล้ว`,
       ],
       [
         'บัญชีผู้ใช้และสิทธิ์การเข้าถึง',
@@ -63,7 +63,7 @@ export const termsCopy: Record<Locale, TermsCopy> = {
   },
   en: {
     title: 'MCar Lead Terms of Service',
-    updated: 'Updated 12 December 2026',
+    updated: 'Updated 23 December 2026',
     intro:
       'These terms govern access to mechanichead.com and use of MCar Lead by car dealerships, managers and invited sales staff. For questions about these terms, contact {supportEmail}.',
     contact: 'Contact MCar Lead',
@@ -81,7 +81,7 @@ export const termsCopy: Record<Locale, TermsCopy> = {
       ],
       [
         'Paid subscriptions, billing, and refunds',
-        `MCar Lead offers Starter and Pro subscriptions billed monthly or annually per showroom at the rates on the Pricing page. There is no setup fee. Paddle securely processes online card payments as Merchant of Record and issues electronic invoices and receipts. Showrooms may request a full refund within ${REFUND_WINDOW_DAYS} calendar days of the first paid charge under our Refund Policy. Cancel anytime before renewal to stop future charges and keep workspace access through the current paid period.`,
+        `MCar Lead offers Starter and Pro subscriptions billed monthly or annually per showroom at the rates on the Pricing page. There is no setup fee. Listed prices exclude applicable taxes (such as 7% VAT in Thailand), which Paddle calculates and adds at checkout based on the buyer’s country. Paddle securely processes online card payments as Merchant of Record and issues electronic invoices and receipts. Showrooms may request a full refund within ${REFUND_WINDOW_DAYS} calendar days of the first paid charge under our Refund Policy. Cancel anytime before renewal to stop future charges and keep workspace access through the current paid period.`,
       ],
       [
         'Accounts and workspace access',
@@ -111,7 +111,7 @@ export const termsCopy: Record<Locale, TermsCopy> = {
   },
   zh: {
     title: 'MCar Lead 服务条款',
-    updated: '更新于 2026 年 12 月 12 日',
+    updated: '更新于 2026 年 12 月 23 日',
     intro:
       '本条款适用于汽车经销商、门店经理及受邀销售人员访问 mechanichead.com 以及试用或使用 MCar Lead 服务。如对本条款有疑问，请联系 {supportEmail}。',
     contact: '联系 MCar Lead 团队',
@@ -129,7 +129,7 @@ export const termsCopy: Record<Locale, TermsCopy> = {
       ],
       [
         '付费订阅、账单与退款',
-        `MCar Lead 的 Starter 和 Pro 方案按门店月付或年付，价格见定价页，免开通费。Paddle 作为名义商户（Merchant of Record），安全处理在线银行卡付款，并提供电子发票和收据。首次扣款后 ${REFUND_WINDOW_DAYS} 个自然日内可按退款政策申请全额退款。在续费日前可随时取消订阅，取消后仍可使用工作区至当前已付费周期结束。`,
+        `MCar Lead 的 Starter 和 Pro 方案按门店月付或年付，价格见定价页，免开通费。页面标价不含适用税费（泰国为 7% VAT），结账时由 Paddle 按买家所在国家自动计算并外加。Paddle 作为名义商户（Merchant of Record），安全处理在线银行卡付款，并提供电子发票和收据。首次扣款后 ${REFUND_WINDOW_DAYS} 个自然日内可按退款政策申请全额退款。在续费日前可随时取消订阅，取消后仍可使用工作区至当前已付费周期结束。`,
       ],
       [
         '账号与权限管理',

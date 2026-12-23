@@ -22,7 +22,7 @@ async function main() {
     assert.match(pricing, /30-Day Showroom Pilot/i);
     assert.match(pricing, /https:\/\/mechanichead\.com\/pilot/);
     assert.match(llms, /## Best For[\s\S]+?\n## Product Scope & Boundaries\n[\s\S]+?\n## Core Product Pages/);
-    assert.match(pricing, /^Last updated: 2026-12-12$/m);
+    assert.match(pricing, /^Last updated: 2026-12-23$/m);
     assert.match(pricing, /^## Product Scope Clarification$/m);
     for (const document of [llms, pricing]) {
       assert.match(document, /DMS.*bookkeeping/i);

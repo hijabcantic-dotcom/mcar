@@ -1,6 +1,6 @@
 # MCar Lead Pricing
 
-Last updated: 2026-12-12
+Last updated: 2026-12-23
 Pricing page: https://mechanichead.com/pricing
 Refund Policy: https://mechanichead.com/refund
 Apply for pilot: https://mechanichead.com/pilot?lang=en
@@ -36,6 +36,8 @@ Apply for pilot: https://mechanichead.com/pilot?lang=en
 | Pro | ฿2,990/mo | ฿29,900/yr | Everything in Starter, unlimited salespeople, 120 AI generations/day (4x Starter; cached results do not count), automatic lead intake via LINE OA, priority onboarding, staff role setup, migration support, and multi-branch rollout consultation. |
 
 Annual plans are paid upfront for 12 months at the price of 10 months. Starter is equivalent to ฿1,242/mo and saves ฿2,980 per year. Pro is equivalent to ฿2,492/mo and saves ฿5,980 per year.
+
+All published prices exclude applicable taxes (such as 7% VAT in Thailand). Paddle calculates and adds applicable tax at checkout based on the buyer's country.
 
 ## Payments, refunds, and cancellation
 

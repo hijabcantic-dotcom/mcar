@@ -1,36 +1,46 @@
 'use client';
 
-import SiteFooter from '../site-footer';
 import { useEffect, useReducer, useRef, useState, type Dispatch } from 'react';
-import { ArrowLeft, ArrowRight, Check, ChevronRight, LayoutDashboard, RotateCcw, ShieldCheck, Smartphone, X } from 'lucide-react';
-import { aiCopy } from '../../lib/ai-copy';
 import {
-  buildDemoDailyBrief, buildDemoLeadSummary, buildDemoLineDrafts, computeDemoSalesRing, computeDemoTop3,
-  matchesDemoFilter, type DemoFilter, type DemoMetric,
-} from '../../lib/demo-ai';
+  ArrowLeft, ArrowRight, CalendarDays, Check, ChevronRight, Clock3,
+  ContactRound, LayoutDashboard, Plus, RotateCcw, ShieldCheck, Smartphone,
+  Sparkles, UsersRound, X,
+} from 'lucide-react';
+import Brand from '../brand';
+import SiteFooter from '../site-footer';
+import QuickInquiryWidget from '../quick-inquiry-widget';
+import { SiteHeader, useSiteLanguage } from '../site-shared';
+import { aiCopy } from '../../lib/ai-copy';
 import { captureAttribution, trackEvent } from '../../lib/analytics';
-import { demoAhaCopy, demoAreaCopy, demoCopy, demoLeadName, demoSalespersonLabel, type DemoAhaStep } from '../../lib/demo-copy';
+import {
+  buildDemoDailyBrief, buildDemoLeadSummary, buildDemoLineDrafts, computeDemoSalesRing,
+  computeDemoTop3, matchesDemoFilter, type DemoFilter, type DemoMetric,
+} from '../../lib/demo-ai';
+import {
+  demoAhaCopy, demoAreaCopy, demoCopy, demoGuidedCopy, demoLeadName, demoSalespersonLabel,
+  type DemoAhaStep,
+} from '../../lib/demo-copy';
 import {
   DEMO_STORAGE_KEY, createDemoState, demoMonth, demoReducer, demoSalespeople,
   managerDemoKpis, parseDemoChat, restoreDemoState, visibleDemoLeads,
-  type DemoState, type DemoLead, type DemoSalesperson,
+  type DemoLead, type DemoSalesperson, type DemoState,
 } from '../../lib/demo-state';
 import { advice, readChat } from '../../lib/sales-desk';
 import { deskCopy, sampleChat } from '../../lib/sales-desk-copy';
 import type { Locale } from '../../lib/types';
-import QuickInquiryWidget from '../quick-inquiry-widget';
-import { SiteHeader, useSiteLanguage } from '../site-shared';
 import '../public.css';
 import './demo.css';
 
-type Copy = typeof demoCopy[Locale];
 type Send = Dispatch<Parameters<typeof demoReducer>[1]>;
+type ManagerNav = 'overview' | 'leads' | 'drives';
+type SalesTab = 'todo' | 'active' | 'all';
+type GuideTarget = 'add' | 'extract' | 'save' | 'accept' | 'copy' | 'detail' | null;
+
 const people = Object.keys(demoSalespeople) as DemoSalesperson[];
 const milestones: DemoAhaStep[] = ['chat', 'sales', 'manager'];
 const salesTabs = [['todo', 'tabTodo'], ['active', 'tabActive'], ['all', 'tabAll']] as const;
-type SalesTab = typeof salesTabs[number][0];
 
-function interpolate(template: string, values: Record<string, string | number>) {
+function fill(template: string, values: Record<string, string | number>) {
   return template.replace(/\{(\w+)\}/g, (_, key: string) => String(values[key] ?? ''));
 }
 
@@ -38,87 +48,383 @@ function money(value: string) {
   return value ? '฿' + Number(value).toLocaleString('en-US') : '';
 }
 
-function AddLead({ copy, lang, send, onAdd, onChat, request }: {
-  copy: Copy; lang: Locale; send: Send; onAdd: () => void; onChat: () => void; request: number;
+function leadSource(lead: DemoLead, lang: Locale) {
+  const g = demoGuidedCopy[lang];
+  if (lead.notes.some(note => /LINE/i.test(note)) || lead.id === 'sample-3') {
+    return { kind: 'line', label: g.sourceLine };
+  }
+  if (lead.id === 'sample-2') return { kind: 'facebook', label: g.sourceFacebook };
+  if (lead.id === 'sample-4') return { kind: 'website', label: g.sourceWebsite };
+  if (lead.id === 'sample-1') return { kind: 'platform', label: g.sourcePlatform };
+  return { kind: 'line', label: g.sourceLine };
+}
+
+function leadIntent(lead: DemoLead) {
+  const latest = lead.notes.at(-1) ?? '';
+  if (!latest) return null;
+  const result = advice(readChat(latest).review.cues);
+  if (result.intent === 'high') return 'high' as const;
+  if (result.focus && result.intent !== 'hold') return 'warm' as const;
+  return null;
+}
+
+function Spot({ active, label }: { active: boolean; label: string }) {
+  if (!active) return null;
+  return <span className="demo-spot-tag" aria-hidden="true">{label}</span>;
+}
+
+function People({ lang }: { lang: Locale }) {
+  return people.map(id => <option value={id} key={id}>{demoSalespersonLabel(lang, id)}</option>);
+}
+
+function StagePill({ lead, lang }: { lead: DemoLead; lang: Locale }) {
+  const copy = demoCopy[lang];
+  const awaiting = lead.stage === 'assigned' && !lead.accepted;
+  const tone = lead.stage === 'delivered' ? 'green'
+    : awaiting || lead.stage === 'new' ? 'orange' : 'blue';
+  return <span className={`demo-pill is-${tone}`}>
+    {awaiting ? copy.awaitingAcceptance : copy.stages[lead.stage]}
+  </span>;
+}
+
+function DriveTime({ lead, lang }: { lead: DemoLead; lang: Locale }) {
+  if (!lead.testDrive) return null;
+  const [day, clock] = lead.testDrive.split('T');
+  const [year, month, date] = day.split('-');
+  const label = lang === 'zh' ? day
+    : lang === 'th' ? `${date}/${month}/${Number(year) + 543}`
+      : `${date} ${['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][Number(month) - 1]} ${year}`;
+  return <time className="demo-time" dateTime={lead.testDrive + '+07:00'}>{label} · {clock.slice(0, 5)}</time>;
+}
+
+function modelArea(lead: DemoLead, lang: Locale) {
+  return [lead.model, demoAreaCopy[lang][lead.area] ?? lead.area].filter(Boolean).join(' · ');
+}
+
+function CopyButton({ text, lang, coaching, spotlight, onCopied }: {
+  text: string; lang: Locale; coaching?: boolean; spotlight?: boolean; onCopied?: () => void;
 }) {
+  const [feedback, setFeedback] = useState('');
+  const copy = aiCopy[lang];
+  const g = demoGuidedCopy[lang];
+  useEffect(() => {
+    if (!feedback) return;
+    const timer = window.setTimeout(() => setFeedback(''), 2200);
+    return () => window.clearTimeout(timer);
+  }, [feedback]);
+  return (
+    <span className="demo-spot-wrap">
+      <button type="button" className={'demo-btn-soft demo-btn-sm' + (spotlight ? ' is-spotlight' : '')}
+        aria-live="polite" onClick={async () => {
+          try {
+            await navigator.clipboard.writeText(text);
+            setFeedback(coaching ? copy.coachingCopied : copy.copied);
+          } catch {
+            setFeedback(demoCopy[lang].copyFailed);
+          }
+          onCopied?.();
+        }}>{feedback || copy.copyBtn}</button>
+      <Spot active={Boolean(spotlight)} label={g.spotlightHere}/>
+    </span>
+  );
+}
+
+function HistoryTimeline({ lead, lang }: { lead: DemoLead; lang: Locale }) {
+  const copy = demoCopy[lang];
+  return (
+    <section className="demo-info-card">
+      <h3>{copy.history} ({lead.notes.length})</h3>
+      {lead.notes.length ? (
+        <ol className="demo-timeline">
+          {lead.notes.slice().reverse().map((note, index) => (
+            <li key={lead.notes.length - index} dir="auto" lang={/[ก-๛]/.test(note) ? 'th' : undefined}>
+              <span className="demo-timeline-dot" aria-hidden="true"/>
+              <p>{note}</p>
+            </li>
+          ))}
+        </ol>
+      ) : <p className="demo-muted">{copy.noNotes}</p>}
+    </section>
+  );
+}
+
+function CaptureModal({ lang, open, spotlight, onClose, onCreate, onExtracted, autoExtractSignal }: {
+  lang: Locale; open: boolean; spotlight: GuideTarget; onClose: () => void;
+  onCreate: (payload: { id: string; name: string; model: string; chat: string; owner: DemoSalesperson | '' }) => void;
+  onExtracted: () => void; autoExtractSignal: number;
+}) {
+  const copy = demoCopy[lang];
+  const aha = demoAhaCopy[lang];
+  const g = demoGuidedCopy[lang];
+  const desk = deskCopy[lang];
+  const ref = useRef<HTMLDialogElement>(null);
+  const [chat, setChat] = useState(sampleChat.th);
   const [name, setName] = useState('');
   const [model, setModel] = useState('');
-  const [chat, setChat] = useState('');
-  const section = useRef<HTMLElement>(null);
-  const textarea = useRef<HTMLTextAreaElement>(null);
+  const [owner, setOwner] = useState<DemoSalesperson | ''>('mali');
+  const [extracted, setExtracted] = useState(false);
+
   const parsed = parseDemoChat(chat);
   const { identity, review } = readChat(chat);
   const hint = advice(review.cues);
-  const aha = demoAhaCopy[lang];
-  const desk = deskCopy[lang];
-  const detectedName = parsed.name || identity.name;
-  const detectedModel = parsed.model || identity.model;
-  const canAdd = Boolean((name.trim() || parsed.name) && (model.trim() || parsed.model));
-  const chatLabel = chat.trim() && canAdd && !name.trim() && !model.trim() ? aha.addFromChat : copy.addButton;
+  const effectiveModel = model.trim() || parsed.model || identity.model;
+  const effectiveName = name.trim() || parsed.name || identity.name;
+  const canSubmit = Boolean(effectiveName && effectiveModel);
 
   useEffect(() => {
-    if (!request) return;
-    setChat(sampleChat.th);
-    requestAnimationFrame(() => {
-      section.current?.scrollIntoView({ block: 'center', behavior: 'smooth' });
-      textarea.current?.focus({ preventScroll: true });
-    });
-  }, [request]);
+    const dialog = ref.current;
+    if (!dialog) return;
+    if (open) {
+      setChat(sampleChat.th);
+      setName('');
+      setModel('');
+      setOwner('mali');
+      setExtracted(false);
+      if (!dialog.open) dialog.showModal();
+    } else if (dialog.open) {
+      dialog.close();
+    }
+  }, [open]);
 
-  function usePreset(value: string) {
-    setChat(value);
-    onChat();
-    requestAnimationFrame(() => textarea.current?.focus());
+  function runExtract(sourceText = chat) {
+    const p = parseDemoChat(sourceText);
+    const { identity: idInfo } = readChat(sourceText);
+    setName(prev => prev.trim() ? prev : (p.name || idInfo.name || g.modalDefaultCustomer).slice(0, 80));
+    setModel(prev => prev.trim() ? prev : (p.model || idInfo.model).slice(0, 80));
+    setExtracted(true);
+    onExtracted();
   }
 
+  useEffect(() => {
+    if (open && autoExtractSignal > 0 && !extracted) {
+      runExtract(chat);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [autoExtractSignal, open]);
+
   return (
-    <section className="demo-panel demo-extractor demo-stack" aria-labelledby="demo-add" ref={section}>
-      <div className="demo-row"><h2 id="demo-add">{copy.add}</h2><small>{aiCopy[lang].demoPreview}</small></div>
-      <div className="demo-preset-row" aria-label={aha.presetLabel}>
-        <span>{aha.presetLabel}</span>
-        <button type="button" onClick={() => usePreset(sampleChat.th)}>{aha.presetThai}</button>
-        <button type="button" onClick={() => usePreset(aha.presetNamedText)}>{aha.presetNamed}</button>
+    <dialog ref={ref} className="demo-modal" aria-labelledby="demo-modal-title"
+      onClose={event => { if (!event.currentTarget.open) onClose(); }}
+      onClick={event => { if (event.target === event.currentTarget) event.currentTarget.close(); }}>
+      <div className="demo-modal-head">
+        <h2 id="demo-modal-title">{g.addCustomer}</h2>
+        <button type="button" className="demo-icon-btn" aria-label={copy.close} onClick={() => ref.current?.close()}>
+          <X size={18}/>
+        </button>
       </div>
-      <form className="demo-form" onSubmit={(event) => {
+      <form className="demo-modal-body" onSubmit={event => {
         event.preventDefault();
-        send({ type: 'add', id: crypto.randomUUID(), name, model, chat });
-        onChat();
-        onAdd();
-        setName('');
-        setModel('');
-        setChat('');
+        if (!canSubmit) return;
+        onCreate({
+          id: crypto.randomUUID(),
+          name: effectiveName.slice(0, 80),
+          model: effectiveModel.slice(0, 80),
+          chat,
+          owner,
+        });
       }}>
-        <label>{copy.paste}<textarea ref={textarea} rows={4} maxLength={1000} value={chat}
-          onChange={(event) => setChat(event.target.value)} placeholder={copy.pasteHint}/></label>
-        {chat.trim() && <div className="demo-extract-preview" aria-live="polite">
-          <div className="demo-row">
-            <strong>{aha.extractTitle}</strong>
-            <span className="demo-intent" data-intent={hint.intent}>{desk.local} · {desk[hint.intent]}</span>
+        <div className="demo-desk-import">
+          <div className="demo-desk-import-head">
+            <span><Sparkles size={15} aria-hidden="true"/>AI · {desk.paste}</span>
+            <small>{aiCopy[lang].demoPreview}</small>
           </div>
-          <dl className="demo-extract-grid">
-            {detectedModel && <div><dt>{aha.detectedModel}</dt><dd>{detectedModel}</dd></div>}
-            {review.budget && <div><dt>{aha.budget}</dt><dd>{money(review.budget)}</dd></div>}
-            {review.monthly && <div><dt>{aha.monthly}</dt><dd>{money(review.monthly)}</dd></div>}
-            {detectedName && <div><dt>{aha.detectedName}</dt><dd>{detectedName}</dd></div>}
-          </dl>
-          {review.cues.length > 0 && <div className="demo-cues">
-            {review.cues.map(cue => <span key={cue}>{desk.cues[cue]}</span>)}
-          </div>}
-          {hint.focus && <p><b>{aha.nextStep}</b>{desk.action[hint.focus]}</p>}
-        </div>}
-        <div className="demo-lead-fields">
-          <label>{copy.name}<input value={name} onChange={(event) => setName(event.target.value)} maxLength={80} required={!parsed.name}/></label>
-          <label>{copy.model}<input value={model} onChange={(event) => setModel(event.target.value)} maxLength={80} required={!parsed.model}/></label>
+          <div className="demo-preset-chips">
+            <button type="button" onClick={() => { setChat(sampleChat.th); setName(''); setModel(''); setExtracted(false); }}>
+              {aha.presetThai}
+            </button>
+            <button type="button" onClick={() => { setChat(aha.presetNamedText); setName(''); setModel(''); setExtracted(false); }}>
+              {aha.presetNamed}
+            </button>
+          </div>
+          <label className="demo-field">
+            <span>{g.modalHint}</span>
+            <textarea rows={3} maxLength={1000} value={chat} lang={/[ก-๛]/.test(chat) ? 'th' : undefined}
+              onChange={event => { setChat(event.target.value); setExtracted(false); }}/>
+          </label>
+          <div className="demo-spot-wrap">
+            <button type="button" className={'demo-btn-soft' + (spotlight === 'extract' ? ' is-spotlight' : '')}
+              disabled={!chat.trim()} onClick={() => runExtract()}>
+              <Sparkles size={15} aria-hidden="true"/>{g.modalExtractBtn}
+            </button>
+            <Spot active={spotlight === 'extract'} label={g.spotlightHere}/>
+          </div>
+          {extracted && (
+            <div className="demo-extract-card" aria-live="polite">
+              <div className="demo-row-between">
+                <strong>{aha.extractTitle}</strong>
+                <span className={`demo-desk-tag is-${hint.intent}`}>{desk[hint.intent]}</span>
+              </div>
+              <dl>
+                {effectiveModel && <div><dt>{aha.detectedModel}</dt><dd>{effectiveModel}</dd></div>}
+                {review.budget && <div><dt>{aha.budget}</dt><dd>{money(review.budget)}</dd></div>}
+                {review.monthly && <div><dt>{aha.monthly}</dt><dd>{money(review.monthly)}</dd></div>}
+                {effectiveName && <div><dt>{aha.detectedName}</dt><dd>{effectiveName}</dd></div>}
+              </dl>
+              {hint.focus && <p className="demo-extract-next"><b>{aha.nextStep}</b>：{desk.action[hint.focus]}</p>}
+            </div>
+          )}
         </div>
-        <div className="demo-actions">
-          {(parsed.name || parsed.model) && <button className="site-button site-button-secondary" type="button" onClick={() => {
-            if (parsed.name) setName(parsed.name.slice(0, 80));
-            if (parsed.model) setModel(parsed.model.slice(0, 80));
-            onChat();
-          }}>{copy.importChat}</button>}
-          <button className="site-button" type="submit" disabled={!canAdd}>{chatLabel}</button>
+
+        <div className="demo-modal-grid">
+          <label className="demo-field">
+            <span>{copy.name}</span>
+            <input value={name} maxLength={80} placeholder={g.modalDefaultCustomer}
+              onChange={event => setName(event.target.value)} required={!parsed.name && !identity.name}/>
+          </label>
+          <label className="demo-field">
+            <span>{copy.model}</span>
+            <input value={model} maxLength={80} placeholder="BYD Dolphin"
+              onChange={event => setModel(event.target.value)} required={!parsed.model && !identity.model}/>
+          </label>
+        </div>
+
+        <label className="demo-field">
+          <span>{g.modalAssignTo}</span>
+          <select value={owner} onChange={event => setOwner(event.target.value as DemoSalesperson | '')}>
+            <option value="">{g.modalUnassigned}</option>
+            <People lang={lang}/>
+          </select>
+        </label>
+
+        <div className="demo-modal-foot">
+          <button type="button" className="demo-btn" onClick={() => ref.current?.close()}>{copy.close}</button>
+          <span className="demo-spot-wrap">
+            <button type="submit" disabled={!canSubmit}
+              className={'demo-btn-primary' + (spotlight === 'save' ? ' is-spotlight' : '')}>
+              {owner ? g.modalSubmitAssign : g.modalSubmitNew}
+              <ArrowRight size={16} aria-hidden="true"/>
+            </button>
+            <Spot active={spotlight === 'save'} label={g.spotlightHere}/>
+          </span>
         </div>
       </form>
+    </dialog>
+  );
+}
+
+function ManagerDrawer({ lead, lang, send, onPreviewSales, onClose }: {
+  lead: DemoLead; lang: Locale; send: Send; onPreviewSales: (owner: DemoSalesperson, id: string) => void; onClose: () => void;
+}) {
+  const ref = useRef<HTMLDialogElement>(null);
+  const copy = demoCopy[lang];
+  const ai = aiCopy[lang];
+  const g = demoGuidedCopy[lang];
+  const summary = lead.notes.length ? buildDemoLeadSummary(lead, lang) : null;
+
+  useEffect(() => {
+    const dialog = ref.current!;
+    dialog.showModal();
+    return () => dialog.close();
+  }, []);
+
+  return (
+    <dialog className="demo-drawer" aria-labelledby="demo-drawer-title" ref={ref}
+      onClose={event => { if (!event.currentTarget.open) onClose(); }}
+      onClick={event => { if (event.target === event.currentTarget) event.currentTarget.close(); }}>
+      <div className="demo-drawer-head">
+        <div>
+          <h2 id="demo-drawer-title">{demoLeadName(lang, lead)}</h2>
+          <span className="demo-muted demo-record-id">{modelArea(lead, lang)}</span>
+        </div>
+        <button type="button" className="demo-icon-btn" aria-label={copy.close} onClick={() => ref.current?.close()}>
+          <X size={19}/>
+        </button>
+      </div>
+      <div className="demo-drawer-body">
+        <div className="demo-row-between">
+          <StagePill lead={lead} lang={lang}/>
+          {lead.salesperson ? (
+            <div className="demo-drawer-owner">
+              <span>{demoSalespersonLabel(lang, lead.salesperson)}</span>
+              <button type="button" className="demo-btn-soft demo-btn-sm"
+                onClick={() => onPreviewSales(lead.salesperson!, lead.id)}>{g.previewAsSales}</button>
+            </div>
+          ) : (
+            <select className="demo-inline-select" value="" aria-label={copy.assign}
+              onChange={event => send({ type: 'assign', id: lead.id, salesperson: event.target.value as DemoSalesperson })}>
+              <option value="" disabled>{copy.selectSales}</option>
+              <People lang={lang}/>
+            </select>
+          )}
+        </div>
+
+        <section className="demo-ai-card" aria-label={ai.summaryTitle}>
+          <div className="demo-row-between">
+            <h3><Sparkles size={15} aria-hidden="true"/>{ai.summaryTitle}</h3>
+            <small>{ai.demoPreview}</small>
+          </div>
+          {!summary ? (
+            <p className="demo-muted">{ai.summaryEmpty}</p>
+          ) : (
+            <div className="demo-ai-summary" aria-live="polite">
+              <p>{summary.summary}</p>
+              <dl>
+                <dt>{ai.blockerLabel}</dt><dd>{summary.blocker}</dd>
+                <dt>{ai.actionLabel}</dt><dd>{summary.nextStep}</dd>
+              </dl>
+              <div className="demo-ai-surface">
+                <strong>{ai.coachingLabel}</strong>
+                <p lang="th">{summary.thaiCoachingTip}</p>
+                <CopyButton text={summary.thaiCoachingTip} lang={lang} coaching/>
+              </div>
+            </div>
+          )}
+          <small className="demo-muted">{ai.privacyHint}</small>
+        </section>
+
+        <HistoryTimeline lead={lead} lang={lang}/>
+      </div>
+    </dialog>
+  );
+}
+
+function DraftsCard({ lead, lang, spotlightCopy, onFill, onCopied }: {
+  lead: DemoLead; lang: Locale; spotlightCopy: boolean; onFill: (text: string) => void; onCopied: () => void;
+}) {
+  const ai = aiCopy[lang];
+  const [target, setTarget] = useState<Locale>('th');
+  const [particle, setParticle] = useState<'ครับ' | 'ค่ะ'>('ครับ');
+  const [variant, setVariant] = useState(0);
+  const drafts = buildDemoLineDrafts(lead, lang, target, particle, variant);
+  return (
+    <section className="demo-ai-card">
+      <div className="demo-row-between">
+        <h3><Sparkles size={15} aria-hidden="true"/>{ai.draftTitle}</h3>
+        <small>{ai.demoPreview}</small>
+      </div>
+      <div className="demo-draft-controls">
+        <label className="demo-field">
+          <span>{ai.replyLangLabel}</span>
+          <select value={target} onChange={event => setTarget(event.target.value as Locale)}>
+            {Object.entries(ai.targetLangs).map(([code, label]) => <option key={code} value={code}>{label}</option>)}
+          </select>
+        </label>
+        {target === 'th' && (
+          <div className="demo-field">
+            <span>{ai.particleLabel}</span>
+            <div className="demo-segment" role="group" aria-label={ai.particleLabel} lang="th">
+              {(['ครับ', 'ค่ะ'] as const).map(opt => (
+                <button key={opt} type="button" aria-pressed={particle === opt} onClick={() => setParticle(opt)}>{opt}</button>
+              ))}
+            </div>
+          </div>
+        )}
+      </div>
+      {drafts.map((text, index) => (
+        <article className="demo-ai-surface" key={text}>
+          <p lang={target}>{text}</p>
+          <div className="demo-row-start">
+            <CopyButton text={text} lang={lang} spotlight={spotlightCopy && index === 0} onCopied={onCopied}/>
+            <button type="button" className="demo-btn demo-btn-sm" disabled={!lead.accepted} onClick={() => onFill(text)}>
+              {ai.useAsFollow}
+            </button>
+          </div>
+        </article>
+      ))}
+      <button type="button" className="demo-btn demo-btn-sm" onClick={() => setVariant(value => value + 1)}>
+        {ai.draftRefresh}
+      </button>
+      {!lead.accepted && <small className="demo-muted">{ai.acceptToFillHint}</small>}
     </section>
   );
 }
@@ -127,21 +433,32 @@ export default function DemoScreen({ initialLang, period }: { initialLang: Local
   const { lang, change } = useSiteLanguage(initialLang, { syncMetadata: true });
   const copy = demoCopy[lang];
   const aha = demoAhaCopy[lang];
+  const g = demoGuidedCopy[lang];
+  const ai = aiCopy[lang];
+
   const [role, setRole] = useState<'manager' | 'sales'>('manager');
+  const [nav, setNav] = useState<ManagerNav>('overview');
+  const [filter, setFilter] = useState<DemoFilter>('total');
   const [salesperson, setSalesperson] = useState<DemoSalesperson>('mali');
-  const [briefOpen, setBriefOpen] = useState(true);
-  const [formVersion, setFormVersion] = useState(0);
-  const [completed, setCompleted] = useState<Set<DemoAhaStep>>(() => new Set());
-  const [chatRequest, setChatRequest] = useState(0);
-  const [salesRequest, setSalesRequest] = useState(0);
-  const [managerRequest, setManagerRequest] = useState(0);
+  const [salesTab, setSalesTab] = useState<SalesTab>('todo');
   const [salesLeadId, setSalesLeadId] = useState('');
-  const [managerLeadId, setManagerLeadId] = useState('');
+  const [drawerLeadId, setDrawerLeadId] = useState('');
+  const [modalOpen, setModalOpen] = useState(false);
+  const [modalExtracted, setModalExtracted] = useState(false);
+  const [autoExtractSignal, setAutoExtractSignal] = useState(0);
+  const [topMetric, setTopMetric] = useState<DemoMetric>('speed');
+  const [noteDraft, setNoteDraft] = useState('');
+  const [toast, setToast] = useState('');
+  const [freeMode, setFreeMode] = useState(false);
+  const [completed, setCompleted] = useState<Set<DemoAhaStep>>(() => new Set());
+  const [salesCopied, setSalesCopied] = useState(false);
   const [saved, send] = useReducer((state: DemoState | null, action: Parameters<Send>[0]) => {
     return demoReducer(state ?? createDemoState(period), action);
   }, null);
+
   const state = saved ?? createDemoState(period);
-  const manager = role === 'manager';
+  const noteInput = useRef<HTMLTextAreaElement>(null);
+  const toastTimer = useRef<number | null>(null);
   const viewed = useRef(false);
 
   useEffect(() => {
@@ -170,34 +487,192 @@ export default function DemoScreen({ initialLang, period }: { initialLang: Local
     }
   }, [saved]);
 
+  useEffect(() => () => { if (toastTimer.current) window.clearTimeout(toastTimer.current); }, []);
+
+  function notify(message: string) {
+    setToast(message);
+    if (toastTimer.current) window.clearTimeout(toastTimer.current);
+    toastTimer.current = window.setTimeout(() => setToast(''), 2800);
+  }
+
   function complete(step: DemoAhaStep) {
-    setCompleted(previous => previous.has(step) ? previous : new Set([...previous, step]));
+    setCompleted(prev => prev.has(step) ? prev : new Set([...prev, step]));
   }
 
-  function tryMilestone(step: DemoAhaStep) {
-    complete(step);
-    if (step === 'chat') {
-      setRole('manager');
-      setChatRequest(value => value + 1);
-      return;
-    }
-    if (step === 'sales') {
-      const pim = state.leads.find(lead => lead.id === 'sample-2' && lead.salesperson);
-      const owner = pim?.salesperson ?? salesperson;
-      const target = pim ?? visibleDemoLeads(state, owner)[0];
-      setSalesperson(owner);
-      setSalesLeadId(target?.id ?? '');
-      setSalesRequest(value => value + 1);
-      setRole('sales');
-      return;
-    }
-    setManagerLeadId(state.leads.find(lead => lead.id === 'sample-3')?.id ?? '');
-    setManagerRequest(value => value + 1);
-    setRole('manager');
-  }
+  const activeStep: DemoAhaStep | 'done' = !completed.has('chat') ? 'chat'
+    : !completed.has('sales') ? 'sales'
+      : !completed.has('manager') ? 'manager' : 'done';
+  const currentStepNumber = activeStep === 'chat' ? 1 : activeStep === 'sales' ? 2 : 3;
 
+  const salesLeads = visibleDemoLeads(state, salesperson);
+  const activeSalesLead = salesLeads.find(lead => lead.id === salesLeadId) ?? null;
+
+  const spotlight: GuideTarget = freeMode || activeStep === 'done' ? null
+    : activeStep === 'chat'
+      ? (!modalOpen ? 'add' : !modalExtracted ? 'extract' : 'save')
+      : activeStep === 'sales'
+        ? (activeSalesLead && !activeSalesLead.accepted ? 'accept' : activeSalesLead && !salesCopied ? 'copy' : null)
+        : (drawerLeadId ? null : 'detail');
+
+  const kpis = managerDemoKpis(state);
+  const tasks = buildDemoDailyBrief(state, lang);
+  const drives = state.leads.filter(lead => lead.stage === 'test_drive');
+  const managerVisible = state.leads.filter(lead => matchesDemoFilter(lead, filter));
+  const drawerLead = state.leads.find(lead => lead.id === drawerLeadId) ?? null;
+  const salesGroups = {
+    todo: salesLeads.filter(lead => !lead.accepted || lead.stage === 'assigned'),
+    active: salesLeads.filter(lead => lead.accepted && lead.stage !== 'delivered'),
+    all: salesLeads,
+  };
+  const ring = computeDemoSalesRing(salesLeads);
+  const hiddenCount = Math.max(0, state.leads.length - salesLeads.length);
   const completedCount = completed.size;
   const pilotUrl = '/pilot?utm_source=interactive_demo&utm_medium=sandbox&utm_campaign=plg&lang=' + lang;
+
+  function resetDemo() {
+    send({ type: 'reset', period: demoMonth(new Date()) });
+    setRole('manager');
+    setNav('overview');
+    setFilter('total');
+    setSalesperson('mali');
+    setSalesTab('todo');
+    setSalesLeadId('');
+    setDrawerLeadId('');
+    setModalOpen(false);
+    setModalExtracted(false);
+    setCompleted(new Set());
+    setFreeMode(false);
+    setSalesCopied(false);
+    setNoteDraft('');
+  }
+
+  function handleStepAction() {
+    if (activeStep === 'done') { resetDemo(); return; }
+    setFreeMode(false);
+    if (activeStep === 'chat') {
+      setRole('manager');
+      setNav('overview');
+      if (!modalOpen) {
+        setModalOpen(true);
+      } else if (!modalExtracted) {
+        setAutoExtractSignal(v => v + 1);
+      }
+      return;
+    }
+    if (activeStep === 'sales') {
+      setModalOpen(false);
+      setDrawerLeadId('');
+      setRole('sales');
+      const target = salesLeadId && salesLeads.some(l => l.id === salesLeadId)
+        ? salesLeadId
+        : salesLeads.find(l => !l.accepted)?.id ?? salesLeads[0]?.id ?? '';
+      setSalesLeadId(target);
+      return;
+    }
+    setModalOpen(false);
+    setRole('manager');
+    setNav('overview');
+    setFilter('total');
+    const sample3 = state.leads.find(lead => lead.id === 'sample-3') ?? state.leads.find(lead => lead.notes.length > 0);
+    if (sample3) {
+      setDrawerLeadId(sample3.id);
+      complete('manager');
+    }
+  }
+
+  function goToStep3() {
+    complete('sales');
+    setRole('manager');
+    setNav('overview');
+    setFilter('total');
+    setDrawerLeadId('');
+  }
+
+  function openManagerDrawer(lead: DemoLead) {
+    setDrawerLeadId(lead.id);
+    if (lead.notes.length) complete('manager');
+  }
+
+  function guideText() {
+    if (activeStep === 'chat') {
+      if (!modalOpen) return g.guideChat;
+      return modalExtracted ? g.guideChatSave : g.guideChatModal;
+    }
+    if (activeStep === 'sales') {
+      return activeSalesLead && !activeSalesLead.accepted ? g.guideSalesAccept : g.guideSalesDraft;
+    }
+    if (activeStep === 'manager') return g.guideManager;
+    return g.guideDone;
+  }
+
+  const pageHeading = nav === 'overview' ? g.navOverview : nav === 'leads' ? g.navLeads : g.drivesTitle;
+
+  const leadTable = (rows: DemoLead[]) => (
+    <div className="demo-lead-table-wrap">
+      <table className="demo-lead-table">
+        <thead>
+          <tr>
+            <th>{g.colCustomer}</th>
+            <th>{g.colModel}</th>
+            <th>{g.colStage}</th>
+            <th>{g.colOwner}</th>
+            <th>{g.colActions}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map(lead => {
+            const source = leadSource(lead, lang);
+            const intent = leadIntent(lead);
+            const displayName = demoLeadName(lang, lead);
+            const spotDetail = spotlight === 'detail' && lead.id === 'sample-3';
+            return (
+              <tr key={lead.id} onClick={event => {
+                if (event.target instanceof Element && event.target.closest('select, button')) return;
+                openManagerDrawer(lead);
+              }}>
+                <td data-label={g.colCustomer}>
+                  <button type="button" className="demo-customer-cell" onClick={() => openManagerDrawer(lead)}>
+                    <span className="demo-avatar" aria-hidden="true">{displayName.trim().charAt(0)}</span>
+                    <span>
+                      <b>{displayName}</b>
+                      {intent && <span className={`demo-desk-tag is-${intent}`}>{deskCopy[lang][intent]}</span>}
+                    </span>
+                  </button>
+                </td>
+                <td data-label={g.colModel}>
+                  <div className="demo-model-cell">{lead.model}</div>
+                  <span className={`demo-source is-${source.kind}`}><i aria-hidden="true"/>{source.label}</span>
+                </td>
+                <td data-label={g.colStage}>
+                  <StagePill lead={lead} lang={lang}/>
+                  <DriveTime lead={lead} lang={lang}/>
+                </td>
+                <td data-label={g.colOwner}>
+                  {lead.salesperson ? demoSalespersonLabel(lang, lead.salesperson) : (
+                    <select className="demo-inline-select" value="" aria-label={`${copy.assign} ${displayName}`}
+                      onChange={event => send({ type: 'assign', id: lead.id, salesperson: event.target.value as DemoSalesperson })}>
+                      <option value="" disabled>{g.noOwner}</option>
+                      <People lang={lang}/>
+                    </select>
+                  )}
+                </td>
+                <td data-label={g.colActions}>
+                  <span className="demo-spot-wrap">
+                    <button type="button" className={'demo-btn-text' + (spotDetail ? ' is-spotlight' : '')}
+                      onClick={() => openManagerDrawer(lead)}>
+                      {copy.details}
+                    </button>
+                    <Spot active={spotDetail} label={g.spotlightHere}/>
+                  </span>
+                </td>
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+      {!rows.length && <p className="demo-empty">{copy.empty}</p>}
+    </div>
+  );
 
   return (
     <div className="mcar-site demo-site" lang={lang}>
@@ -205,505 +680,391 @@ export default function DemoScreen({ initialLang, period }: { initialLang: Local
       <SiteHeader lang={lang} onChange={change} contentNav="demo"/>
       <main className="demo-shell" id="demo-main">
         <header className="demo-intro">
-          <h1>{copy.title}</h1>
-          <p>{copy.intro}</p>
-          <button className="demo-reset" type="button" onClick={() => {
-            send({ type: 'reset', period: demoMonth(new Date()) });
-            setCompleted(new Set());
-            setBriefOpen(true);
-            setFormVersion(version => version + 1);
-            setRole('manager');
-            setSalesperson('mali');
-            setChatRequest(0);
-            setSalesRequest(0);
-            setManagerRequest(0);
-            setSalesLeadId('');
-            setManagerLeadId('');
-          }}><RotateCcw size={16} aria-hidden="true"/>{copy.reset}</button>
+          <div>
+            <h1>{copy.title}</h1>
+            <p>{copy.intro}</p>
+          </div>
+          <button type="button" className="demo-reset" onClick={resetDemo}>
+            <RotateCcw size={15} aria-hidden="true"/>{copy.reset}
+          </button>
         </header>
 
-        <section className="demo-journey" aria-labelledby="demo-journey-title">
-          <div className="demo-role-control">
-            <div className="demo-switch" role="group" aria-label={copy.role}>
-              <button type="button" aria-pressed={manager} onClick={() => setRole('manager')}><LayoutDashboard size={17} aria-hidden="true"/>{copy.manager}</button>
-              <button type="button" aria-pressed={!manager} onClick={() => setRole('sales')}><Smartphone size={17} aria-hidden="true"/>{copy.sales}</button>
-            </div>
-            <p>{copy.sampleOnly}</p>
+        <section className="demo-guide-bar" aria-label={aha.journeyTitle}>
+          <div className="demo-guide-main">
+            <span className={'demo-guide-badge' + (activeStep === 'done' ? ' is-done' : '')}>
+              {activeStep === 'done' ? <><Check size={14} aria-hidden="true"/>{g.doneLabel}</> : fill(g.stepLabel, { step: currentStepNumber })}
+            </span>
+            <p>{guideText()}</p>
           </div>
-          <div className="demo-journey-steps">
-            <strong id="demo-journey-title">{aha.journeyTitle}</strong>
-            <div>
-              {milestones.map((step, index) => <button key={step} type="button" aria-pressed={completed.has(step)}
-                data-done={completed.has(step)} onClick={() => tryMilestone(step)}>
-                <span>{completed.has(step) ? <Check size={15} aria-hidden="true"/> : index + 1}</span>{aha.steps[step]}
-              </button>)}
-            </div>
+          <div className="demo-guide-actions">
+            {activeStep !== 'done' && (
+              <button type="button" className="demo-btn-text" onClick={() => setFreeMode(v => !v)}>
+                {freeMode ? g.guideResume : g.guideFree}
+              </button>
+            )}
+            <button type="button" className="demo-btn-soft demo-btn-sm" onClick={handleStepAction}>
+              {activeStep === 'done' ? g.guideRestart : g.guideAuto}
+            </button>
           </div>
         </section>
 
-        {manager ? <section className="demo-desktop-frame" aria-label={copy.manager}>
-          <header className="demo-window-bar">
-            <span className="demo-window-dots" aria-hidden="true"><i/><i/><i/></span>
-            <strong>{aha.windowTitle}</strong>
-            <span>{interpolate(aha.windowCount, { n: state.leads.length })}</span>
-          </header>
-          <div className="demo-desktop-surface">
-            <Manager key={formVersion} briefOpen={briefOpen} setBriefOpen={setBriefOpen} state={state} lang={lang} send={send}
-              chatRequest={chatRequest} managerLeadId={managerLeadId} managerRequest={managerRequest}
-              onChat={() => complete('chat')} onManager={() => complete('manager')}/>
-          </div>
-        </section> : <Sales key={formVersion} state={state} lang={lang} send={send} salesperson={salesperson}
-          setSalesperson={setSalesperson} selectedLeadId={salesLeadId} selectionRequest={salesRequest}
-          onAction={() => complete('sales')} onBackToManager={() => setRole('manager')}/>}
+        {role === 'manager' ? (
+          <section className="demo-crm-shell" aria-label={copy.manager}>
+            <aside className="demo-sidebar">
+              <div className="demo-sidebar-brand"><Brand/></div>
+              <nav className="demo-sidebar-nav" aria-label={g.navOverview}>
+                <button type="button" className={nav === 'overview' ? 'active' : ''} onClick={() => { setNav('overview'); setFilter('total'); }}>
+                  <LayoutDashboard size={17} aria-hidden="true"/><span>{g.navOverview}</span>
+                </button>
+                <button type="button" className={nav === 'leads' ? 'active' : ''} onClick={() => setNav('leads')}>
+                  <ContactRound size={17} aria-hidden="true"/><span>{g.navLeads}</span>
+                  <span className="demo-nav-count">{state.leads.length}</span>
+                </button>
+                <button type="button" className={nav === 'drives' ? 'active' : ''} onClick={() => setNav('drives')}>
+                  <CalendarDays size={17} aria-hidden="true"/><span>{g.navDrives}</span>
+                  {drives.length > 0 && <span className="demo-nav-count">{drives.length}</span>}
+                </button>
+              </nav>
+              <div className="demo-sidebar-profile">
+                <span className="demo-avatar is-manager" aria-hidden="true">M</span>
+                <div><b>MCar Motors</b><small>{g.navManagerRole}</small></div>
+              </div>
+            </aside>
+
+            <div className="demo-crm-workspace">
+              <header className="demo-crm-topbar">
+                <div className="demo-topbar-left">
+                  <Brand/>
+                  <b>{pageHeading}</b>
+                  <span className="demo-pill is-orange">{g.sampleBadge}</span>
+                </div>
+                <div className="demo-role-switch" role="group" aria-label={copy.role}>
+                  <button type="button" aria-pressed="true" onClick={() => setRole('manager')}>
+                    <LayoutDashboard size={15} aria-hidden="true"/><span>{copy.manager}</span>
+                  </button>
+                  <button type="button" aria-pressed="false" onClick={() => {
+                    setRole('sales');
+                    const first = salesLeads.find(l => !l.accepted) ?? salesLeads[0];
+                    if (first) setSalesLeadId(first.id);
+                  }}>
+                    <Smartphone size={15} aria-hidden="true"/><span>{copy.sales}</span>
+                  </button>
+                </div>
+              </header>
+
+              <div className="demo-crm-mobile-tabs">
+                <button type="button" className={nav === 'overview' ? 'active' : ''} onClick={() => setNav('overview')}>{g.navOverview}</button>
+                <button type="button" className={nav === 'leads' ? 'active' : ''} onClick={() => setNav('leads')}>{g.navLeads}</button>
+                <button type="button" className={nav === 'drives' ? 'active' : ''} onClick={() => setNav('drives')}>{g.navDrives}</button>
+              </div>
+
+              <div className="demo-crm-main">
+                <div className="demo-page-heading">
+                  <h2>{pageHeading}</h2>
+                  <span className="demo-spot-wrap">
+                    <button type="button" className={'demo-btn-primary' + (spotlight === 'add' ? ' is-spotlight' : '')}
+                      onClick={() => { setModalExtracted(false); setModalOpen(true); }}>
+                      <Plus size={16} aria-hidden="true"/>{g.addCustomer}
+                    </button>
+                    <Spot active={spotlight === 'add'} label={g.spotlightHere}/>
+                  </span>
+                </div>
+
+                <div className="demo-stats" role="group" aria-label={copy.leads}>
+                  {([
+                    ['total', kpis.total, ContactRound, false],
+                    ['unassigned', kpis.unassigned, UsersRound, kpis.unassigned > 0],
+                    ['booked', kpis.booked, CalendarDays, false],
+                    ['delivered', kpis.delivered, Clock3, false],
+                  ] as const).map(([key, value, Icon, warn]) => (
+                    <button key={key} type="button"
+                      className={'demo-stat' + (warn ? ' is-warn' : '') + (filter === key && nav !== 'drives' ? ' is-active' : '')}
+                      onClick={() => { setFilter(filter === key ? 'total' : key); setNav('overview'); }}>
+                      <div className="demo-stat-top">
+                        <span>{copy[key]}</span>
+                        <span className="demo-stat-icon" aria-hidden="true"><Icon size={15}/></span>
+                      </div>
+                      <strong>{value}</strong>
+                    </button>
+                  ))}
+                </div>
+
+                {nav === 'drives' ? (
+                  <section className="demo-card demo-drives-view">
+                    <div className="demo-card-head"><h3>{g.drivesTitle} · {drives.length}</h3></div>
+                    {drives.length ? (
+                      <div className="demo-drive-grid">
+                        {drives.map(lead => (
+                          <article key={lead.id} className="demo-drive-card">
+                            <div className="demo-row-between">
+                              <DriveTime lead={lead} lang={lang}/>
+                              <StagePill lead={lead} lang={lang}/>
+                            </div>
+                            <h3>{demoLeadName(lang, lead)}</h3>
+                            <p>{modelArea(lead, lang)}</p>
+                            <button type="button" className="demo-btn-text" onClick={() => openManagerDrawer(lead)}>
+                              {copy.details}<ChevronRight size={15}/>
+                            </button>
+                          </article>
+                        ))}
+                      </div>
+                    ) : <p className="demo-empty">{g.drivesEmpty}</p>}
+                  </section>
+                ) : (
+                  <div className="demo-grid-main">
+                    <section className="demo-card">
+                      <div className="demo-card-head">
+                        <h3>{copy.leads}{filter !== 'total' && <small> · {copy.tasks[filter]} ({managerVisible.length})</small>}</h3>
+                        {filter !== 'total'
+                          ? <button type="button" className="demo-btn-text" onClick={() => setFilter('total')}>{copy.tabAll}</button>
+                          : <button type="button" className="demo-btn-text" onClick={() => setNav('leads')}>{g.viewAll}<ArrowRight size={14}/></button>}
+                      </div>
+                      {leadTable(managerVisible)}
+                    </section>
+
+                    <div className="demo-side-stack">
+                      <section className="demo-ai-card">
+                        <div className="demo-row-between">
+                          <h3><Sparkles size={15} aria-hidden="true"/>{ai.briefTitle}</h3>
+                          <small>{ai.demoPreview}</small>
+                        </div>
+                        <div className="demo-tasks" aria-live="polite">
+                          {tasks.map(({ filter: key, priority, count, label }) => (
+                            <button type="button" key={key} aria-pressed={filter === key}
+                              onClick={() => { setFilter(key); setNav('overview'); }}>
+                              <small>{priority}</small><span>{label}</span><strong>{count}</strong>
+                            </button>
+                          ))}
+                        </div>
+                      </section>
+
+                      <section className="demo-card demo-top3-card">
+                        <div className="demo-card-head"><h3>{copy.top}</h3></div>
+                        <div className="demo-top3-body">
+                          <div className="demo-segment" role="group" aria-label={copy.top}>
+                            {(['speed', 'drives', 'deals'] as const).map(metric => (
+                              <button key={metric} type="button" aria-pressed={topMetric === metric} onClick={() => setTopMetric(metric)}>
+                                {copy[metric]}
+                              </button>
+                            ))}
+                          </div>
+                          <ol className="demo-ranks">
+                            {computeDemoTop3(state, topMetric).map(({ salesperson: rep, value }, index) => (
+                              <li key={rep}>
+                                <span className={`demo-rank rank-${index + 1}`}>{index + 1}</span>
+                                <b>{demoSalespersonLabel(lang, rep)}</b>
+                                <strong>{value}{topMetric === 'speed' ? ' ' + copy.minute : ''}</strong>
+                              </li>
+                            ))}
+                          </ol>
+                        </div>
+                      </section>
+                    </div>
+                  </div>
+                )}
+              </div>
+            </div>
+          </section>
+        ) : (
+          <section className="demo-sales-stage" aria-label={copy.sales}>
+            <div className="demo-phone-shell">
+              <header className="demo-phone-top">
+                <Brand/>
+                <div className="demo-phone-top-right">
+                  <select className="demo-inline-select" value={salesperson} aria-label={copy.salesperson}
+                    onChange={event => {
+                      setSalesperson(event.target.value as DemoSalesperson);
+                      setSalesLeadId('');
+                      setSalesTab('todo');
+                    }}>
+                    <People lang={lang}/>
+                  </select>
+                  <button type="button" className="demo-btn-text" onClick={() => setRole('manager')}>{aha.backToManager}</button>
+                </div>
+              </header>
+
+              <div className="demo-isolation-bar" role="status">
+                <ShieldCheck size={15} aria-hidden="true"/>
+                <span>{fill(g.isolationStrip, {
+                  rep: demoSalespersonLabel(lang, salesperson),
+                  shown: salesLeads.length,
+                  total: state.leads.length,
+                  hidden: hiddenCount,
+                })}</span>
+              </div>
+
+              <div className="demo-phone-body">
+                {activeSalesLead ? (
+                  <div className="demo-phone-detail">
+                    <div className="demo-phone-detail-head">
+                      <button type="button" className="demo-btn-text" onClick={() => setSalesLeadId('')}>
+                        <ArrowLeft size={16}/>{copy.back}
+                      </button>
+                      <StagePill lead={activeSalesLead} lang={lang}/>
+                    </div>
+                    <div className="demo-phone-detail-title">
+                      <h2>{demoLeadName(lang, activeSalesLead)}</h2>
+                      <p>{modelArea(activeSalesLead, lang)}</p>
+                    </div>
+
+                    <section className="demo-sales-action-card">
+                      {!activeSalesLead.accepted ? (
+                        <span className="demo-spot-wrap is-full">
+                          <button type="button"
+                            className={'demo-btn-primary is-full' + (spotlight === 'accept' ? ' is-spotlight' : '')}
+                            onClick={() => {
+                              send({ type: 'accept', id: activeSalesLead.id, salesperson });
+                              notify(g.toastAccepted);
+                            }}>
+                            <Check size={16} aria-hidden="true"/>{copy.accept}
+                          </button>
+                          <Spot active={spotlight === 'accept'} label={g.spotlightHere}/>
+                        </span>
+                      ) : (
+                        <>
+                          {activeSalesLead.stage === 'assigned' && (
+                            <button type="button" className="demo-btn-primary is-full"
+                              onClick={() => send({ type: 'advance', id: activeSalesLead.id, salesperson })}>
+                              {copy.contacted}
+                            </button>
+                          )}
+                          <form className="demo-note-form" onSubmit={event => {
+                            event.preventDefault();
+                            if (!noteDraft.trim()) return;
+                            send({ type: 'note', id: activeSalesLead.id, salesperson, note: noteDraft });
+                            setNoteDraft('');
+                            complete('sales');
+                            notify(g.toastNoteSaved);
+                          }}>
+                            <textarea ref={noteInput} rows={2} maxLength={1000} value={noteDraft}
+                              placeholder={copy.note} onChange={event => setNoteDraft(event.target.value)}/>
+                            <button type="submit" className="demo-btn-soft" disabled={!noteDraft.trim()}>{copy.saveNote}</button>
+                          </form>
+                        </>
+                      )}
+                      {activeSalesLead.accepted && (
+                        <button type="button" className="demo-btn-step3" onClick={goToStep3}>
+                          {g.goStep3}<ArrowRight size={16} aria-hidden="true"/>
+                        </button>
+                      )}
+                    </section>
+
+                    <DraftsCard lead={activeSalesLead} lang={lang} spotlightCopy={spotlight === 'copy'}
+                      onCopied={() => { setSalesCopied(true); complete('sales'); }}
+                      onFill={text => { setNoteDraft(text); noteInput.current?.focus(); }}/>
+
+                    <HistoryTimeline lead={activeSalesLead} lang={lang}/>
+                  </div>
+                ) : (
+                  <>
+                    <div className="demo-ring-banner">
+                      <span className="demo-ring-dial" data-clear={!ring.remaining}>
+                        <svg width="42" height="42" viewBox="0 0 44 44" fill="none" strokeWidth="4.5" aria-hidden="true">
+                          <circle cx="22" cy="22" r="18" stroke="rgba(15,23,42,0.08)"/>
+                          <circle cx="22" cy="22" r="18" stroke="currentColor" pathLength="100"
+                            strokeDasharray="100" strokeDashoffset={100 - ring.percent}
+                            transform="rotate(-90 22 22)" strokeLinecap="round"/>
+                        </svg>
+                        <span>{ring.remaining ? `${ring.percent}%` : <Check size={16}/>}</span>
+                      </span>
+                      <div>
+                        <small>{demoSalespersonLabel(lang, salesperson)}</small>
+                        <strong>{ring.remaining ? `${copy.ring} · ${copy.remaining.replace('{n}', String(ring.remaining))}` : copy.cleared}</strong>
+                      </div>
+                    </div>
+
+                    <div className="demo-phone-tabs" role="group" aria-label={copy.myLeads}>
+                      {salesTabs.map(([key, label]) => (
+                        <button key={key} type="button" className={salesTab === key ? 'active' : ''}
+                          aria-pressed={salesTab === key} onClick={() => setSalesTab(key)}>
+                          {copy[label]}<span>{salesGroups[key].length}</span>
+                        </button>
+                      ))}
+                    </div>
+
+                    <div className="demo-phone-list">
+                      {salesGroups[salesTab].map(lead => (
+                        <button key={lead.id} type="button" className="demo-phone-lead"
+                          onClick={() => setSalesLeadId(lead.id)}>
+                          <div className="demo-row-between">
+                            <strong>{demoLeadName(lang, lead)}</strong>
+                            <StagePill lead={lead} lang={lang}/>
+                          </div>
+                          <span>{modelArea(lead, lang)}</span>
+                          <div className="demo-row-between demo-phone-lead-foot">
+                            <small>{lead.stage === 'test_drive' ? <DriveTime lead={lead} lang={lang}/> : !lead.accepted ? copy.accept : copy.details}</small>
+                            <ChevronRight size={15}/>
+                          </div>
+                        </button>
+                      ))}
+                      {!salesGroups[salesTab].length && <p className="demo-empty">{salesTab === 'todo' ? copy.cleared : copy.empty}</p>}
+                    </div>
+                  </>
+                )}
+              </div>
+            </div>
+          </section>
+        )}
 
         <section className="demo-aha-cta" data-active={completedCount > 0}>
           <div>
-            {completedCount > 0 && <div className="demo-cta-progress"><Check size={15} aria-hidden="true"/>
-              {interpolate(aha.ctaProgress, { done: completedCount })}
-              <span>{milestones.filter(step => completed.has(step)).map(step => aha.steps[step]).join(' · ')}</span>
-            </div>}
+            {completedCount > 0 && (
+              <div className="demo-cta-progress">
+                <Check size={14} aria-hidden="true"/>
+                {fill(aha.ctaProgress, { done: completedCount })}
+                <span>{milestones.filter(step => completed.has(step)).map(step => aha.steps[step]).join(' · ')}</span>
+              </div>
+            )}
             <h2>{completedCount ? aha.ctaAhaTitle : aha.ctaIdleTitle}</h2>
             <p>{completedCount ? aha.ctaAhaBody : aha.ctaIdleBody}</p>
           </div>
           <div className="demo-cta-actions">
-            <a className="site-button" href={pilotUrl} onClick={() => trackEvent('demo_pilot_click', { lang, milestones: completedCount })}>
+            <a className="site-button" href={pilotUrl}
+              onClick={() => trackEvent('demo_pilot_click', { lang, milestones: completedCount })}>
               {copy.pilot}<ArrowRight size={18} aria-hidden="true"/>
             </a>
-            <a className="site-text-link" href={`/pricing?lang=${lang}`}>{aha.viewPricing}<ChevronRight size={17} aria-hidden="true"/></a>
+            <a className="site-text-link" href={`/pricing?lang=${lang}`}>
+              {aha.viewPricing}<ChevronRight size={16} aria-hidden="true"/>
+            </a>
           </div>
         </section>
       </main>
+
+      <CaptureModal lang={lang} open={modalOpen} spotlight={spotlight} autoExtractSignal={autoExtractSignal}
+        onClose={() => setModalOpen(false)}
+        onExtracted={() => setModalExtracted(true)}
+        onCreate={({ id, name, model, chat, owner }) => {
+          send({ type: 'add', id, name, model, chat });
+          if (owner) send({ type: 'assign', id, salesperson: owner });
+          setModalOpen(false);
+          setModalExtracted(false);
+          complete('chat');
+          const assignedRep = owner || 'mali';
+          if (owner) {
+            notify(fill(g.toastAdded, { rep: demoSalespersonLabel(lang, owner) }));
+            if (!freeMode) {
+              setSalesperson(assignedRep);
+              setSalesTab('todo');
+              setSalesLeadId(id);
+              setRole('sales');
+            }
+          }
+        }}/>
+
+      {drawerLead && (
+        <ManagerDrawer key={drawerLead.id} lead={drawerLead} lang={lang} send={send}
+          onClose={() => setDrawerLeadId('')}
+          onPreviewSales={(owner, id) => {
+            setDrawerLeadId('');
+            setSalesperson(owner);
+            setSalesLeadId(id);
+            setRole('sales');
+          }}/>
+      )}
+
+      {toast && <div className="demo-toast" role="status" aria-live="polite">{toast}</div>}
       <SiteFooter lang={lang} currentPath="/demo"/>
       <QuickInquiryWidget lang={lang}/>
     </div>
   );
-}
-
-type Workspace = { state: DemoState; lang: Locale; send: Send };
-type LeadProps = { lead: DemoLead; lang: Locale };
-
-function People({ lang }: { lang: Locale }) {
-  return people.map(id => <option value={id} key={id}>{demoSalespersonLabel(lang, id)}</option>);
-}
-
-function Stage({ lead, lang }: LeadProps) {
-  const copy = demoCopy[lang];
-  const awaiting = lead.stage === 'assigned' && !lead.accepted;
-  return <span className="demo-stage" data-stage={awaiting ? 'awaiting' : lead.stage}>
-    {awaiting ? copy.awaitingAcceptance : copy.stages[lead.stage]}
-  </span>;
-}
-
-function DriveTime({ lead, lang }: LeadProps) {
-  if (!lead.testDrive) return null;
-  const time = lead.testDrive + '+07:00';
-  const [day, clock] = lead.testDrive.split('T');
-  const [year, month, date] = day.split('-');
-  const label = lang === 'zh' ? day : lang === 'th' ? date + '/' + month + '/' + (Number(year) + 543)
-    : date + ' ' + ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][Number(month) - 1] + ' ' + year;
-  return <time className="demo-stage" dateTime={time}>{label} · {clock.slice(0, 5)}</time>;
-}
-
-function modelArea({ lead, lang }: LeadProps) {
-  return [lead.model, demoAreaCopy[lang][lead.area] ?? lead.area].filter(Boolean).join(' · ');
-}
-
-function Owner({ lead, lang, send, detail }: LeadProps & { send: Send; detail?: boolean }) {
-  const copy = demoCopy[lang];
-  if (lead.salesperson) return <span>{demoSalespersonLabel(lang, lead.salesperson)}
-    {detail && ' · ' + (lead.accepted ? copy.ownerAccepted : copy.awaitingAcceptance)}
-  </span>;
-  return <label className="demo-assign">{copy.assign}
-    <select value="" onChange={event => send({ type: 'assign', id: lead.id, salesperson: event.target.value as DemoSalesperson })}>
-      <option value="" disabled>{copy.selectSales}</option><People lang={lang}/>
-    </select>
-  </label>;
-}
-
-function History({ lead, lang }: LeadProps) {
-  const copy = demoCopy[lang];
-  return <section className="demo-panel">
-    <h3>{copy.history} ({lead.notes.length})</h3>
-    {lead.notes.length ? <ol className="demo-history">
-      {lead.notes.slice().reverse().map((note, index) => <li key={lead.notes.length - index} dir="auto"
-        lang={/[ก-๛]/.test(note) ? 'th' : undefined}>{note}</li>)}
-    </ol> : <p>{copy.noNotes}</p>}
-  </section>;
-}
-
-function CopyButton({ text, lang, coaching, onAction }: { text: string; lang: Locale; coaching?: boolean; onAction?: () => void }) {
-  const [feedback, setFeedback] = useState('');
-  const copy = aiCopy[lang];
-  useEffect(() => {
-    if (!feedback) return;
-    const timer = window.setTimeout(() => setFeedback(''), 2400);
-    return () => window.clearTimeout(timer);
-  }, [feedback]);
-  return <button className="demo-link" type="button" aria-live="polite" onClick={async () => {
-    onAction?.();
-    try {
-      await navigator.clipboard.writeText(text);
-      setFeedback(coaching ? copy.coachingCopied : copy.copied);
-    } catch { setFeedback(demoCopy[lang].copyFailed); }
-  }}>{feedback || copy.copyBtn}</button>;
-}
-
-function AiHeading({ title, lang }: { title: string; lang: Locale }) {
-  return <div className="demo-row"><h3>{title}</h3><small>{aiCopy[lang].demoPreview}</small></div>;
-}
-
-function ManagerDrawer({ lead, lang, send, close }: LeadProps & { send: Send; close: () => void }) {
-  const ref = useRef<HTMLDialogElement>(null);
-  const [expanded, setExpanded] = useState(lead.notes.length > 0);
-  const copy = demoCopy[lang];
-  const ai = aiCopy[lang];
-  const result = expanded ? buildDemoLeadSummary(lead, lang) : null;
-  useEffect(() => {
-    const dialog = ref.current!;
-    dialog.showModal();
-    return () => dialog.close();
-  }, []);
-  return <dialog className="demo-drawer" aria-labelledby="demo-customer" ref={ref}
-    onClose={event => { if (!event.currentTarget.open) close(); }}
-    onClick={event => { if (event.target === event.currentTarget) event.currentTarget.close(); }}>
-    <div className="demo-stack">
-      <header className="demo-row">
-        <h2 id="demo-customer">{demoLeadName(lang, lead)}</h2>
-        <button type="button" className="demo-close" aria-label={copy.close} onClick={() => ref.current?.close()}><X size={19}/></button>
-      </header>
-      <div className="demo-row"><span>{modelArea({ lead, lang })}</span><Stage lead={lead} lang={lang}/></div>
-      <div className="demo-row"><Owner lead={lead} lang={lang} send={send} detail/><DriveTime lead={lead} lang={lang}/></div>
-      <section className="demo-panel demo-stack">
-        <AiHeading title={ai.summaryTitle} lang={lang}/>
-        {!lead.notes.length ? <><p>{ai.summaryEmpty}</p><small>{copy.tryNotes}</small></>
-          : !result ? <button className="site-button" onClick={() => setExpanded(true)}>{ai.summaryBtn}</button>
-          : <div className="demo-summary" aria-live="polite">
-            <h4>{copy.overview}</h4><p>{result.summary}</p>
-            <h4>{ai.blockerLabel}</h4><p>{result.blocker}</p>
-            <h4>{ai.actionLabel}</h4><p>{result.nextStep}</p>
-            <h4>{ai.coachingLabel}</h4><p lang="th">{result.thaiCoachingTip}</p>
-            <CopyButton text={result.thaiCoachingTip} lang={lang} coaching/>
-          </div>}
-        <small>{copy.local} {ai.privacyHint}</small>
-      </section>
-      <History lead={lead} lang={lang}/>
-    </div>
-  </dialog>;
-}
-
-function Top3({ state, lang }: Pick<Workspace, 'state' | 'lang'>) {
-  const [metric, setMetric] = useState<DemoMetric>('speed');
-  const copy = demoCopy[lang];
-  return <section className="demo-panel demo-stack">
-    <h3>{copy.top}</h3>
-    <div className="demo-switch" role="group" aria-label={copy.top}>
-      {(['speed', 'drives', 'deals'] as const).map(key =>
-        <button type="button" key={key} aria-pressed={metric === key} onClick={() => setMetric(key)}>{copy[key]}</button>)}
-    </div>
-    <ol className="demo-ranks" aria-live="polite">
-      {computeDemoTop3(state, metric).map(({ salesperson, value }, index) => <li key={salesperson}>
-        <span>{index + 1}</span>{demoSalespersonLabel(lang, salesperson)}
-        <strong>{value}{metric === 'speed' && ' ' + copy.minute}</strong>
-      </li>)}
-    </ol>
-    {metric === 'speed' && <small>{copy.speedHint}</small>}
-  </section>;
-}
-
-function Manager({ state, lang, send, briefOpen, setBriefOpen, chatRequest, managerLeadId, managerRequest, onChat, onManager }: Workspace & {
-  briefOpen: boolean; setBriefOpen: (open: boolean) => void; chatRequest: number; managerLeadId: string;
-  managerRequest: number; onChat: () => void; onManager: () => void;
-}) {
-  const [filter, setFilter] = useState<DemoFilter>('total');
-  const [selected, setSelected] = useState('');
-  const list = useRef<HTMLElement>(null);
-  const copy = demoCopy[lang];
-  const ai = aiCopy[lang];
-  const kpis = managerDemoKpis(state);
-  const visible = state.leads.filter(lead => matchesDemoFilter(lead, filter));
-  const current = state.leads.find(lead => lead.id === selected);
-  const tasks = briefOpen ? buildDemoDailyBrief(state, lang) : null;
-
-  useEffect(() => {
-    if (managerRequest && managerLeadId) setSelected(managerLeadId);
-  }, [managerLeadId, managerRequest]);
-
-  function locate(key: DemoFilter, milestone = false) {
-    setFilter(key);
-    if (milestone) onManager();
-    list.current?.focus({ preventScroll: true });
-    list.current?.scrollIntoView({ block: 'start', behavior: 'smooth' });
-  }
-
-  function openLead(lead: DemoLead) {
-    setSelected(lead.id);
-    if (lead.notes.length) onManager();
-  }
-
-  return <>
-    <div className="demo-kpis" role="group" aria-label={copy.leads}>
-      {(Object.keys(kpis) as (keyof typeof kpis)[]).map(key =>
-        <button key={key} type="button" aria-pressed={key === filter} onClick={() => setFilter(key === filter ? 'total' : key)}>
-          {copy[key]}<strong>{kpis[key]}</strong>
-        </button>)}
-    </div>
-    <div className="demo-workspace">
-      <section className="demo-panel demo-leads" ref={list} tabIndex={-1} aria-labelledby="demo-leads">
-        <div className="demo-row">
-          <h2 id="demo-leads">{copy.leads}</h2>
-          {filter !== 'total' && <button className="demo-link" type="button" onClick={() => setFilter('total')}>
-            {copy.tasks[filter]} · {visible.length}<X size={14} aria-label={copy.close}/>
-          </button>}
-        </div>
-        {!visible.length && <p>{copy.empty}</p>}
-        {visible.map((lead, index) => {
-          const latest = lead.notes.at(-1) ?? '';
-          const signal = latest ? advice(readChat(latest).review.cues) : null;
-          const intent = signal?.intent === 'high' ? 'high' : signal?.focus && signal.intent !== 'hold' ? 'warm' : null;
-          return <article className="demo-lead" key={lead.id} onClick={event => {
-            if (event.target instanceof Element && event.target.closest('label, select, button')) return;
-            event.currentTarget.querySelector('button')?.focus({ preventScroll: true });
-            openLead(lead);
-          }}>
-            <span className="demo-lead-avatar" data-tone={index % 4} aria-hidden="true">{demoLeadName(lang, lead).trim().charAt(0)}</span>
-            <div>
-              <h3>{demoLeadName(lang, lead)}{intent && <span className="demo-intent" data-intent={intent}>{deskCopy[lang][intent]}</span>}</h3>
-              <p>{modelArea({ lead, lang })}</p>
-              {latest && <p className="demo-excerpt" lang={/[ก-๛]/.test(latest) ? 'th' : undefined}>{latest}</p>}
-              <DriveTime lead={lead} lang={lang}/>
-            </div>
-            <div className="demo-owner">
-              <div className="demo-row"><Stage lead={lead} lang={lang}/><Owner lead={lead} lang={lang} send={send}/></div>
-              <button type="button" className="demo-link" aria-haspopup="dialog" aria-label={copy.details + ' · ' + demoLeadName(lang, lead)} onClick={() => openLead(lead)}>
-                {copy.details}<ChevronRight size={16}/>
-              </button>
-            </div>
-          </article>;
-        })}
-      </section>
-      <aside className="demo-stack">
-        <AddLead copy={copy} lang={lang} send={send} request={chatRequest} onChat={onChat} onAdd={() => locate('total')}/>
-        <section className="demo-panel demo-stack demo-brief">
-          <AiHeading title={ai.briefTitle} lang={lang}/>
-          {!tasks ? <p>{ai.briefIdle}</p> : <div className="demo-tasks" aria-live="polite">
-            {tasks.map(({ filter: key, priority, count, label }) =>
-              <button type="button" key={key} aria-pressed={key === filter} onClick={() => locate(key, true)}>
-                <small>{priority}</small>{label}<strong>{count}</strong><ChevronRight size={16}/>
-              </button>)}
-          </div>}
-          <button type="button" className="site-button site-button-secondary" onClick={() => setBriefOpen(true)}>{briefOpen ? ai.refresh : ai.briefBtn}</button>
-        </section>
-        <Top3 state={state} lang={lang}/>
-      </aside>
-    </div>
-    {current && <ManagerDrawer key={current.id} lead={current} lang={lang} send={send} close={() => setSelected('')}/>}
-  </>;
-}
-
-function Drafts({ lead, lang, fill, onAction }: LeadProps & { fill: (text: string) => void; onAction: () => void }) {
-  const ai = aiCopy[lang];
-  const [target, setTarget] = useState<Locale>('th');
-  const [particle, setParticle] = useState<'ครับ' | 'ค่ะ'>('ครับ');
-  const [variant, setVariant] = useState(0);
-  const drafts = buildDemoLineDrafts(lead, lang, target, particle, variant);
-  return <section className="demo-panel demo-stack">
-    <AiHeading title={ai.draftTitle} lang={lang}/>
-    <div className="demo-row demo-draft-controls">
-      <label>{ai.replyLangLabel}
-        <select value={target} onChange={event => { setTarget(event.target.value as Locale); onAction(); }}>
-          {Object.entries(ai.targetLangs).map(([code, label]) => <option key={code} value={code}>{label}</option>)}
-        </select>
-      </label>
-      {target === 'th' && <div><span>{ai.particleLabel}</span>
-        <div className="demo-switch" role="group" aria-label={ai.particleLabel} lang="th">
-          {(['ครับ', 'ค่ะ'] as const).map(particleOption => <button key={particleOption} aria-pressed={particle === particleOption}
-            onClick={() => { setParticle(particleOption); onAction(); }}>{particleOption}</button>)}
-        </div>
-      </div>}
-    </div>
-    <button className="site-button site-button-secondary" onClick={() => { setVariant(value => value + 1); onAction(); }}>{ai.draftRefresh}</button>
-    <div aria-live="polite">
-      {drafts.map(text => <div key={text} className="demo-draft">
-        <p lang={target}>{text}</p>
-        <div className="demo-actions">
-          <CopyButton text={text} lang={lang} onAction={onAction}/>
-          <button className="demo-link" disabled={!lead.accepted} onClick={() => { fill(text); onAction(); }}>{ai.useAsFollow}</button>
-        </div>
-      </div>)}
-    </div>
-    {!lead.accepted && <small>{ai.acceptToFillHint}</small>}
-    <small>{demoCopy[lang].local} {ai.privacyHint}</small>
-  </section>;
-}
-
-function SalesDetail({ lead, lang, send, salesperson, onAction }: LeadProps & {
-  send: Send; salesperson: DemoSalesperson; onAction: () => void;
-}) {
-  const [note, setNote] = useState('');
-  const [noteSaved, setNoteSaved] = useState(false);
-  const input = useRef<HTMLTextAreaElement>(null);
-  const copy = demoCopy[lang];
-  const action = { id: lead.id, salesperson };
-  const booking = <form className="demo-inline" onSubmit={event => {
-    event.preventDefault();
-    const time = new FormData(event.currentTarget).get('testDrive');
-    if (typeof time === 'string') { send({ ...action, type: 'book', time }); onAction(); }
-    event.currentTarget.closest('details')?.removeAttribute('open');
-  }}>
-    <label>{copy.driveTime}<input type="datetime-local" name="testDrive" defaultValue={lead.testDrive} required/></label>
-    <button className="site-button" type="submit">{copy.book}</button>
-  </form>;
-  return <div className="demo-detail">
-    <div className="demo-stack">
-      <section className="demo-panel demo-stack">
-        <div className="demo-row"><h2>{demoLeadName(lang, lead)}</h2><Stage lead={lead} lang={lang}/></div>
-        <p>{modelArea({ lead, lang })}</p>
-        {!lead.accepted ? <button className="site-button" onClick={() => { send({ ...action, type: 'accept' }); onAction(); }}>{copy.accept}</button>
-          : <>
-            {lead.stage === 'assigned' && <button className="site-button" onClick={() => { send({ ...action, type: 'advance' }); onAction(); }}>{copy.contacted}</button>}
-            {lead.stage === 'contacted' && booking}
-            {lead.stage === 'test_drive' && <>
-              <button className="site-button" onClick={() => { send({ ...action, type: 'advance' }); onAction(); }}>{copy.deliver}</button>
-              <details><summary>{copy.changeTime}</summary>{booking}</details>
-            </>}
-            <form className="demo-form" onSubmit={event => {
-              event.preventDefault();
-              send({ ...action, type: 'note', note });
-              onAction();
-              setNote('');
-              setNoteSaved(true);
-            }}>
-              <label>{copy.note}<textarea ref={input} rows={2} value={note} maxLength={1000} required
-                onChange={event => { setNote(event.target.value); setNoteSaved(false); }}/></label>
-              <div className="demo-actions">
-                <button className="site-button site-button-secondary" disabled={!note.trim()}>{copy.saveNote}</button>
-                <span role="status">{noteSaved && copy.saved}</span>
-              </div>
-            </form>
-          </>}
-      </section>
-      <Drafts lead={lead} lang={lang} onAction={onAction} fill={text => {
-        setNote(text);
-        setNoteSaved(false);
-        input.current?.focus();
-      }}/>
-    </div>
-    <div className="demo-stack">
-      <section className="demo-panel">
-        <h3>{copy.info}</h3>
-        <dl className="demo-facts">
-          <dt>{copy.model}</dt><dd>{lead.model}</dd>
-          <dt>{copy.area}</dt><dd>{demoAreaCopy[lang][lead.area] ?? (lead.area || '—')}</dd>
-          <dt>{copy.stage}</dt><dd><Stage lead={lead} lang={lang}/></dd>
-          <dt>{copy.driveTime}</dt><dd>{lead.testDrive ? <DriveTime lead={lead} lang={lang}/> : '—'}</dd>
-        </dl>
-      </section>
-      <History lead={lead} lang={lang}/>
-    </div>
-  </div>;
-}
-
-function SalesRing({ leads, salesperson, lang }: { leads: DemoLead[]; salesperson: DemoSalesperson; lang: Locale }) {
-  const { percent, remaining } = computeDemoSalesRing(leads);
-  const copy = demoCopy[lang];
-  return <div className="demo-panel demo-ring" aria-live="polite">
-    <span role="img" aria-label={percent + '%'} data-clear={!remaining}>
-      <svg width="44" height="44" viewBox="0 0 44 44" fill="none" strokeWidth="4">
-        <circle cx="22" cy="22" r="19" stroke="var(--apple-surface-subtle)"/>
-        <circle cx="22" cy="22" r="19" stroke="currentColor" pathLength="100" strokeDasharray="100"
-          strokeDashoffset={100 - percent} transform="rotate(-90 22 22)" strokeLinecap="round"/>
-      </svg>
-      {remaining ? percent + '%' : <Check size={18}/>}
-    </span>
-    <div><p>{demoSalespersonLabel(lang, salesperson)}</p>
-      <h2>{remaining ? copy.ring + ' · ' + copy.remaining.replace('{n}', String(remaining)) : copy.cleared}</h2>
-    </div>
-  </div>;
-}
-
-function Sales({ state, lang, send, salesperson, setSalesperson, selectedLeadId, selectionRequest, onAction, onBackToManager }: Workspace & {
-  salesperson: DemoSalesperson; setSalesperson: (id: DemoSalesperson) => void; selectedLeadId: string;
-  selectionRequest: number; onAction: () => void; onBackToManager: () => void;
-}) {
-  const copy = demoCopy[lang];
-  const aha = demoAhaCopy[lang];
-  const [tab, setTab] = useState<SalesTab>('todo');
-  const [selected, setSelected] = useState(selectedLeadId);
-  const leads = visibleDemoLeads(state, salesperson);
-  const groups = {
-    todo: leads.filter(lead => !lead.accepted || lead.stage === 'assigned'),
-    active: leads.filter(lead => lead.accepted && lead.stage !== 'delivered'),
-    all: leads,
-  };
-  const current = leads.find(lead => lead.id === selected);
-  const back = useRef<HTMLButtonElement>(null);
-  const tabs = useRef<HTMLDivElement>(null);
-  const next = { new: copy.accept, assigned: copy.contacted, contacted: copy.book, test_drive: copy.deliver, delivered: copy.history };
-  const ring = computeDemoSalesRing(leads);
-  const accepted = leads.filter(lead => lead.accepted).length;
-  const hidden = Math.max(0, state.leads.length - leads.length);
-
-  useEffect(() => {
-    if (selectionRequest) setSelected(selectedLeadId);
-  }, [selectedLeadId, selectionRequest]);
-
-  function open(id: string) {
-    setSelected(id);
-    requestAnimationFrame(() => {
-      const target = id ? back.current : tabs.current?.querySelector('button[aria-pressed="true"]');
-      if (target instanceof HTMLElement) target.focus();
-      target?.scrollIntoView({ block: 'nearest' });
-    });
-  }
-
-  return <section className="demo-sales-stage" aria-label={copy.sales}>
-    <div className="demo-phone-device">
-      <header className="demo-phone-bar"><span className="demo-dynamic-island" aria-hidden="true"/><strong>{aha.phoneBar}</strong></header>
-      <div className="demo-phone-screen demo-stack">
-        <div className="demo-row">
-          <label className="demo-sales-choice">{copy.salesperson}
-            <select value={salesperson} onChange={event => {
-              setSalesperson(event.target.value as DemoSalesperson);
-              setSelected('');
-              setTab('todo');
-            }}><People lang={lang}/></select>
-          </label>
-          <small className="demo-isolation"><ShieldCheck size={16}/>{copy.isolation}</small>
-        </div>
-        <SalesRing leads={leads} salesperson={salesperson} lang={lang}/>
-        {current ? <>
-          <button type="button" className="demo-link" ref={back} onClick={() => open('')}><ArrowLeft size={16}/>{copy.back}</button>
-          <SalesDetail key={current.id} lead={current} lang={lang} send={send} salesperson={salesperson} onAction={onAction}/>
-        </> : <>
-          <div className="demo-switch" role="group" aria-label={copy.myLeads} ref={tabs}>
-            {salesTabs.map(([key, label]) => <button key={key} aria-pressed={tab === key} onClick={() => setTab(key)}>
-              {copy[label]} <span>{groups[key].length}</span>
-            </button>)}
-          </div>
-          {!groups[tab].length && <div className="demo-panel">
-            <p>{tab === 'todo' ? copy.cleared : copy.empty}</p>
-            {tab === 'todo' && groups.active.length > 0 && <button className="demo-link" onClick={() => setTab('active')}>
-              {copy.seeActive.replace('{n}', String(groups.active.length))}<ChevronRight size={16}/>
-            </button>}
-          </div>}
-          {groups[tab].map(lead => <button className="demo-panel demo-lead-card" key={lead.id} onClick={() => open(lead.id)}>
-            <span className="demo-row"><strong>{demoLeadName(lang, lead)}</strong><Stage lead={lead} lang={lang}/></span>
-            <span>{modelArea({ lead, lang })}</span>
-            <span className="demo-row">{lead.stage === 'test_drive' ? <DriveTime lead={lead} lang={lang}/>
-              : !lead.accepted ? copy.accept : next[lead.stage]}<ChevronRight size={17}/></span>
-          </button>)}
-        </>}
-      </div>
-    </div>
-    <aside className="demo-sales-companion demo-stack">
-      <div><ShieldCheck size={22} aria-hidden="true"/><h2>{aha.companionTitle}</h2></div>
-      <strong className="demo-isolation-stat">{interpolate(aha.isolationStat, { shown: leads.length, total: state.leads.length })}</strong>
-      <p>{interpolate(aha.isolationDetail, { hidden })}</p>
-      <dl>
-        <div><dt>{aha.syncRing}</dt><dd>{ring.percent}%</dd></div>
-        <div><dt>{aha.syncAccepted}</dt><dd>{accepted}</dd></div>
-      </dl>
-      <button type="button" className="demo-link" onClick={onBackToManager}>{aha.backToManager}<ArrowRight size={17}/></button>
-    </aside>
-  </section>;
 }

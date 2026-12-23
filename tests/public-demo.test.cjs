@@ -111,18 +111,18 @@ test('Thai desktop and phone previews show real labels, local names and AI insig
   }
 });
 
-test('interactive demo SSR exposes the three Aha workflows without legacy blocks', async () => {
+test('interactive demo SSR mirrors the real CRM shell with single-focus guidance', async () => {
   const { default: Page } = loadSource('app/demo/page.tsx');
-  const { demoAhaCopy } = loadSource('lib/demo-copy.ts');
-  const page = await Page({ searchParams: Promise.resolve({ lang: 'zh' }) });
-  const html = renderScreen(() => page);
-
-  for (const className of ['demo-journey', 'demo-desktop-frame', 'demo-aha-cta', 'demo-tasks', 'demo-preset-row']) {
-    assert.ok(html.includes(className), className);
-  }
-  assert.ok(html.includes(demoAhaCopy.zh.presetThai));
-  assert.ok(html.includes(demoAhaCopy.zh.presetNamed));
-  for (const legacy of ['referral-card', '邀请同行展厅', 'id="sales-ai"', 'demo-conversion']) {
-    assert.ok(!html.includes(legacy), legacy);
+  const { demoGuidedCopy } = loadSource('lib/demo-copy.ts');
+  for (const lang of ['th', 'en', 'zh']) {
+    const page = await Page({ searchParams: Promise.resolve({ lang }) });
+    const html = renderScreen(() => page);
+    for (const className of ['demo-guide-bar', 'demo-crm-shell', 'demo-sidebar', 'demo-lead-table', 'demo-aha-cta', 'demo-tasks']) {
+      assert.ok(html.includes(className), `${lang}: missing ${className}`);
+    }
+    assert.ok(html.includes(demoGuidedCopy[lang].addCustomer), `${lang}: missing addCustomer`);
+    for (const legacy of ['referral-card', '邀请同行展厅', 'id="sales-ai"', 'demo-conversion', 'demo-sales-companion']) {
+      assert.ok(!html.includes(legacy), `${lang}: unexpected ${legacy}`);
+    }
   }
 });

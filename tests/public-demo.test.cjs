@@ -117,10 +117,13 @@ test('interactive demo SSR mirrors the real CRM shell with single-focus guidance
   for (const lang of ['th', 'en', 'zh']) {
     const page = await Page({ searchParams: Promise.resolve({ lang }) });
     const html = renderScreen(() => page);
-    for (const className of ['demo-guide-bar', 'demo-crm-shell', 'demo-sidebar', 'demo-lead-table', 'demo-aha-cta', 'demo-tasks']) {
+    for (const className of ['demo-guide-bar', 'demo-crm-shell', 'demo-sidebar', 'demo-lead-table', 'demo-aha-cta', 'demo-tasks', 'demo-sellers', 'demo-source-bars', 'demo-scope-note']) {
       assert.ok(html.includes(className), `${lang}: missing ${className}`);
     }
-    assert.ok(html.includes(demoGuidedCopy[lang].addCustomer), `${lang}: missing addCustomer`);
+    const g = demoGuidedCopy[lang];
+    for (const label of [g.addCustomer, g.navTeam, g.navAudit, g.navSettings, g.scopeNote]) {
+      assert.ok(html.includes(label), `${lang}: missing ${label}`);
+    }
     for (const legacy of ['referral-card', '邀请同行展厅', 'id="sales-ai"', 'demo-conversion', 'demo-sales-companion']) {
       assert.ok(!html.includes(legacy), `${lang}: unexpected ${legacy}`);
     }

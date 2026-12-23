@@ -1,5 +1,6 @@
 'use client';
 
+import SalesTour from '../sales-tour';
 import SiteFooter from '../site-footer';
 import { useEffect, useReducer, useRef, useState, type Dispatch } from 'react';
 import { ArrowLeft, ArrowRight, Check, ChevronRight, LayoutDashboard, X, RotateCcw, ShieldCheck, Smartphone } from 'lucide-react';
@@ -9,6 +10,7 @@ import {
   matchesDemoFilter, type DemoFilter, type DemoMetric,
 } from '../../lib/demo-ai';
 import { captureAttribution, trackEvent } from '../../lib/analytics';
+import ReferralCard from '../referral-card';
 import { demoAreaCopy, demoCopy, demoLeadName, demoSalespersonLabel } from '../../lib/demo-copy';
 import {
   DEMO_STORAGE_KEY, createDemoState, demoMonth, demoReducer, demoSalespeople,
@@ -130,9 +132,12 @@ export default function DemoScreen({ initialLang, period }: { initialLang: Local
         {manager
           ? <Manager key={formVersion} briefOpen={briefOpen} setBriefOpen={setBriefOpen} state={state} lang={lang} send={send} />
           : <Sales state={state} lang={lang} send={send} salesperson={salesperson} setSalesperson={setSalesperson} />}
+        <SalesTour lang={lang} placement="demo" />
         <div className="demo-conversion">
           <a className="site-button" href={pilotUrl}>{copy.pilot}<ArrowRight size={18} aria-hidden="true" /></a>
+          <a className="site-text-link" href={`/?lang=${lang}`}>{copy.home}</a>
         </div>
+        <ReferralCard key={"referral-" + formVersion} lang={lang} />
       </main>
       <SiteFooter lang={lang} currentPath="/demo" />
       <QuickInquiryWidget lang={lang} />

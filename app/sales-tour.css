@@ -10,7 +10,13 @@
   margin: 0 auto;
   padding: clamp(68px, 7.5vw, 104px) var(--site-gutter, 24px);
 }
-.sales-tour.is-demo { margin-top: 28px; }
+.sales-tour.is-demo {
+  margin-top: 36px;
+  padding-top: 32px;
+  border-top: 1px solid var(--apple-border);
+}
+.sales-tour.is-demo .tour-intro p { margin-top: 12px; font-size: 16px; }
+.sales-tour.is-demo .tour-frame { margin-top: 24px; border-radius: var(--r-card); box-shadow: var(--shadow-card); }
 
 .sales-tour .tour-intro h2 {
   font-size: clamp(32px, 3.6vw, 52px);

@@ -110,3 +110,19 @@ test('Thai desktop and phone previews show real labels, local names and AI insig
     assert.doesNotMatch(html, /Narin|Suda|Thanawat|Ploy|Mali|Arun|Somchai|฿\s*3,500|phone-note-lines/);
   }
 });
+
+test('interactive demo SSR exposes the three Aha workflows without legacy blocks', async () => {
+  const { default: Page } = loadSource('app/demo/page.tsx');
+  const { demoAhaCopy } = loadSource('lib/demo-copy.ts');
+  const page = await Page({ searchParams: Promise.resolve({ lang: 'zh' }) });
+  const html = renderScreen(() => page);
+
+  for (const className of ['demo-journey', 'demo-desktop-frame', 'demo-aha-cta', 'demo-tasks', 'demo-preset-row']) {
+    assert.ok(html.includes(className), className);
+  }
+  assert.ok(html.includes(demoAhaCopy.zh.presetThai));
+  assert.ok(html.includes(demoAhaCopy.zh.presetNamed));
+  for (const legacy of ['referral-card', '邀请同行展厅', 'id="sales-ai"', 'demo-conversion']) {
+    assert.ok(!html.includes(legacy), legacy);
+  }
+});

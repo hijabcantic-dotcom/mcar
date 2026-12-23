@@ -92,6 +92,95 @@ export const demoCopy = {
   },
 } as const;
 
+export type DemoAhaStep = 'chat' | 'sales' | 'manager';
+export type DemoAhaCopy = {
+  windowTitle: string;
+  windowCount: string;
+  steps: Record<DemoAhaStep, string>;
+  journeyTitle: string;
+  presetLabel: string;
+  presetThai: string;
+  presetNamed: string;
+  presetNamedText: string;
+  extractTitle: string;
+  budget: string;
+  monthly: string;
+  detectedModel: string;
+  detectedName: string;
+  nextStep: string;
+  addFromChat: string;
+  phoneBar: string;
+  companionTitle: string;
+  isolationStat: string;
+  isolationDetail: string;
+  syncRing: string;
+  syncAccepted: string;
+  backToManager: string;
+  ctaProgress: string;
+  ctaIdleTitle: string;
+  ctaIdleBody: string;
+  ctaAhaTitle: string;
+  ctaAhaBody: string;
+  viewPricing: string;
+};
+
+export const demoAhaCopy: Record<Locale, DemoAhaCopy> = {
+  zh: {
+    windowTitle: 'MCar Lead · MCar Motors · 曼谷', windowCount: '{n} 条线索',
+    steps: { chat: 'AI 解析泰语聊天', sales: '销售手机与 LINE 话术', manager: '店长泰语摘要与简报' },
+    journeyTitle: '点选体验 3 个核心场景', presetLabel: '一键填入示例消息',
+    presetThai: '泰语分期与试驾咨询', presetNamed: '带姓名的建档消息',
+    presetNamedText: '姓名：Nida\n车型：BYD ATTO 3\n预算 85 万泰铢，想约本周末试驾',
+    extractTitle: '实时解析结果', budget: '识别预算', monthly: '目标月供', detectedModel: '识别车型',
+    detectedName: '客户姓名', nextStep: '建议下一步', addFromChat: '一键添加这条线索',
+    phoneBar: 'MCar Lead · 销售端', companionTitle: '数据隔离与同步状态',
+    isolationStat: '当前可见 {shown} / {total} 条',
+    isolationDetail: '其余 {hidden} 位客户的联系方式对当前销售不可见，避免跨员撞单。',
+    syncRing: '今日跟进进度', syncAccepted: '已接单线索', backToManager: '切回店长桌面查看同步',
+    ctaProgress: '已完成 {done}/3 项体验', ctaIdleTitle: '用展厅里的真实线索试跑 30 天',
+    ctaIdleBody: '独立门店空间，无需绑卡，支持协助导入现有 Excel 与 LINE 线索。',
+    ctaAhaTitle: '刚体验的流程，15 分钟即可在展厅上线',
+    ctaAhaBody: '开通独立门店空间，30 天免费试用，无需绑卡。我们协助迁移原有表格。',
+    viewPricing: '查看方案与价格',
+  },
+  en: {
+    windowTitle: 'MCar Lead · MCar Motors · Bangkok', windowCount: '{n} leads',
+    steps: { chat: 'AI Thai chat extraction', sales: 'Sales phone & LINE reply', manager: 'Manager summary & brief' },
+    journeyTitle: 'Try 3 core workflows', presetLabel: 'Load a sample chat',
+    presetThai: 'Thai finance & test drive', presetNamed: 'Inquiry with name',
+    presetNamedText: 'Name: Nida\nModel: BYD ATTO 3\nBudget ฿850,000. Looking to test drive this weekend.',
+    extractTitle: 'Live extraction', budget: 'Budget', monthly: 'Monthly target', detectedModel: 'Model',
+    detectedName: 'Name', nextStep: 'Suggested next step', addFromChat: 'Add this lead',
+    phoneBar: 'MCar Lead · Sales', companionTitle: 'Isolation & live sync',
+    isolationStat: 'Showing {shown} of {total} leads',
+    isolationDetail: '{hidden} other customers stay hidden from this salesperson to prevent overlap.',
+    syncRing: 'Daily ring progress', syncAccepted: 'Accepted leads', backToManager: 'Back to manager view',
+    ctaProgress: '{done}/3 workflows tried', ctaIdleTitle: 'Test it with real showroom leads for 30 days',
+    ctaIdleBody: 'Private store workspace, no card required, with help moving from Excel and LINE.',
+    ctaAhaTitle: 'Bring this workflow to your showroom in 15 minutes',
+    ctaAhaBody: 'Start a private 30-day pilot with no card required. We help import your existing sheets.',
+    viewPricing: 'See plans & pricing',
+  },
+  th: {
+    windowTitle: 'MCar Lead · MCar Motors · กรุงเทพฯ', windowCount: '{n} ลีด',
+    steps: { chat: 'AI แยกข้อมูลจากแชตไทย', sales: 'หน้าจอมือถือเซลส์และ LINE', manager: 'สรุปไทยและรายงานผู้จัดการ' },
+    journeyTitle: 'ลองเล่น 3 ขั้นตอนหลัก', presetLabel: 'ลองใส่ข้อความตัวอย่าง',
+    presetThai: 'แชตไทยถามผ่อนและลองขับ', presetNamed: 'แชตพร้อมชื่อลูกค้า',
+    presetNamedText: 'ชื่อ: นิดา\nรุ่นรถ: BYD ATTO 3\nงบ 850,000 บาท อยากนัดลองขับเสาร์นี้',
+    extractTitle: 'ผลแยกข้อมูลทันที', budget: 'งบประมาณ', monthly: 'ผ่อนต่อเดือน', detectedModel: 'รุ่นรถ',
+    detectedName: 'ชื่อลูกค้า', nextStep: 'ขั้นถัดไปที่แนะนำ', addFromChat: 'เพิ่มลีดนี้ทันที',
+    phoneBar: 'MCar Lead · ฝ่ายขาย', companionTitle: 'การแยกข้อมูลและซิงก์สด',
+    isolationStat: 'เห็น {shown} จาก {total} ลีด',
+    isolationDetail: 'อีก {hidden} รายการถูกซ่อนจากเซลส์คนนี้ เพื่อกันลูกค้ารายเดียวกันชนกัน',
+    syncRing: 'ความคืบหน้าวันนี้', syncAccepted: 'ลีดที่รับงานแล้ว', backToManager: 'กลับไปดูมุมมองผู้จัดการ',
+    ctaProgress: 'ลองครบแล้ว {done}/3 ขั้นตอน', ctaIdleTitle: 'ลองใช้กับลีดจริงของโชว์รูมฟรี 30 วัน',
+    ctaIdleBody: 'พื้นที่ร้านส่วนตัว ไม่ต้องใช้บัตร พร้อมช่วยย้ายข้อมูลจาก Excel และ LINE',
+    ctaAhaTitle: 'เริ่มใช้งานจริงในโชว์รูมได้ภายใน 15 นาที',
+    ctaAhaBody: 'เปิดพื้นที่ร้านส่วนตัว ทดลองฟรี 30 วันไม่ต้องใช้บัตร เราช่วยนำเข้าตารางเดิมให้',
+    viewPricing: 'ดูแพ็กเกจและราคา',
+  },
+};
+
 export const demoAreaCopy: Record<keyof typeof demoCopy, Record<string, string>> = {
   th: { Bangkok: 'กรุงเทพฯ', Nonthaburi: 'นนทบุรี', 'Samut Prakan': 'สมุทรปราการ', 'Pathum Thani': 'ปทุมธานี' },
   en: {},

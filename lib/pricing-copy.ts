@@ -149,7 +149,7 @@ export const pricingCopy: Record<Locale, PricingCopy> = {
     billingLabel: '计费周期',
     billing: { monthly: '月付', annual: `年付 · 买 ${ANNUAL_MONTHS_CHARGED} 送 ${ANNUAL_MONTHS_FREE}` },
     perShowroom: { monthly: '/ 门店 / 月', annual: '/ 门店 / 年' },
-    taxNote: '价格不含适用税费（泰国为 7% VAT），结账时由 Paddle 按买家所在国家自动计算。',
+    taxNote: '价格不含税（泰国 7% VAT），结账时由 Paddle 自动计算。',
     monthlyEquivalent: (price) => `折合 ${price} / 月`,
     annualSavings: (price) => `每年节省 ${price}`,
     recommended: '推荐',

@@ -145,8 +145,8 @@ const contentNavigation = [
 
 const contentPilot = {
   th: 'ทดลองฟรี 30 วัน',
-  en: 'Start 30-day free pilot',
-  zh: '申请 30 天免费试用',
+  en: '30-day free trial',
+  zh: '免费试用 30 天',
 };
 
 export function SiteHeader({ lang, onChange, compact = false, contentNav }: {
@@ -158,7 +158,7 @@ export function SiteHeader({ lang, onChange, compact = false, contentNav }: {
   const c = siteCopy[lang];
   const query = `?lang=${lang}`;
   return (
-    <header className={contentNav ? 'site-nav site-nav-content' : 'site-nav'}>
+    <header className="site-nav">
       <div className="site-nav-inner">
         <a href={`/${query}`} aria-label="MCar Lead"><Brand /></a>
         {!compact && (
@@ -172,9 +172,12 @@ export function SiteHeader({ lang, onChange, compact = false, contentNav }: {
         )}
         <div className="site-nav-actions">
           <Language lang={lang} onChange={onChange} />
-          {contentNav
-            ? <a className="site-nav-login" href={`/pilot${query}`}>{contentPilot[lang]}</a>
-            : !compact && <a className="site-nav-login" href={`/login${query}`}>{c.login}</a>}
+          {!compact && (
+            <>
+              <a className="site-nav-signin" href={`/login${query}`}>{c.login}</a>
+              <a className="site-nav-login" href={`/pilot${query}`}>{contentPilot[lang]}</a>
+            </>
+          )}
         </div>
       </div>
     </header>

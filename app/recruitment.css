@@ -57,17 +57,15 @@
 
 .recruit-nav { padding-top: env(safe-area-inset-top, 0px); }
 
-.recruit-nav .site-nav-actions { gap: clamp(10px, 2vw, 24px); }
-.recruit-nav .recruit-nav-cta {
-  min-height: 38px;
-  font-size: 14px;
-  padding: 6px 17px;
-}
+.recruit-nav .site-nav-actions { gap: clamp(10px, 2vw, 20px); }
 
 .recruit-home-link {
   color: var(--apple-ink-secondary);
-  text-align: center;
+  font-size: 13px;
+  font-weight: 500;
+  white-space: nowrap;
 }
+.recruit-home-link:hover { color: var(--apple-blue); }
 
 .recruit-band { padding-block: var(--recruit-band-space); }
 .recruit-band-alt { background: var(--apple-bg-alt); }
@@ -633,6 +631,10 @@
 .recruit-faq h2 { max-width: 100%; }
 .recruit-mobile-cta { display: none; }
 
+@media (max-width: 640px) {
+  .recruit-home-link { display: none; }
+}
+
 @media (max-width: 950px) {
   .recruit-preview .product-screen aside { padding-inline: 8px; }
   .recruit-preview .product-screen aside .brand-identity { max-width: 100%; margin-inline: 0; }
@@ -640,12 +642,8 @@
 }
 
 @media (max-width: 760px) {
-  .recruit-nav .site-nav-inner { min-height: 64px; }
-  .recruit-page .recruit-nav .brand-identity { width: clamp(83px, 22vw, 122px); }
   .recruit-nav .site-nav-actions { gap: 8px; }
-  .recruit-nav .site-language { max-width: 70px; min-height: 44px; }
-  .recruit-nav .recruit-nav-cta { min-height: 44px; padding-inline: 10px; font-size: 13px; }
-  .recruit-home-link { max-width: 78px; font-size: 12px; }
+  .recruit-home-link { font-size: 12px; }
 
   .recruit-hero,
   .recruit-content { grid-template-columns: minmax(0, 1fr); }

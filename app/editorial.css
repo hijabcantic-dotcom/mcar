@@ -1,37 +1,3 @@
-.site-nav-content .site-nav-inner {
-  display: grid;
-  grid-template-columns: 1fr auto 1fr;
-  gap: 20px;
-}
-
-.site-nav-content .site-nav-inner > a {
-  justify-self: start;
-}
-
-.site-nav-content .site-nav-links {
-  display: flex;
-  gap: clamp(12px, 2vw, 28px);
-  color: var(--apple-ink-secondary);
-}
-
-.site-nav-content .site-nav-links a {
-  padding-block: 10px;
-}
-
-.site-nav-content .site-nav-links [aria-current] {
-  color: var(--apple-blue);
-  box-shadow: inset 0 -2px var(--apple-blue);
-}
-
-.site-nav-content .site-nav-actions {
-  justify-self: end;
-}
-
-.site-nav-content .site-nav-login {
-  text-align: center;
-  text-wrap: balance;
-}
-
 .editorial-page {
   --editorial-gutter: var(--site-gutter);
   --editorial-width: 1100px;
@@ -248,7 +214,6 @@
   color: var(--apple-blue) !important;
 }
 
-.site-nav-content :is(a, select):focus-visible,
 .editorial-page :is(a, summary, [tabindex]):focus-visible {
   outline: 2px solid var(--apple-blue);
   outline-offset: 3px;
@@ -256,48 +221,6 @@
 
 .editorial-page .editorial-cta a:focus-visible {
   outline-color: var(--apple-blue);
-}
-
-@media (max-width: 880px) {
-  .site-nav-content .site-nav-inner {
-    grid-template-columns: minmax(0, 1fr) auto;
-    gap: 10px;
-    padding-block: 10px 0;
-  }
-
-  .site-nav-content .site-nav-inner > a {
-    min-width: 0;
-  }
-
-  .mcar-site .site-nav-content .site-nav-inner .brand-identity {
-    width: 112px;
-    max-width: 100%;
-  }
-
-  .site-nav-content .site-nav-actions {
-    gap: 10px;
-  }
-
-  .site-nav-content .site-nav-login {
-    padding: 6px 12px;
-  }
-
-  .site-nav-content .site-nav-links {
-    display: flex;
-    grid-column: 1 / -1;
-    grid-row: 2;
-    justify-content: flex-start;
-    flex-wrap: nowrap;
-    gap: 20px;
-    overflow-x: auto;
-    scrollbar-width: none;
-    white-space: nowrap;
-    border-top: 1px solid rgba(15, 23, 42, 0.05);
-  }
-
-  .site-nav-content .site-nav-links a:focus-visible {
-    outline-offset: -3px;
-  }
 }
 
 @media (width < 720px) {
@@ -313,31 +236,4 @@
 
 @media (prefers-reduced-transparency: reduce) {
   .editorial-cta { background: var(--apple-bg); border-color: var(--apple-border); }
-}
-
-@media (max-width: 760px) {
-  .mcar-site .site-nav-content .site-nav-inner .brand-identity {
-    width: 104px;
-  }
-
-  .site-nav-content .site-nav-login {
-    padding: 8px 12px;
-    font-size: 12px;
-    white-space: nowrap;
-  }
-}
-
-@media (max-width: 480px) {
-  .site-nav-content .site-nav-inner {
-    padding-inline: 12px;
-  }
-}
-
-@media (max-width: 359px) {
-  .mcar-site .site-nav-content .site-nav-inner .brand-identity {
-    width: 32px;
-  }
-
-  .mcar-site .site-nav-content .brand-lockup { display: none; }
-  .mcar-site .site-nav-content .brand-glyph { display: block; width: 100%; height: auto; }
 }

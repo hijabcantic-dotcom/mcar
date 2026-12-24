@@ -20,7 +20,7 @@ import {captureAttribution, readAttribution, trackEvent} from '../../lib/analyti
 import {applicationError, recruitmentCopy, type RecruitmentCopy} from '../../lib/recruitment-copy';
 import {ApiError, request} from '../../lib/mutation-client';
 import {tabStorage, readFormDraft, writeFormDraft, clearFormDraft} from '../../lib/form-draft';
-import {publicGrowthCopy, type SiteCopy} from '../../lib/site-copy';
+import {publicGrowthCopy, siteCopy, type SiteCopy} from '../../lib/site-copy';
 import type {Locale} from '../../lib/types';
 import '../public.css';
 
@@ -391,8 +391,9 @@ export default function PilotRecruitment({initialLang, lineUrl, supportEmail, in
           <div className="site-nav-actions">
             <a className="recruit-home-link" href={'/?lang=' + lang}>{c.home}</a>
             <Language lang={lang} onChange={change}/>
+            <a className="site-nav-signin" href={'/login?lang=' + lang}>{siteCopy[lang].login}</a>
             {!received && (
-              <a className="site-button recruit-nav-cta" href="#application" onClick={event => jumpToApplication(event, 'header')}>
+              <a className="site-nav-login" href="#application" onClick={event => jumpToApplication(event, 'header')}>
                 {c.mobileApply}
               </a>
             )}

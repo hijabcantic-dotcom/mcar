@@ -9,18 +9,6 @@
   padding-inline: var(--site-gutter);
 }
 
-.calculator .calculator-nav {
-  gap: clamp(10px, 2vw, 26px);
-}
-
-.calculator-nav .site-nav-login {
-  min-height: 40px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  text-align: center;
-}
-
 .calculator-shell {
   padding-block: clamp(20px, 3vw, 38px) 80px;
 }
@@ -335,16 +323,6 @@
 
   .calculator .calculator-header .brand-identity {
     max-width: 100%;
-  }
-
-  .calculator-nav > a:not(.site-nav-login) {
-    display: none;
-  }
-
-  .calculator-nav .site-nav-login {
-    padding: 6px 12px;
-    font-size: 13px;
-    white-space: nowrap;
   }
 }
 

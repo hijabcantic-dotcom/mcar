@@ -726,7 +726,7 @@ export default function DemoScreen({ initialLang, period }: { initialLang: Local
                     <div className="demo-subpanel-body">
                       <p className="demo-muted">{g.intakeIntro}</p>
                       <div className="demo-channel-grid">
-                        {[[g.sourceLine, g.intakeConnected, 'green'], [g.sourceFacebook, g.intakeConnected, 'blue'], [g.sourceWebsite, g.intakeConnected, 'blue'], [g.intakeOpenChat, g.intakeReady, 'orange']].map(([title, status, tone]) => (
+                        {[[`${g.sourceLine} OA`, g.intakePro, 'green'], [g.sourceFacebook, g.intakeManual, 'blue'], [g.sourceWebsite, g.intakeManual, 'blue'], [g.intakeOpenChat, g.intakeReady, 'orange']].map(([title, status, tone]) => (
                           <div className="demo-channel-card" key={title}><strong>{title}</strong><span className={`demo-pill is-${tone}`}>{status}</span></div>
                         ))}
                       </div>

@@ -227,12 +227,12 @@ export const homepageTrustCopy: Record<Locale, {
 
 export const publicGrowthCopy = {
   th: {
-    workflowDemo: 'เปิดเดโมแบบโต้ตอบฉบับเต็ม', pilotDemo: 'เปิดเดโมแบบโต้ตอบ (ไม่ต้องสมัคร)',
+    workflowDemo: 'เปิดเดโมแบบโต้ตอบ', pilotDemo: 'เปิดเดโมแบบโต้ตอบ (ไม่ต้องสมัคร)',
     demoNav: 'ลองเดโม', demoCta: 'ลองใช้เดโมแบบโต้ตอบ',
     guidesLink: 'อ่านคู่มือธุรกิจโชว์รูมรถทั้งหมด',
     compareLink: 'เปรียบเทียบ MCar Lead กับ Excel, HubSpot, Zoho และ Kommo',
     title: 'ทดลองใช้ CRM โชว์รูมรถแบบโต้ตอบ',
-    intro: 'ลองมอบหมายลีด สร้างข้อความติดตาม LINE ด้วย AI นัดทดลองขับ และดู Top 3 โชว์รูมด้วยข้อมูลตัวอย่าง ใช้ได้ทันทีไม่ต้องสมัคร',
+    intro: 'ลองรับลีดจากแชตด้วย AI มอบหมายงานให้เซลส์ สร้างข้อความติดตาม LINE และดูสรุป AI กับ Top 3 โชว์รูมด้วยข้อมูลตัวอย่าง ใช้ได้ทันทีไม่ต้องสมัคร',
     tools: 'เครื่องมือฟรีสำหรับโชว์รูมรถ', toolDescriptions: [
       'คำนวณค่างวดและดาวน์โหลดภาพใบเสนอราคาสำหรับส่งให้ลูกค้า',
       'ประเมินยอดขายที่อาจสูญเสียและดาวน์โหลดตารางติดตามลูกค้า',
@@ -240,12 +240,12 @@ export const publicGrowthCopy = {
     ],
   },
   en: {
-    workflowDemo: 'Open the full interactive demo', pilotDemo: 'Open interactive demo (no signup required)',
+    workflowDemo: 'Open the interactive demo', pilotDemo: 'Open interactive demo (no signup required)',
     demoNav: 'Interactive demo', demoCta: 'Try the interactive demo',
     guidesLink: 'Read all Thailand dealership guides',
     compareLink: 'Compare MCar Lead vs Excel, HubSpot, Zoho & Kommo',
     title: 'Interactive Dealership CRM Demo',
-    intro: 'Try lead assignment, AI LINE follow-up drafts, test-drive booking, and showroom Top 3 with sample data. No signup required.',
+    intro: 'Try AI chat lead intake, salesperson assignment, isolated mobile LINE drafts, AI summaries, and showroom Top 3 with sample data. No signup required.',
     tools: 'Free dealership tools', toolDescriptions: [
       'Estimate monthly payments and download a quote card to share with customers.',
       'Estimate the cost of missed leads and download a follow-up spreadsheet.',
@@ -253,12 +253,12 @@ export const publicGrowthCopy = {
     ],
   },
   zh: {
-    workflowDemo: '打开全功能互动演示', pilotDemo: '打开互动演示（无需注册）',
+    workflowDemo: '打开互动演示', pilotDemo: '打开互动演示（无需注册）',
     demoNav: '互动演示', demoCta: '试用互动演示',
     guidesLink: '阅读泰国车行实战指南',
     compareLink: '对比 MCar Lead 与 Excel、HubSpot、Zoho、Kommo',
     title: '汽车经销商 CRM 互动演示',
-    intro: '用门店示例数据体验线索分配、AI LINE 跟进话术、试驾预约与团队 Top 3，无需注册。',
+    intro: '用门店示例数据体验 AI 聊天建档、线索分配、销售手机端隔离与 LINE 话术、店长 AI 摘要及本周 Top 3，无需注册。',
     tools: '车行免费工具', toolDescriptions: [
       '测算分期月供，下载报价图片并发给客户。',
       '估算漏跟进带来的损失，下载客户跟进表。',

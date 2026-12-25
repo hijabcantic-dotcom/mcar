@@ -178,15 +178,20 @@ test('isolated Next.js + libSQL E2E: pages, www redirect, no dead legacy link, T
     const sitemapResponse = await fetch(origin + '/sitemap.xml');
     assert.equal(sitemapResponse.status, 200);
     const sitemap = await sitemapResponse.text();
+    const urlBlocks = sitemap.split('</url>');
     for (const [route] of toolRoutes) {
-      const entry = sitemap.split('</url>').find(item => item.includes(`<loc>https://mechanichead.com${route}</loc>`));
-      assert.ok(entry, 'tool URL is present in sitemap');
-      // Only guides with verified editorial dates receive a lastmod.
-      assert.doesNotMatch(entry, /<lastmod>/);
-      assert.ok(entry.includes('<changefreq>monthly</changefreq>'));
-      assert.ok(entry.includes('<priority>0.85</priority>'));
-      for (const locale of ['en', 'zh']) {
-        assert.ok(entry.includes(`href="https://mechanichead.com${route}?lang=${locale}"`));
+      for (const query of ['', '?lang=en', '?lang=zh']) {
+        const loc = `https://mechanichead.com${route}${query}`;
+        const entry = urlBlocks.find((item) => item.includes(`<loc>${loc}</loc>`));
+        assert.ok(entry, `${loc} is present in sitemap`);
+        // Only verified dated routes receive lastmod; ignored tags are omitted.
+        assert.doesNotMatch(entry, /<lastmod>/);
+        assert.doesNotMatch(entry, /<changefreq>/);
+        assert.doesNotMatch(entry, /<priority>/);
+        assert.ok(entry.includes(`href="https://mechanichead.com${route}"`));
+        for (const locale of ['en', 'zh']) {
+          assert.ok(entry.includes(`href="https://mechanichead.com${route}?lang=${locale}"`));
+        }
       }
     }
 

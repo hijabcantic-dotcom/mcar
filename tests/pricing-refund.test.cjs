@@ -7,7 +7,7 @@ const { loadSource, renderScreen } = require('./render-screen.cjs');
 const { formatThb, getPricingConfig, PILOT_DAYS, REFUND_WINDOW_DAYS, ANNUAL_MONTHS_CHARGED,
   ANNUAL_MONTHS_FREE, PRICING_CURRENCY, PRICING_CURRENCY_SYMBOL } = loadSource('lib/pricing-config.ts');
 const { pricingCopy } = loadSource('lib/pricing-copy.ts');
-const { refundCopy } = loadSource('lib/refund-copy.ts');
+const { REFUND_EFFECTIVE_DATE, refundCopy } = loadSource('lib/refund-copy.ts');
 const { termsCopy } = loadSource('lib/terms-copy.ts');
 const { SITE_ORIGIN } = loadSource('lib/seo.ts');
 const pricingPage = loadSource('app/pricing/page.tsx');
@@ -173,14 +173,23 @@ test('trilingual pricing and refund SSR and updated terms agree with metadata, f
 test('sitemap includes localized commercial routes and public reference files describe the default plans', () => {
   const routes = sitemap();
 
-  for (const [route, changeFrequency, priority] of [['/pricing', 'weekly', 0.9], ['/refund', 'yearly', 0.4]]) {
-    const url = SITE_ORIGIN + route;
-    const entry = routes.find((page) => page.url === url);
-    assert.ok(entry, route);
-    assert.deepEqual({ changeFrequency: entry.changeFrequency, priority: entry.priority }, { changeFrequency, priority });
-    assert.deepEqual(entry.alternates.languages, {
-      th: url, en: `${url}?lang=en`, 'zh-Hans': `${url}?lang=zh`, 'x-default': url,
-    });
+  for (const [route, expectedLastModified] of [['/pricing', undefined], ['/refund', REFUND_EFFECTIVE_DATE]]) {
+    const base = SITE_ORIGIN + route;
+    const expectedLanguages = {
+      th: base, en: `${base}?lang=en`, 'zh-Hans': `${base}?lang=zh`, 'x-default': base,
+    };
+    for (const url of [base, `${base}?lang=en`, `${base}?lang=zh`]) {
+      const entry = routes.find((page) => page.url === url);
+      assert.ok(entry, url);
+      assert.equal(Object.hasOwn(entry, 'changeFrequency'), false, url);
+      assert.equal(Object.hasOwn(entry, 'priority'), false, url);
+      if (expectedLastModified) {
+        assert.equal(entry.lastModified, expectedLastModified, url);
+      } else {
+        assert.equal(Object.hasOwn(entry, 'lastModified'), false, url);
+      }
+      assert.deepEqual(entry.alternates.languages, expectedLanguages);
+    }
   }
 
   for (const filename of ['pricing.md', 'llms.txt']) {

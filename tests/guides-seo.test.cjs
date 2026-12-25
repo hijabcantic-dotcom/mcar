@@ -151,7 +151,8 @@ test('the flat-rate worked examples match the published ATTO 3 and Yaris quote a
 });
 
 test('the hub and all guides are discoverable and have no retired URLs', () => {
-  const pages = JSON.parse(read('lib/sitemap-pages.json'));
+  const entries = loadSource('app/sitemap.ts').default();
+  const byUrl = new Map(entries.map((entry) => [entry.url, entry]));
   const llms = read('public/llms.txt');
   const robots = read('app/robots.ts');
   assert.doesNotMatch(read('lib/guides-data.ts'), /\/demo\b/i);
@@ -159,11 +160,16 @@ test('the hub and all guides are discoverable and have no retired URLs', () => {
   assert.match(robots.match(/allow:\s*\[([^\]]*)\]/)[1], /'\/guides'/);
   assert.match(llms, /^## Practical Guides & Reference Data$/m);
   assert.ok(llms.includes('(https://mechanichead.com/guides)'));
-  assert.equal(pages.find(({ path }) => path === '/guides')?.priority, 0.85);
+  for (const query of ['', '?lang=en', '?lang=zh']) {
+    assert.ok(byUrl.has(`https://mechanichead.com/guides${query}`));
+  }
 
   for (const slug of expectedSlugs) {
     const path = `/guides/${slug}`;
-    assert.equal(pages.find((page) => page.path === path)?.priority, 0.8, path);
+    const expectedDate = getGuideEntry(slug).updatedAt;
+    for (const query of ['', '?lang=en', '?lang=zh']) {
+      assert.equal(byUrl.get(`https://mechanichead.com${path}${query}`)?.lastModified, expectedDate, path + query);
+    }
     assert.ok(llms.includes(`(https://mechanichead.com${path}?lang=en)`), path);
   }
 });
@@ -342,19 +348,20 @@ test('localized hubs list native guides first and label only untranslated origin
 test('long guide pages, sitemap and llms.txt agree on canonical paths and all language editions', async () => {
   const dynamic = loadSource('app/guides/[slug]/page.tsx');
   const dedicated = new Set(['thai-used-car-crm-tent-rot', 'used-car-dealer-crm']);
-  const pages = JSON.parse(read('lib/sitemap-pages.json'));
   const sitemap = loadSource('app/sitemap.ts').default();
   const llms = read('public/llms.txt');
   const slugs = [...expectedSlugs, ...longGuidesRegistry.map((item) => item.slug)];
+  const expectedGuideUrls = [
+    ...expectedSlugs.flatMap((slug) => ['', '?lang=en', '?lang=zh'].map((q) => `${origin}/guides/${slug}${q}`)),
+    ...longGuidesRegistry.map(({ slug }) => `${origin}/guides/${slug}`),
+  ].sort();
   assert.deepEqual(dynamic.generateStaticParams().map(({ slug }) => slug).sort(), slugs.filter((slug) => !dedicated.has(slug)).sort());
-  assert.deepEqual(pages.map(({ path }) => path).filter((p) => p.startsWith('/guides/')).sort(),
-    slugs.map((slug) => '/guides/' + slug).sort());
-  assert.deepEqual(sitemap.map(({ url }) => url), pages.map(({ path }) => (path === '/' ? origin : new URL(path, origin).href)));
+  assert.deepEqual(sitemap.map(({ url }) => url).filter((u) => u.startsWith(`${origin}/guides/`)).sort(), expectedGuideUrls);
   assert.deepEqual(sitemap[0].alternates.languages, {
-    th: origin,
+    th: `${origin}/`,
     en: `${origin}/?lang=en`,
     'zh-Hans': `${origin}/?lang=zh`,
-    'x-default': origin,
+    'x-default': `${origin}/`,
   });
 
   for (const { slug, lang, editions } of longGuidesRegistry) {

@@ -32,7 +32,8 @@ async function run() {
   const { renderScriptTemplate, scriptFields, scriptScenarios, scriptTemplates, scriptTemplatesCopy } =
     await import(path.join(out, 'script-templates-copy.mjs'));
   const seo = await import(path.join(out, 'seo.mjs'));
-  const sitemapPages = JSON.parse(fs.readFileSync(path.join(root, 'lib/sitemap-pages.json'), 'utf8'));
+  const { loadSource } = require('./render-screen.cjs');
+  const sitemapEntries = loadSource('app/sitemap.ts').default();
 
   const expectedSlugs = [
     'byd-atto-3', 'byd-dolphin', 'byd-seal', 'byd-sealion-6-dmi',
@@ -207,13 +208,20 @@ async function run() {
       cwd: root, encoding: 'utf8',
     }));
     assert.equal(host, 'mechanichead.com');
-    const expected = sitemapPages.flatMap(({ path }) => ['', '?lang=en', '?lang=zh'].map((query) => seo.SITE_ORIGIN + path + query));
+    const expected = sitemapEntries.map((entry) => entry.url);
     assert.deepEqual(urlList, expected);
     assert.equal(new Set(urlList).size, urlList.length);
+    const { longGuidesRegistry } = loadSource('lib/long-guides-registry.ts');
+    for (const { slug } of longGuidesRegistry) {
+      assert.ok(urlList.includes(`${seo.SITE_ORIGIN}/guides/${slug}`), slug);
+      assert.equal(urlList.includes(`${seo.SITE_ORIGIN}/guides/${slug}?lang=en`), false, slug);
+      assert.equal(urlList.includes(`${seo.SITE_ORIGIN}/guides/${slug}?lang=zh`), false, slug);
+    }
     const paths = [...tools.map((tool) => tool[1]), ...expectedSlugs.map((slug) => '/loan-calculator/' + slug)];
     for (const path of paths) {
-      assert.deepEqual(sitemapPages.find((page) => page.path === path), { path, changeFrequency: 'monthly', priority: 0.75 });
-      for (const query of ['', '?lang=en', '?lang=zh']) assert.ok(urlList.includes(seo.SITE_ORIGIN + path + query));
+      for (const query of ['', '?lang=en', '?lang=zh']) {
+        assert.ok(urlList.includes(seo.SITE_ORIGIN + path + query), path + query);
+      }
     }
   });
 }

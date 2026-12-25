@@ -6,9 +6,18 @@ const { loadSource } = require('./render-screen.cjs');
 
 const root = path.resolve(__dirname, '..');
 const origin = 'https://mechanichead.com';
-const { buildSitemapEntries: sitemap, NON_INDEXABLE_ROUTES } = loadSource('lib/sitemap-registry.ts');
-const sitemapRoute = loadSource('app/sitemap.xml/route.ts');
-const sitemapXslRoute = loadSource('app/sitemap.xsl/route.ts');
+const {
+  buildSitemapEntries: sitemap,
+  getSitemapSections,
+  NON_INDEXABLE_ROUTES,
+} = loadSource('lib/sitemap-registry.ts');
+const sitemapIndexRoute = loadSource('app/sitemap.xml/route.ts');
+const sectionRoutes = {
+  pages: loadSource('app/sitemap-pages.xml/route.ts'),
+  guides: loadSource('app/sitemap-guides.xml/route.ts'),
+  compare: loadSource('app/sitemap-compare.xml/route.ts'),
+  models: loadSource('app/sitemap-models.xml/route.ts'),
+};
 const { default: robots } = loadSource('app/robots.ts');
 const { compareEntries } = loadSource('lib/compare-data.ts');
 const { guideEntries } = loadSource('lib/guides-data.ts');
@@ -73,6 +82,7 @@ test('sitemap emits verified lastModified dates and omits ignored tags', () => {
   for (const entry of entries) {
     assert.equal(Object.hasOwn(entry, 'changeFrequency'), false, entry.url);
     assert.equal(Object.hasOwn(entry, 'priority'), false, entry.url);
+    assert.equal(Object.hasOwn(entry, 'alternates'), false, entry.url);
     if (expectedDates.has(entry.url)) {
       assert.equal(entry.lastModified, expectedDates.get(entry.url), entry.url);
       assert.match(entry.lastModified, /^\d{4}-\d{2}-\d{2}$/);
@@ -82,47 +92,27 @@ test('sitemap emits verified lastModified dates and omits ignored tags', () => {
   }
 });
 
-test('sitemap emits unique localized URLs with reciprocal hreflang alternates', () => {
+test('sitemap sections emit unique localized URLs including home and /demo', () => {
   const entries = sitemap();
-  const byUrl = new Map(entries.map((entry) => [entry.url, entry]));
-  assert.equal(byUrl.size, entries.length, 'sitemap URLs must be unique');
+  const urlSet = new Set(entries.map((entry) => entry.url));
+  assert.equal(urlSet.size, entries.length, 'sitemap URLs must be unique');
 
-  const homeLanguages = {
-    th: `${origin}/`,
-    en: `${origin}/?lang=en`,
-    'zh-Hans': `${origin}/?lang=zh`,
-    'x-default': `${origin}/`,
-  };
   for (const url of localizedUrls('/')) {
-    assert.deepEqual(byUrl.get(url)?.alternates.languages, homeLanguages, url);
+    assert.equal(urlSet.has(url), true, `missing home URL ${url}`);
   }
-
-  const demoLanguages = {
-    th: `${origin}/demo`,
-    en: `${origin}/demo?lang=en`,
-    'zh-Hans': `${origin}/demo?lang=zh`,
-    'x-default': `${origin}/demo`,
-  };
   for (const url of localizedUrls('/demo')) {
-    assert.deepEqual(byUrl.get(url)?.alternates.languages, demoLanguages, url);
+    assert.equal(urlSet.has(url), true, `missing /demo URL ${url}`);
   }
 
-  for (const entry of entries) {
-    const languages = entry.alternates?.languages;
-    assert.ok(languages, `missing alternates for ${entry.url}`);
-    assert.ok(languages['x-default'], `missing x-default for ${entry.url}`);
-    const altUrls = Object.values(languages);
-    assert.ok(altUrls.includes(entry.url), `non-self-referencing alternates for ${entry.url}`);
-    for (const altUrl of altUrls) {
-      const target = byUrl.get(altUrl);
-      assert.ok(target, `missing alternate <url> ${altUrl} referenced by ${entry.url}`);
-      assert.deepEqual(
-        target.alternates.languages,
-        languages,
-        `non-reciprocal alternates between ${entry.url} and ${altUrl}`,
-      );
-    }
-  }
+  const sections = getSitemapSections();
+  assert.deepEqual(
+    sections.map((section) => section.path),
+    ['/sitemap-pages.xml', '/sitemap-guides.xml', '/sitemap-compare.xml', '/sitemap-models.xml'],
+  );
+  assert.equal(
+    sections.reduce((sum, section) => sum + section.entries.length, 0),
+    entries.length,
+  );
 });
 
 test('all indexable static and dynamic app routes are automatically covered in sitemap', () => {
@@ -183,28 +173,43 @@ test('all indexable static and dynamic app routes are automatically covered in s
   assert.deepEqual(discoveredNonIndexable, NON_INDEXABLE_ROUTES);
 });
 
-test('sitemap.xml and sitemap.xsl route handlers return well-formed XML with XSL stylesheet', async () => {
-  const xmlRes = sitemapRoute.GET();
-  assert.equal(xmlRes.status, 200);
-  assert.equal(xmlRes.headers.get('content-type'), 'application/xml; charset=utf-8');
-  const xml = await xmlRes.text();
-  assert.ok(xml.startsWith('<?xml version="1.0" encoding="UTF-8"?>\n<?xml-stylesheet type="text/xsl" href="/sitemap.xsl"?>\n'));
-  assert.ok(xml.includes('<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">'));
-  assert.equal((xml.match(/<loc>/g) || []).length, sitemap().length);
-  assert.equal((xml.match(/<lastmod>/g) || []).length, sitemap().filter((e) => Object.hasOwn(e, 'lastModified')).length);
-  assert.equal((xml.match(/<changefreq>/g) || []).length, 0);
-  assert.equal((xml.match(/<priority>/g) || []).length, 0);
-  assert.ok(xml.includes('<loc>https://mechanichead.com/</loc>'));
-  assert.ok(xml.includes('<loc>https://mechanichead.com/demo</loc>'));
-  assert.ok(xml.trimEnd().endsWith('</urlset>'));
+test('sitemap.xml index and child sitemaps return clean Sitemaps 0.9 XML without xhtml namespace', async () => {
+  const indexRes = sitemapIndexRoute.GET();
+  assert.equal(indexRes.status, 200);
+  assert.equal(indexRes.headers.get('content-type'), 'application/xml; charset=utf-8');
+  const indexXml = await indexRes.text();
+  assert.ok(indexXml.startsWith('<?xml version="1.0" encoding="UTF-8"?>\n<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'));
+  assert.equal(indexXml.includes('xmlns:xhtml'), false);
+  assert.equal(indexXml.includes('xml-stylesheet'), false);
+  assert.ok(indexXml.trimEnd().endsWith('</sitemapindex>'));
 
-  const xslRes = sitemapXslRoute.GET();
-  assert.equal(xslRes.status, 200);
-  assert.equal(xslRes.headers.get('content-type'), 'application/xml; charset=utf-8');
-  const xsl = await xslRes.text();
-  assert.ok(xsl.startsWith('<?xml version="1.0" encoding="UTF-8"?>'));
-  assert.ok(xsl.includes('<xsl:stylesheet version="1.0"'));
-  assert.ok(xsl.includes('xmlns:sitemap="http://www.sitemaps.org/schemas/sitemap/0.9"'));
-  assert.ok(xsl.includes('xmlns:xhtml="http://www.w3.org/1999/xhtml"'));
-  assert.ok(xsl.trimEnd().endsWith('</xsl:stylesheet>'));
+  const sections = getSitemapSections();
+  assert.equal((indexXml.match(/<sitemap>/g) || []).length, sections.length);
+
+  let totalLocs = 0;
+  let totalLastmods = 0;
+  for (const section of sections) {
+    assert.ok(indexXml.includes(`<loc>${origin}${section.path}</loc>`), section.path);
+    const res = sectionRoutes[section.key].GET();
+    assert.equal(res.status, 200, section.key);
+    assert.equal(res.headers.get('content-type'), 'application/xml; charset=utf-8', section.key);
+    const xml = await res.text();
+    assert.ok(xml.startsWith('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'), section.key);
+    assert.equal(xml.includes('xmlns:xhtml'), false, section.key);
+    assert.equal(xml.includes('<xhtml:link'), false, section.key);
+    assert.equal(xml.includes('xml-stylesheet'), false, section.key);
+    assert.equal(xml.includes('<changefreq>'), false, section.key);
+    assert.equal(xml.includes('<priority>'), false, section.key);
+    assert.ok(xml.trimEnd().endsWith('</urlset>'), section.key);
+
+    const locCount = (xml.match(/<loc>/g) || []).length;
+    const lastmodCount = (xml.match(/<lastmod>/g) || []).length;
+    assert.equal(locCount, section.entries.length, section.key);
+    assert.equal(lastmodCount, section.entries.filter((e) => Object.hasOwn(e, 'lastModified')).length, section.key);
+    totalLocs += locCount;
+    totalLastmods += lastmodCount;
+  }
+
+  assert.equal(totalLocs, sitemap().length);
+  assert.equal(totalLastmods, sitemap().filter((e) => Object.hasOwn(e, 'lastModified')).length);
 });

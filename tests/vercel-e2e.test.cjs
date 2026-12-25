@@ -175,23 +175,28 @@ test('isolated Next.js + libSQL E2E: pages, www redirect, no dead legacy link, T
       assert.ok(html.includes('href="/calculator?lang=en"'));
     }
 
-    const sitemapResponse = await fetch(origin + '/sitemap.xml');
-    assert.equal(sitemapResponse.status, 200);
-    const sitemap = await sitemapResponse.text();
-    const urlBlocks = sitemap.split('</url>');
+    const sitemapIndexResponse = await fetch(origin + '/sitemap.xml');
+    assert.equal(sitemapIndexResponse.status, 200);
+    const sitemapIndex = await sitemapIndexResponse.text();
+    assert.ok(sitemapIndex.includes('<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'));
+    assert.doesNotMatch(sitemapIndex, /xmlns:xhtml/);
+    for (const child of ['/sitemap-pages.xml', '/sitemap-guides.xml', '/sitemap-compare.xml', '/sitemap-models.xml']) {
+      assert.ok(sitemapIndex.includes(`<loc>https://mechanichead.com${child}</loc>`), child);
+    }
+
+    const pagesSitemapResponse = await fetch(origin + '/sitemap-pages.xml');
+    assert.equal(pagesSitemapResponse.status, 200);
+    const pagesSitemap = await pagesSitemapResponse.text();
+    assert.doesNotMatch(pagesSitemap, /xmlns:xhtml/);
+    const urlBlocks = pagesSitemap.split('</url>');
     for (const [route] of toolRoutes) {
       for (const query of ['', '?lang=en', '?lang=zh']) {
         const loc = `https://mechanichead.com${route}${query}`;
         const entry = urlBlocks.find((item) => item.includes(`<loc>${loc}</loc>`));
-        assert.ok(entry, `${loc} is present in sitemap`);
-        // Only verified dated routes receive lastmod; ignored tags are omitted.
+        assert.ok(entry, `${loc} is present in sitemap-pages.xml`);
         assert.doesNotMatch(entry, /<lastmod>/);
         assert.doesNotMatch(entry, /<changefreq>/);
         assert.doesNotMatch(entry, /<priority>/);
-        assert.ok(entry.includes(`href="https://mechanichead.com${route}"`));
-        for (const locale of ['en', 'zh']) {
-          assert.ok(entry.includes(`href="https://mechanichead.com${route}?lang=${locale}"`));
-        }
       }
     }
 

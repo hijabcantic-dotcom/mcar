@@ -175,9 +175,6 @@ test('sitemap includes localized commercial routes and public reference files de
 
   for (const [route, expectedLastModified] of [['/pricing', undefined], ['/refund', REFUND_EFFECTIVE_DATE]]) {
     const base = SITE_ORIGIN + route;
-    const expectedLanguages = {
-      th: base, en: `${base}?lang=en`, 'zh-Hans': `${base}?lang=zh`, 'x-default': base,
-    };
     for (const url of [base, `${base}?lang=en`, `${base}?lang=zh`]) {
       const entry = routes.find((page) => page.url === url);
       assert.ok(entry, url);
@@ -188,7 +185,6 @@ test('sitemap includes localized commercial routes and public reference files de
       } else {
         assert.equal(Object.hasOwn(entry, 'lastModified'), false, url);
       }
-      assert.deepEqual(entry.alternates.languages, expectedLanguages);
     }
   }
 

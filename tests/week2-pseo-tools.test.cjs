@@ -33,7 +33,7 @@ async function run() {
     await import(path.join(out, 'script-templates-copy.mjs'));
   const seo = await import(path.join(out, 'seo.mjs'));
   const { loadSource } = require('./render-screen.cjs');
-  const sitemapEntries = loadSource('app/sitemap.ts').default();
+  const sitemapEntries = loadSource('lib/sitemap-registry.ts').buildSitemapEntries();
 
   const expectedSlugs = [
     'byd-atto-3', 'byd-dolphin', 'byd-seal', 'byd-sealion-6-dmi',

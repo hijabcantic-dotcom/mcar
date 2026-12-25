@@ -13,7 +13,7 @@ const { SITE_ORIGIN } = loadSource('lib/seo.ts');
 const pricingPage = loadSource('app/pricing/page.tsx');
 const refundPage = loadSource('app/refund/page.tsx');
 const termsPage = loadSource('app/terms/page.tsx');
-const sitemap = loadSource('app/sitemap.ts').default;
+const sitemap = loadSource('lib/sitemap-registry.ts').buildSitemapEntries;
 const defaults = getPricingConfig({});
 
 function schemas(html) {

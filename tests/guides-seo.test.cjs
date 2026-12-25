@@ -151,7 +151,7 @@ test('the flat-rate worked examples match the published ATTO 3 and Yaris quote a
 });
 
 test('the hub and all guides are discoverable and have no retired URLs', () => {
-  const entries = loadSource('app/sitemap.ts').default();
+  const entries = loadSource('lib/sitemap-registry.ts').buildSitemapEntries();
   const byUrl = new Map(entries.map((entry) => [entry.url, entry]));
   const llms = read('public/llms.txt');
   const robots = read('app/robots.ts');
@@ -348,7 +348,7 @@ test('localized hubs list native guides first and label only untranslated origin
 test('long guide pages, sitemap and llms.txt agree on canonical paths and all language editions', async () => {
   const dynamic = loadSource('app/guides/[slug]/page.tsx');
   const dedicated = new Set(['thai-used-car-crm-tent-rot', 'used-car-dealer-crm']);
-  const sitemap = loadSource('app/sitemap.ts').default();
+  const sitemap = loadSource('lib/sitemap-registry.ts').buildSitemapEntries();
   const llms = read('public/llms.txt');
   const slugs = [...expectedSlugs, ...longGuidesRegistry.map((item) => item.slug)];
   const expectedGuideUrls = [

@@ -182,7 +182,7 @@ async function main() {
     const { compareEntries, getCompareEntry } = await import(path.join(folder, 'compare-data.mjs'));
 
     assert.equal(compareEntries.length, 4);
-    const sitemapEntries = loadSource('app/sitemap.ts').default();
+    const sitemapEntries = loadSource('lib/sitemap-registry.ts').buildSitemapEntries();
     const sitemapByUrl = new Map(sitemapEntries.map((entry) => [entry.url, entry]));
     for (const query of ['', '?lang=en', '?lang=zh']) {
       assert.ok(sitemapByUrl.has(`https://mechanichead.com/compare${query}`), `missing /compare${query}`);

@@ -6,9 +6,10 @@ const { loadSource } = require('./render-screen.cjs');
 
 const root = path.resolve(__dirname, '..');
 const origin = 'https://mechanichead.com';
-const { default: sitemap } = loadSource('app/sitemap.ts');
+const { buildSitemapEntries: sitemap, NON_INDEXABLE_ROUTES } = loadSource('lib/sitemap-registry.ts');
+const sitemapRoute = loadSource('app/sitemap.xml/route.ts');
+const sitemapXslRoute = loadSource('app/sitemap.xsl/route.ts');
 const { default: robots } = loadSource('app/robots.ts');
-const { NON_INDEXABLE_ROUTES } = loadSource('lib/sitemap-registry.ts');
 const { compareEntries } = loadSource('lib/compare-data.ts');
 const { guideEntries } = loadSource('lib/guides-data.ts');
 const { longGuidesRegistry } = loadSource('lib/long-guides-registry.ts');
@@ -180,4 +181,30 @@ test('all indexable static and dynamic app routes are automatically covered in s
   }
 
   assert.deepEqual(discoveredNonIndexable, NON_INDEXABLE_ROUTES);
+});
+
+test('sitemap.xml and sitemap.xsl route handlers return well-formed XML with XSL stylesheet', async () => {
+  const xmlRes = sitemapRoute.GET();
+  assert.equal(xmlRes.status, 200);
+  assert.equal(xmlRes.headers.get('content-type'), 'application/xml; charset=utf-8');
+  const xml = await xmlRes.text();
+  assert.ok(xml.startsWith('<?xml version="1.0" encoding="UTF-8"?>\n<?xml-stylesheet type="text/xsl" href="/sitemap.xsl"?>\n'));
+  assert.ok(xml.includes('<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">'));
+  assert.equal((xml.match(/<loc>/g) || []).length, sitemap().length);
+  assert.equal((xml.match(/<lastmod>/g) || []).length, sitemap().filter((e) => Object.hasOwn(e, 'lastModified')).length);
+  assert.equal((xml.match(/<changefreq>/g) || []).length, 0);
+  assert.equal((xml.match(/<priority>/g) || []).length, 0);
+  assert.ok(xml.includes('<loc>https://mechanichead.com/</loc>'));
+  assert.ok(xml.includes('<loc>https://mechanichead.com/demo</loc>'));
+  assert.ok(xml.trimEnd().endsWith('</urlset>'));
+
+  const xslRes = sitemapXslRoute.GET();
+  assert.equal(xslRes.status, 200);
+  assert.equal(xslRes.headers.get('content-type'), 'application/xml; charset=utf-8');
+  const xsl = await xslRes.text();
+  assert.ok(xsl.startsWith('<?xml version="1.0" encoding="UTF-8"?>'));
+  assert.ok(xsl.includes('<xsl:stylesheet version="1.0"'));
+  assert.ok(xsl.includes('xmlns:sitemap="http://www.sitemaps.org/schemas/sitemap/0.9"'));
+  assert.ok(xsl.includes('xmlns:xhtml="http://www.w3.org/1999/xhtml"'));
+  assert.ok(xsl.trimEnd().endsWith('</xsl:stylesheet>'));
 });

@@ -44,6 +44,15 @@
   outline-offset: 3px;
 }
 
+.pricing-guide {
+  max-width: 720px;
+  margin: 0 auto 22px;
+  text-align: center;
+  font-size: 14px;
+  line-height: 1.65;
+  color: var(--apple-ink-secondary);
+}
+
 .pricing-panel {
   min-width: 0;
   border: 1px solid var(--apple-border);
@@ -135,10 +144,13 @@
   color: var(--apple-ink-secondary);
 }
 
-.pricing-plan-cost .pricing-savings {
+.pricing-plan-cost .pricing-savings,
+.pricing-plan-cost .pricing-annual-hint {
   margin-top: 8px;
   color: var(--apple-green);
   font-size: 14px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
 }
 
 .pricing-features {

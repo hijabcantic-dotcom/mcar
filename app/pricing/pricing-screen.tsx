@@ -61,7 +61,7 @@ export default function PricingScreen({
       <SiteHeader lang={lang} onChange={change} contentNav="pricing" />
       <main>
         <div className="editorial-hero editorial-hero-centered">
-          <h1>{copy.title}</h1>
+          <h1>{copy.heroTitle}</h1>
           <p className="editorial-intro">{copy.intro}</p>
           <div className="pricing-billing" role="group" aria-label={copy.billingLabel}>
             {billingPeriods.map((period) => (
@@ -73,6 +73,7 @@ export default function PricingScreen({
         </div>
 
         <div className="editorial-body">
+          <p className="pricing-guide">{copy.selectionGuide}</p>
           <div className="editorial-grid pricing-plans">
             {(['starter', 'pro'] as const).map((id) => {
               const plan = plans[id];
@@ -90,11 +91,15 @@ export default function PricingScreen({
                         {' '}{copy.perShowroom[billing]}
                       </p>
                       <p className="pricing-tax-note">{copy.taxNote}</p>
-                      {annual && (
+                      {annual ? (
                         <p className="pricing-savings">
                           {copy.monthlyEquivalent(formatThb(plan.annualMonthlyEquivalent))}
                           {' · '}
                           {copy.annualSavings(formatThb(plan.annualSavings))}
+                        </p>
+                      ) : (
+                        <p className="pricing-annual-hint">
+                          {copy.annualHint(formatThb(plan.annualPrice))}
                         </p>
                       )}
                     </div>

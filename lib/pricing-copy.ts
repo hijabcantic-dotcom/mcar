@@ -4,11 +4,14 @@ import type { Locale } from './types';
 type PricingCopy = {
   eyebrow: string;
   title: string;
+  heroTitle: string;
   intro: string;
+  selectionGuide: string;
   billingLabel: string;
   billing: { monthly: string; annual: string };
   perShowroom: { monthly: string; annual: string };
   taxNote: string;
+  annualHint: (price: string) => string;
   monthlyEquivalent: (price: string) => string;
   annualSavings: (price: string) => string;
   recommended: string;
@@ -31,11 +34,14 @@ export const pricingCopy: Record<Locale, PricingCopy> = {
   th: {
     eyebrow: 'แพ็กเกจ MCar Lead',
     title: 'ราคา CRM สำหรับโชว์รูมรถยนต์',
-    intro: 'จัดสรรลีด ติดตามลูกค้า และนัดทดลองขับในพื้นที่เดียว เลือกแพ็กเกจตามขนาดและวิธีทำงานของทีมขายในแต่ละโชว์รูม',
+    heroTitle: 'ทดลองใช้ฟรี 30 วัน ไม่ต้องใช้บัตร แล้วค่อยเลือกแพ็กเกจ',
+    intro: 'จัดสรรลีด ติดตามลูกค้า และนัดทดลองขับในที่เดียว เลือกแพ็กเกจตามจำนวนพนักงานขาย',
+    selectionGuide: 'ทีมขาย 5 คนหรือน้อยกว่า ใช้ Starter / มากกว่า 5 คน หรืออยากให้ LINE รับลีดอัตโนมัติ ใช้ Pro',
     billingLabel: 'รอบการเรียกเก็บเงิน',
     billing: { monthly: 'รายเดือน', annual: `รายปี · จ่าย ${ANNUAL_MONTHS_CHARGED} เดือน ฟรี ${ANNUAL_MONTHS_FREE} เดือน` },
     perShowroom: { monthly: 'ต่อโชว์รูม / เดือน', annual: 'ต่อโชว์รูม / ปี' },
     taxNote: 'ราคายังไม่รวมภาษีที่เกี่ยวข้อง (เช่น VAT 7% ในประเทศไทย) คำนวณและเพิ่มตอนชำระเงินโดย Paddle',
+    annualHint: (price) => `รายปี ${price} (ประหยัด ${ANNUAL_MONTHS_FREE} เดือน)`,
     monthlyEquivalent: (price) => `เฉลี่ย ${price} / เดือน`,
     annualSavings: (price) => `ประหยัด ${price} ต่อปี`,
     recommended: 'แนะนำ',
@@ -52,9 +58,9 @@ export const pricingCopy: Record<Locale, PricingCopy> = {
       pro: [
         'ครบทุกฟีเจอร์ของ Starter',
         'เพิ่มพนักงานขายได้ไม่จำกัดในพื้นที่ของโชว์รูม',
-        'โควตาผู้ช่วย AI เพิ่มเป็น 120 ครั้ง/วัน (มากกว่า Starter 4 เท่า และไม่นับซ้ำเมื่อใช้ผลจากแคช)',
+        'ผู้ช่วย AI 120 ครั้ง/วัน (มากกว่า Starter 4 เท่า)',
         'รับลีดอัตโนมัติผ่าน webhook ของ LINE Official Account (LINE OA)',
-        'ทีมช่วยเริ่มใช้งานก่อน พร้อมตั้งค่าสิทธิ์พนักงานและช่วยย้ายข้อมูล',
+        'ทีมช่วยตั้งค่าและเริ่มใช้งานเป็นลำดับแรก พร้อมจัดสิทธิ์พนักงานและช่วยย้ายข้อมูล',
         'ให้คำปรึกษาในการเริ่มใช้งานหลายสาขา',
       ],
     },
@@ -70,7 +76,7 @@ export const pricingCopy: Record<Locale, PricingCopy> = {
     termsLink: 'ข้อกำหนดการให้บริการ',
     tools: {
       title: 'เครื่องมือฟรีสำหรับโชว์รูม',
-      body: 'เครื่องคำนวณและเทมเพลตสาธารณะทั้ง 6 รายการใช้ฟรีตลอดไป (฿0) โดยไม่ต้องสมัครบัญชี',
+      body: 'เครื่องคำนวณและเทมเพลตสาธารณะสำหรับโชว์รูมใช้ฟรีตลอดไป (฿0) โดยไม่ต้องสมัครบัญชี',
       calculator: 'เครื่องคำนวณค่างวดรถ',
       guides: 'คู่มือโชว์รูม',
     },
@@ -88,11 +94,14 @@ export const pricingCopy: Record<Locale, PricingCopy> = {
   en: {
     eyebrow: 'MCar Lead plans',
     title: 'CRM pricing for car showrooms',
-    intro: 'Assign leads, follow up with buyers, and book test drives in one workspace. Choose a plan that fits your showroom’s sales team.',
+    heroTitle: 'Try free for 30 days, no card required—pick a plan later',
+    intro: 'Assign leads, follow up with buyers, and book test drives in one workspace. Pick a plan by sales team size.',
+    selectionGuide: 'Up to 5 salespeople: Starter / More than 5, or want automatic LINE OA lead capture: Pro',
     billingLabel: 'Billing period',
     billing: { monthly: 'Monthly', annual: `Annual · ${ANNUAL_MONTHS_FREE} months free` },
     perShowroom: { monthly: '/ showroom / month', annual: '/ showroom / year' },
     taxNote: 'Excludes applicable taxes (such as 7% VAT in Thailand), calculated by Paddle at checkout.',
+    annualHint: (price) => `Annual ${price} (save ${ANNUAL_MONTHS_FREE} months)`,
     monthlyEquivalent: (price) => `Equivalent to ${price} / mo`,
     annualSavings: (price) => `Save ${price} per year`,
     recommended: 'Recommended',
@@ -109,7 +118,7 @@ export const pricingCopy: Record<Locale, PricingCopy> = {
       pro: [
         'Everything in Starter',
         'Unlimited salespeople in your showroom workspace',
-        'Higher AI Copilot allowance: 120 generations/day (4x Starter; cached results do not count)',
+        'AI Copilot: 120 generations/day (4x Starter)',
         'Automatic lead intake via a LINE Official Account (LINE OA) webhook',
         'Priority onboarding, staff role setup, and migration support',
         'Multi-branch rollout consultation',
@@ -127,7 +136,7 @@ export const pricingCopy: Record<Locale, PricingCopy> = {
     termsLink: 'Terms of Service',
     tools: {
       title: 'Free showroom tools',
-      body: 'All six public calculators and templates stay free forever (฿0) and are available without signing up.',
+      body: 'All public showroom calculators and templates stay free forever (฿0), with no account required.',
       calculator: 'Car loan calculator',
       guides: 'Showroom guides',
     },
@@ -145,11 +154,14 @@ export const pricingCopy: Record<Locale, PricingCopy> = {
   zh: {
     eyebrow: 'MCar Lead 订阅方案',
     title: '汽车门店 CRM 定价',
-    intro: '在同一个工作区分配购车线索、跟进客户并预约试驾。按门店销售团队的规模和需求选择方案。',
+    heroTitle: '免费试用 30 天，无需绑卡，用完再选方案',
+    intro: '在同一个工作区分配线索、跟进客户并预约试驾，按销售团队人数选择方案。',
+    selectionGuide: '5 名及以下销售选 Starter / 超过 5 名，或需要 LINE OA 自动收线索选 Pro',
     billingLabel: '计费周期',
     billing: { monthly: '月付', annual: `年付 · 买 ${ANNUAL_MONTHS_CHARGED} 送 ${ANNUAL_MONTHS_FREE}` },
     perShowroom: { monthly: '/ 门店 / 月', annual: '/ 门店 / 年' },
     taxNote: '价格不含税（泰国 7% VAT），结账时由 Paddle 自动计算。',
+    annualHint: (price) => `年付 ${price}（省 ${ANNUAL_MONTHS_FREE} 个月）`,
     monthlyEquivalent: (price) => `折合 ${price} / 月`,
     annualSavings: (price) => `每年节省 ${price}`,
     recommended: '推荐',
@@ -166,7 +178,7 @@ export const pricingCopy: Record<Locale, PricingCopy> = {
       pro: [
         '包含 Starter 全部功能',
         '门店工作区内销售人员数量不限',
-        'AI 助手额度提升至每日 120 次（Starter 的 4 倍），缓存命中不计次',
+        'AI 助手额度 120 次/天（Starter 的 4 倍）',
         '通过 LINE 官方账号（LINE OA）Webhook 自动接收线索',
         '优先协助上手，支持员工权限配置和数据迁移',
         '多门店上线咨询',
@@ -184,7 +196,7 @@ export const pricingCopy: Record<Locale, PricingCopy> = {
     termsLink: '服务条款',
     tools: {
       title: '免费门店工具',
-      body: '全部 6 项公开计算器和模板永久免费（฿0），无需注册。',
+      body: '公开的门店计算器和合规模板永久免费（฿0），无需注册账号。',
       calculator: '车贷月供计算器',
       guides: '门店实用指南',
     },

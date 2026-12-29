@@ -98,15 +98,15 @@ test('trilingual pricing and refund SSR and updated terms agree with metadata, f
   for (const lang of ['th', 'en', 'zh']) {
     const props = { searchParams: Promise.resolve(lang === 'th' ? {} : { lang }) };
     const query = lang === 'th' ? '' : `?lang=${lang}`;
-    for (const [route, page, title] of [
-      ['/pricing', pricingPage, pricingCopy[lang].title],
+    for (const [route, page, heading] of [
+      ['/pricing', pricingPage, pricingCopy[lang].heroTitle],
       ['/refund', refundPage, refundCopy[lang].title],
       ['/terms', termsPage, termsCopy[lang].title],
     ]) {
       const element = await page.default(props);
       const html = renderScreen(() => element);
       assert.ok(html.includes(`lang="${lang}"`), route);
-      assert.ok(html.includes(`<h1>${title}</h1>`), route);
+      assert.ok(html.includes(`<h1>${heading}</h1>`), route);
       assert.match(html, /Paddle/);
       assert.match(html, /payments@example\.com/);
       assert.doesNotMatch(html, /promptpay|private-test-price|paddlePriceId/i);
@@ -129,13 +129,17 @@ test('trilingual pricing and refund SSR and updated terms agree with metadata, f
         SITE_ORIGIN + route + query);
 
       if (route === '/pricing') {
+        assert.equal(metadata.title, pricingCopy[lang].title, lang);
+        assert.ok(html.includes(pricingCopy[lang].selectionGuide), lang);
         assert.ok(html.includes('class="pricing-line-prompt" href="https://lin.ee/pricing-test"'));
+        assert.doesNotMatch(html, /แคช|cached|缓存/i);
         const { plans } = element.props.children[1].props;
         assert.deepEqual(plans.starter, {
           monthlyPrice: 1501, annualPrice: 15010, annualMonthlyEquivalent: 1251, annualSavings: 3002, maxSalesStaff: 5,
         });
         for (const plan of Object.values(plans)) {
           assert.ok(html.includes(formatThb(plan.monthlyPrice)));
+          assert.ok(html.includes(pricingCopy[lang].annualHint(formatThb(plan.annualPrice))), lang);
           assert.ok(!Object.keys(plan).some((key) => key.startsWith('paddle')));
         }
         for (const plan of ['starter', 'pro']) {

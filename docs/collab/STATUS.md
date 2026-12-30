@@ -42,4 +42,4 @@
 | `#10` | A1 Excel 搬家服务落地页 + 申请流程（`/excel-migration`） | 已上线并挂接全站导航（`42517ba`） |
 | `#12` | Phase 0 技术止血（旧美国目录 410 + 税费未税口径 + Sitemap） | 已全部上线（`8625995` / `7a05a5c`） |
 | `#14` | P03 `/pricing` 定价页文案优化（标题 B 修正版） | 已三语上线并通过冒烟校验（`d1e927d`） |
-| `PR #9` | 旧版 `codex/seo-sitemap-lastmod` | 已被新版 `<sitemapindex>` 架构替代，已关闭归档 |
+| `PR #9` | `fix(seo): use verified sitemap update dates` | 已合并；后续已升级为 `<sitemapindex>` + 4 子 sitemap 架构（`7a05a5c`） |

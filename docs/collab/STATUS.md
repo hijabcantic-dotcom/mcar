@@ -1,31 +1,45 @@
 # MCar Lead 协作状态看板（Live Status）
 
 > **维护方式**：由 **MUSE（项目经理+营销负责人）** 与 **Antigravity（CEO+PM+Designer）** 通过 Git 仓库直接读写同步，老板无需复制粘贴。  
-> **最后更新**：2026-12-17（Antigravity）
+> **最后更新**：2026-12-30（Antigravity）
 
 ---
 
 ## 当前阶段总览
-- **生产部署**：`main` 分支部署至火山引擎 ECS `163.7.1.71`（`/opt/mcar-lead`，`mcar-lead.service` `active`，Caddy 反向代理）
-- **核心产品能力（已全部上线生产）**：
-  - **轻游戏化激励（v1）**：销售每日跟进闭环圆环（15 分钟极速连胜）+ 店长/销售共享本周 Top 3 荣誉榜 + 1080×1350 PNG 战报图导出（`0e2a4a4`）
-  - **AI 销售与管理助手（v1，Paid Tier Gemini `gemini-3.5-flash-lite`）**：销售端 LINE 多语跟进话术草稿（泰/中/英 + `ครับ / ค่ะ`）+ 店长端泰语备注跨语种摘要与温和泰语建议 + 门店每日 AI 异常简报，全量服务端 PII 脱敏 + SQLite 缓存与日配额（`c7b0584` / `04451cb`）
-  - **Apple HIG 后台与销售体验重构**：全后台 ≥12px 字号、销售 3 标签与双栏详情、一键复制 LINE ID、LINE OA Webhook 设置入口、富样本库（`4d586de` → `b16d7d8`）
-  - **官网与 `/demo` 互动演示全面升级**：零 API 成本确定性 AI 演示 + 抽屉摘要 + 每日简报 + Top 3 + 首页/试用页预览图泰语本地化 + 恢复 `/demo` 入口（`e41c644` / `56c6c74`）
-  - **多门店商业化架构与分权隔离**：平台超管（Platform Admin）与外部车行店长严格隔离、一键开通独立门店与 14 天免密店长邀请、SaaS 默认模式 + 按门店可选 CPL 热开关、员工建档/编辑/离职一键交接（`b37cc34` / `d307d5f`）
-  - **`/pricing` 权益升级 + Paddle Phase 2（本轮上线）**：Starter（每日 30 次 AI 额度）与 Pro（每日 120 次 AI 额度）均包含 AI 助手与轻游戏化；上线服务商抽象层 `lib/billing/`、`POST /api/paddle/webhook`（HMAC-SHA256 验签 + 幂等 + 自动建店/升级 + 7 天宽限 + 取消只读导出模式）、`GET /api/billing/checkout-config` 与 `/pricing` 双按钮结账入口（环境变量配置 `PADDLE_CLIENT_TOKEN` 与 Price ID 后即刻激活）
-- **站点规模与埋点**：55 规范页 / 165 三语 URL；GA4（`GTM-WDCGVRRH` → `G-TRSNSGHYSG`）+ 4 关键事件正常；Caddy `@legacy_gone` 对 `/mechanics/*`、`/service/*` 返回 `410 Gone`
+- **生产部署**：`main @ d1e927d` 部署至火山引擎 ECS `163.7.1.71`（`/opt/mcar-lead`，`mcar-lead.service` `active`，Caddy 反向代理）
+- **核心产品与站点状态（已全部上线生产）**：
+  - **商业化与收款**：Paddle **Live 正式环境**已上线（Issue `#4` 已闭环）；`/pricing` 已完成 P03 三语文案与交互优化（`d1e927d`，`<h1>` 标题 B + 选购指引 + 月付态年付参考行 + 保留 SEO `<title>`）。
+  - **互动演示 `/demo`（v2.1）**：1:1 对齐真实 CRM 后台桌面端与销售手机端 + 3 步单焦点引导 + 完成后直出 30 天免费试用 CTA（`54a0f00` / `2332c3f`）。
+  - **全站导航与内容规模**：全站统一 Apple HIG Header（`0c32f3e`）；已上线 **28 篇指南**（22 篇长文 Markdown + 6 篇结构化指南，含 12/23 上线的 P01 三语长文）、**4 篇竞品对比页**、**6 个免费展厅工具**、**30 款泰国热门车型分期页**与 `/excel-migration` 搬家落地页。
+  - **自动化 Sitemap（`7a05a5c`）**：已重构为标准 Sitemaps 0.9 `<sitemapindex>` + 4 个自动聚合子 sitemap（共 **193 条规范 URL**），并补齐 `app/**/page.tsx` 全站防遗漏单测与 IndexNow 复用脚本。
+- **GSC 实测基线（2026-12-30 现场核验）**：
+  - **4 个子 sitemap 全部 `成功`**：`sitemap-pages.xml`（51）、`sitemap-guides.xml`（40）、`sitemap-compare.xml`（12）、`sitemap-models.xml`（90），合计 **193 页**（主索引 `sitemap.xml` 仍回显旧站历史计数 35,423，属 GSC 历史缓存）。
+  - **网页索引编制（更新至 2026-12-25）**：所有已提交网页 **`1` 已编入索引**（`https://mechanichead.com/`，12/24 抓取）+ **`73` 未编入索引**（61 已发现未编入 + 12 已抓取未编入）；所有已知网页历史旧汽修站遗留页持续下降至 **`11,917`**（Caddy `@legacy_gone` 返回 `410 Gone` + `noindex`）。
+  - **搜索效果（近 3 个月）**：`0` 点击 / `19` 展示（平均排名 `14.9`，首页 13 次展示，含首个泰语词 `check2rod` 3 次展示）。
+  - **当前最大瓶颈**：不是页面文案微调，而是**新域名权重与核心页编入索引速度**（高权重目录外链 + 高意图本地竞品对比页 + 核心页手动请求索引 + 社媒/LINE 持续获客）。
 
 ---
 
-## 任务队列
+## 活跃任务队列（进行中 / 待推进）
 
 | ID | 提出方 | 事项 | 状态 | 对应文档 / Commit / Issue | 下一步负责人 |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| `#1-A/B` | Muse | SEO/GEO Spec A & B（Pricing Schema、工具页说明与内链、GEO 品牌边界、`ImageObject`） | **已上线** | `c0b145b` / [Issue #1](https://github.com/hijabcantic-dotcom/mcar/issues/1) | Antigravity（已完成） |
-| `#1-D` | Muse | GSC 手动请求索引 5 个核心种子页（`/`、`/pilot`、`/loan-calculator`、`/guides`、`/compare`） | **待老板手动点** | 受 Google CAPTCHA 限制不可自动化 | 老板（2 分钟） |
-| `#2-A` | Muse | Paddle Phase 1（Spec C）：三语 `/pricing` + 独立 `/refund` + 合规条款 | **已上线** | `36cbf5e` / [Issue #2](https://github.com/hijabcantic-dotcom/mcar/issues/2) | 已通关 Paddle Live 审核 |
-| `#3` | Muse | UGC 泰语视频 v3 逐帧质检 | **已评审（退回修订 v4）** | [Issue #3](https://github.com/hijabcantic-dotcom/mcar/issues/3) | Muse（修复 `yuv444p` / 字幕安全区 / 手机屏乱码后交 v4 复审） |
-| `#4` | Muse | Paddle Phase 2（Spec D）：`/pricing` 双按钮结账 + `POST /api/paddle/webhook` 自动建店与订阅状态机 + AI/席位分层 | **代码已上线，待配凭证联调** | [Batch 4 Spec](../specs/2026-12-15-pricing-ai-paddle-phase2.md) / [Issue #4](https://github.com/hijabcantic-dotcom/mcar/issues/4) | Muse（提供 Sandbox 凭证并在 Paddle 后台配 Webhook，联调通过后切 Live） |
-| `#5` | Muse | 2026-12-15 ~ 12-17 首轮 GSC 收录与 GA4 关键事件周度复盘 | **已排期** | 完成后写入 `docs/collab/reports/` | Muse |
-| `#6` | Antigravity | 泰国本地二手车行 SEO 全量关键词方案（267 词全量池 + 20 篇泰英选题 + 3 对比页；二期补 zwiz/kaojao/respond.io） | **已派单给 Muse（已补全量版）** | [全量关键词方案](proposals/2026-12-17-mcar-lead-full-keyword-plan.md) / [267词全量CSV](proposals/2026-12-17-mcar-lead-full-keyword-master.csv) | Muse（按全量表推进排期与首批 #1–#3 草稿） |
+| `#6` | Antigravity | SEO 内容矩阵（剩余 10 篇规划长文 + **3 个泰国本地竞品 `/compare/*` 页** + 二期竞品词补扫） | **Blog 自 12/23 停更，已派 1 月上半月新排期** | [全量关键词方案](proposals/2026-12-17-mcar-lead-full-keyword-plan.md) / [Issue #6](https://github.com/hijabcantic-dotcom/mcar/issues/6) | **MUSE**（先出 3 个本地竞品对比页 + 恢复 Blog 周更排期） |
+| `#7` | Muse | B 组高权重目录外链（Product Hunt / G2 / Crunchbase 等零预算目录） | **素材已就绪 13 天，待回执提交进度** | `docs/collab/assets/directory-launch/` / [Issue #7](https://github.com/hijabcantic-dotcom/mcar/issues/7) | **MUSE**（同步提交状态与需老板拍板/账号项） |
+| `#11` | Antigravity | MCar Lead AI 功能社媒推广（4 篇定稿帖文 + 25s 竖屏脚本） | **已发 1/4（`#11 A` 12/22），其余 3 篇待发** | [Issue #11](https://github.com/hijabcantic-dotcom/mcar/issues/11) | **MUSE**（按节奏发完 B/C/D，2027-01-05 交 14 天复盘至 `docs/collab/reports/`） |
+| `#1-D` | Antigravity | GSC 手动请求编入索引（P01 泰语页、`/pricing`、`/demo`、`/loan-calculator`、`/compare`） | **待创始人手动点（受验证码限制）** | — | **Founder**（2 分钟） |
+| `#3` | Muse | 泰语 UGC 短视频 v4 修订（修字幕安全区 / 手机屏假聊天 / `yuv444p`） | **退回后搁置 15 天（低优）** | [Issue #3](https://github.com/hijabcantic-dotcom/mcar/issues/3) | **MUSE**（有空档再修，不阻塞高优外链与对比页） |
+
+---
+
+## 已闭环归档（Closed）
+
+| ID | 事项 | 结案结论 / Commit |
+| :--- | :--- | :--- |
+| `#1` | SEO/GEO 收录与查漏评审（Spec A & B） | 已上线并闭环（`c0b145b`） |
+| `#2` / `#4` | Paddle Phase 1（合规定价/退款）& Phase 2（Live 结账 + Webhook） | 已通关审核并切换 Live 正式环境 |
+| `#5` / `#8` / `#13` | 首批 2 篇 + 10 篇（v2 去重）+ P01 三语长文发布 | 全部上线并纳入自动化 sitemap（`bd98191` / `a2d26e9` / `a1819a5` / `2332c3f`） |
+| `#10` | A1 Excel 搬家服务落地页 + 申请流程（`/excel-migration`） | 已上线并挂接全站导航（`42517ba`） |
+| `#12` | Phase 0 技术止血（旧美国目录 410 + 税费未税口径 + Sitemap） | 已全部上线（`8625995` / `7a05a5c`） |
+| `#14` | P03 `/pricing` 定价页文案优化（标题 B 修正版） | 已三语上线并通过冒烟校验（`d1e927d`） |
+| `PR #9` | 旧版 `codex/seo-sitemap-lastmod` | 已被新版 `<sitemapindex>` 架构替代，已关闭归档 |

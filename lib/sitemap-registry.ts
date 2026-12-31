@@ -1,16 +1,14 @@
 import { compareEntries } from './compare-data';
 import { guideEntries } from './guides-data';
 import { longGuidesRegistry } from './long-guides-registry';
-import { REFUND_EFFECTIVE_DATE } from './refund-copy';
 import { SITE_ORIGIN } from './seo';
-import { thaiCarModels } from './thai-car-models';
 
 export type SitemapEntry = {
   url: string;
   lastModified?: string;
 };
 
-export type SitemapSectionKey = 'pages' | 'guides' | 'compare' | 'models';
+export type SitemapSectionKey = 'pages' | 'guides' | 'compare';
 
 export type SitemapSection = {
   key: SitemapSectionKey;
@@ -22,10 +20,13 @@ export type SitemapSection = {
 type StaticRoute = {
   path: string;
   lastModified?: string;
+  expandLocales?: boolean;
 };
 
+// Keep cold-start sitemaps focused on high-value commercial, tool, and editorial pages.
+// Localized query variants (?lang=en, ?lang=zh) are discovered via reciprocal hreflang links.
 export const PUBLIC_STATIC_ROUTES: readonly StaticRoute[] = [
-  { path: '/' },
+  { path: '/', expandLocales: true },
   { path: '/pricing' },
   { path: '/pilot' },
   { path: '/demo' },
@@ -39,10 +40,16 @@ export const PUBLIC_STATIC_ROUTES: readonly StaticRoute[] = [
   { path: '/transfer-fee-calculator' },
   { path: '/script-templates' },
   { path: '/compare' },
-  { path: '/privacy' },
-  { path: '/terms' },
-  { path: '/refund', lastModified: REFUND_EFFECTIVE_DATE },
 ];
+
+// Live, indexable routes intentionally left out of primary sitemaps during cold-start
+// indexing (legal boilerplate + 30 programmatic car-model presets linked from /loan-calculator).
+export const DEPRIORITIZED_SITEMAP_ROUTES: ReadonlySet<string> = new Set([
+  '/privacy',
+  '/terms',
+  '/refund',
+  '/loan-calculator/[slug]',
+]);
 
 export const NON_INDEXABLE_ROUTES: ReadonlySet<string> = new Set([
   '/app',
@@ -52,6 +59,13 @@ export const NON_INDEXABLE_ROUTES: ReadonlySet<string> = new Set([
   '/embed/loan-calculator',
   '/r/[slug]',
 ]);
+
+function makeCanonicalEntry(path: string, lastModified?: string): SitemapEntry {
+  return {
+    url: new URL(path, SITE_ORIGIN).href,
+    ...(lastModified ? { lastModified } : {}),
+  };
+}
 
 function expandQueryLocalizedRoute(path: string, lastModified?: string): SitemapEntry[] {
   const base = new URL(path, SITE_ORIGIN).href;
@@ -83,33 +97,23 @@ function makeSection(key: SitemapSectionKey, path: string, entries: SitemapEntry
 }
 
 export function getSitemapSections(): SitemapSection[] {
-  const pagesEntries = PUBLIC_STATIC_ROUTES.flatMap(({ path, lastModified }) =>
-    expandQueryLocalizedRoute(path, lastModified),
+  const pagesEntries = PUBLIC_STATIC_ROUTES.flatMap(({ path, lastModified, expandLocales }) =>
+    expandLocales ? expandQueryLocalizedRoute(path, lastModified) : [makeCanonicalEntry(path, lastModified)],
   );
 
   const guidesEntries: SitemapEntry[] = [
-    ...longGuidesRegistry.map((item) => ({
-      url: new URL(`/guides/${item.slug}`, SITE_ORIGIN).href,
-      lastModified: item.updatedAt,
-    })),
-    ...guideEntries.flatMap((entry) =>
-      expandQueryLocalizedRoute(`/guides/${entry.slug}`, entry.updatedAt),
-    ),
+    ...longGuidesRegistry.map((item) => makeCanonicalEntry(`/guides/${item.slug}`, item.updatedAt)),
+    ...guideEntries.map((entry) => makeCanonicalEntry(`/guides/${entry.slug}`, entry.updatedAt)),
   ];
 
-  const compareSitemapEntries = compareEntries.flatMap((entry) =>
-    expandQueryLocalizedRoute(`/compare/${entry.slug}`, entry.updatedAt),
-  );
-
-  const modelsEntries = thaiCarModels.flatMap((model) =>
-    expandQueryLocalizedRoute(`/loan-calculator/${model.slug}`),
+  const compareSitemapEntries = compareEntries.map((entry) =>
+    makeCanonicalEntry(`/compare/${entry.slug}`, entry.updatedAt),
   );
 
   return [
     makeSection('pages', '/sitemap-pages.xml', pagesEntries),
     makeSection('guides', '/sitemap-guides.xml', guidesEntries),
     makeSection('compare', '/sitemap-compare.xml', compareSitemapEntries),
-    makeSection('models', '/sitemap-models.xml', modelsEntries),
   ];
 }
 

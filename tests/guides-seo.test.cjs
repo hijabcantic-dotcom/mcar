@@ -160,16 +160,12 @@ test('the hub and all guides are discoverable and have no retired URLs', () => {
   assert.match(robots.match(/allow:\s*\[([^\]]*)\]/)[1], /'\/guides'/);
   assert.match(llms, /^## Practical Guides & Reference Data$/m);
   assert.ok(llms.includes('(https://mechanichead.com/guides)'));
-  for (const query of ['', '?lang=en', '?lang=zh']) {
-    assert.ok(byUrl.has(`https://mechanichead.com/guides${query}`));
-  }
+  assert.ok(byUrl.has('https://mechanichead.com/guides'));
 
   for (const slug of expectedSlugs) {
     const path = `/guides/${slug}`;
     const expectedDate = getGuideEntry(slug).updatedAt;
-    for (const query of ['', '?lang=en', '?lang=zh']) {
-      assert.equal(byUrl.get(`https://mechanichead.com${path}${query}`)?.lastModified, expectedDate, path + query);
-    }
+    assert.equal(byUrl.get(`https://mechanichead.com${path}`)?.lastModified, expectedDate, path);
     assert.ok(llms.includes(`(https://mechanichead.com${path}?lang=en)`), path);
   }
 });
@@ -352,7 +348,7 @@ test('long guide pages, sitemap and llms.txt agree on canonical paths and all la
   const llms = read('public/llms.txt');
   const slugs = [...expectedSlugs, ...longGuidesRegistry.map((item) => item.slug)];
   const expectedGuideUrls = [
-    ...expectedSlugs.flatMap((slug) => ['', '?lang=en', '?lang=zh'].map((q) => `${origin}/guides/${slug}${q}`)),
+    ...expectedSlugs.map((slug) => `${origin}/guides/${slug}`),
     ...longGuidesRegistry.map(({ slug }) => `${origin}/guides/${slug}`),
   ].sort();
   assert.deepEqual(dynamic.generateStaticParams().map(({ slug }) => slug).sort(), slugs.filter((slug) => !dedicated.has(slug)).sort());

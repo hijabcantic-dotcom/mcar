@@ -184,16 +184,12 @@ async function main() {
     assert.equal(compareEntries.length, 4);
     const sitemapEntries = loadSource('lib/sitemap-registry.ts').buildSitemapEntries();
     const sitemapByUrl = new Map(sitemapEntries.map((entry) => [entry.url, entry]));
-    for (const query of ['', '?lang=en', '?lang=zh']) {
-      assert.ok(sitemapByUrl.has(`https://mechanichead.com/compare${query}`), `missing /compare${query}`);
-    }
+    assert.ok(sitemapByUrl.has('https://mechanichead.com/compare'), 'missing /compare');
 
     for (const entry of compareEntries) {
       assert.equal(getCompareEntry(entry.slug).slug, entry.slug);
-      for (const query of ['', '?lang=en', '?lang=zh']) {
-        const url = `https://mechanichead.com/compare/${entry.slug}${query}`;
-        assert.equal(sitemapByUrl.get(url)?.lastModified, entry.updatedAt, `missing or mismatched sitemap entry for ${url}`);
-      }
+      const url = `https://mechanichead.com/compare/${entry.slug}`;
+      assert.equal(sitemapByUrl.get(url)?.lastModified, entry.updatedAt, `missing or mismatched sitemap entry for ${url}`);
       assert.ok(entry.rows.length >= 4);
       for (const locale of ['th', 'en', 'zh']) {
         assert.ok(entry.tldr[locale].length > 40);

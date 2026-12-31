@@ -8,6 +8,7 @@ const root = path.resolve(__dirname, '..');
 const origin = 'https://mechanichead.com';
 const {
   buildSitemapEntries: sitemap,
+  DEPRIORITIZED_SITEMAP_ROUTES,
   getSitemapSections,
   NON_INDEXABLE_ROUTES,
 } = loadSource('lib/sitemap-registry.ts');
@@ -16,14 +17,11 @@ const sectionRoutes = {
   pages: loadSource('app/sitemap-pages.xml/route.ts'),
   guides: loadSource('app/sitemap-guides.xml/route.ts'),
   compare: loadSource('app/sitemap-compare.xml/route.ts'),
-  models: loadSource('app/sitemap-models.xml/route.ts'),
 };
 const { default: robots } = loadSource('app/robots.ts');
 const { compareEntries } = loadSource('lib/compare-data.ts');
 const { guideEntries } = loadSource('lib/guides-data.ts');
 const { longGuidesRegistry } = loadSource('lib/long-guides-registry.ts');
-const { thaiCarModels } = loadSource('lib/thai-car-models.ts');
-const { REFUND_EFFECTIVE_DATE } = loadSource('lib/refund-copy.ts');
 
 const DEDICATED_LONG_GUIDES = new Set([
   '/guides/thai-used-car-crm-tent-rot',
@@ -68,12 +66,11 @@ test('sitemap emits verified lastModified dates and omits ignored tags', () => {
     expectedDates.set(new URL('/guides/' + slug, origin).href, updatedAt);
   }
   for (const { slug, updatedAt } of guideEntries) {
-    for (const url of localizedUrls('/guides/' + slug)) expectedDates.set(url, updatedAt);
+    expectedDates.set(new URL('/guides/' + slug, origin).href, updatedAt);
   }
   for (const { slug, updatedAt } of compareEntries) {
-    for (const url of localizedUrls('/compare/' + slug)) expectedDates.set(url, updatedAt);
+    expectedDates.set(new URL('/compare/' + slug, origin).href, updatedAt);
   }
-  for (const url of localizedUrls('/refund')) expectedDates.set(url, REFUND_EFFECTIVE_DATE);
 
   const entries = sitemap();
   const dated = entries.filter((entry) => Object.hasOwn(entry, 'lastModified'));
@@ -92,22 +89,21 @@ test('sitemap emits verified lastModified dates and omits ignored tags', () => {
   }
 });
 
-test('sitemap sections emit unique localized URLs including home and /demo', () => {
+test('sitemap sections emit 48 focused core URLs including trilingual home and /demo', () => {
   const entries = sitemap();
   const urlSet = new Set(entries.map((entry) => entry.url));
   assert.equal(urlSet.size, entries.length, 'sitemap URLs must be unique');
+  assert.equal(entries.length, 48);
 
   for (const url of localizedUrls('/')) {
     assert.equal(urlSet.has(url), true, `missing home URL ${url}`);
   }
-  for (const url of localizedUrls('/demo')) {
-    assert.equal(urlSet.has(url), true, `missing /demo URL ${url}`);
-  }
+  assert.equal(urlSet.has(`${origin}/demo`), true, 'missing /demo URL');
 
   const sections = getSitemapSections();
   assert.deepEqual(
     sections.map((section) => section.path),
-    ['/sitemap-pages.xml', '/sitemap-guides.xml', '/sitemap-compare.xml', '/sitemap-models.xml'],
+    ['/sitemap-pages.xml', '/sitemap-guides.xml', '/sitemap-compare.xml'],
   );
   assert.equal(
     sections.reduce((sum, section) => sum + section.entries.length, 0),
@@ -115,21 +111,21 @@ test('sitemap sections emit unique localized URLs including home and /demo', () 
   );
 });
 
-test('all indexable static and dynamic app routes are automatically covered in sitemap', () => {
+test('all public app routes are explicitly registered as sitemap, deprioritized, or non-indexable', () => {
   const rules = robots().rules;
   const disallow = Array.isArray(rules) ? rules[0].disallow : rules.disallow;
   const entries = sitemap();
   const urlSet = new Set(entries.map((entry) => entry.url));
   const pages = discoverPageFiles(path.join(root, 'app'));
   const discoveredNonIndexable = new Set();
+  const discoveredDeprioritized = new Set();
 
   const handledDynamic = new Map([
     ['/guides/[slug]', [
       ...longGuidesRegistry.map(({ slug }) => new URL('/guides/' + slug, origin).href),
-      ...guideEntries.flatMap(({ slug }) => localizedUrls('/guides/' + slug)),
+      ...guideEntries.map(({ slug }) => new URL('/guides/' + slug, origin).href),
     ]],
-    ['/compare/[slug]', compareEntries.flatMap(({ slug }) => localizedUrls('/compare/' + slug))],
-    ['/loan-calculator/[slug]', thaiCarModels.flatMap(({ slug }) => localizedUrls('/loan-calculator/' + slug))],
+    ['/compare/[slug]', compareEntries.map(({ slug }) => new URL('/compare/' + slug, origin).href)],
   ]);
 
   for (const file of pages) {
@@ -154,23 +150,42 @@ test('all indexable static and dynamic app routes are automatically covered in s
       continue;
     }
 
+    if (DEPRIORITIZED_SITEMAP_ROUTES.has(route)) {
+      discoveredDeprioritized.add(route);
+      if (!isDynamic) {
+        for (const url of localizedUrls(route)) {
+          assert.equal(urlSet.has(url), false, `deprioritized route leaked into sitemap: ${url}`);
+        }
+      } else {
+        const prefix = route.slice(0, route.indexOf('['));
+        for (const url of urlSet) {
+          assert.equal(url.startsWith(origin + prefix), false, `deprioritized dynamic route leaked: ${url}`);
+        }
+      }
+      continue;
+    }
+
     if (isDynamic) {
       const expectedUrls = handledDynamic.get(route);
       assert.ok(expectedUrls, `unregistered public dynamic route ${route} (${path.relative(root, file)})`);
       for (const url of expectedUrls) {
         assert.equal(urlSet.has(url), true, `missing dynamic sitemap URL ${url} for ${route}`);
       }
+    } else if (route === '/') {
+      for (const url of localizedUrls('/')) {
+        assert.equal(urlSet.has(url), true, `missing localized home URL ${url}`);
+      }
     } else if (DEDICATED_LONG_GUIDES.has(route)) {
       const url = new URL(route, origin).href;
       assert.equal(urlSet.has(url), true, `missing dedicated guide URL ${url}`);
     } else {
-      for (const url of localizedUrls(route)) {
-        assert.equal(urlSet.has(url), true, `missing public static route URL ${url}`);
-      }
+      const url = new URL(route, origin).href;
+      assert.equal(urlSet.has(url), true, `missing public static route URL ${url}`);
     }
   }
 
   assert.deepEqual(discoveredNonIndexable, NON_INDEXABLE_ROUTES);
+  assert.deepEqual(discoveredDeprioritized, DEPRIORITIZED_SITEMAP_ROUTES);
 });
 
 test('sitemap.xml index and child sitemaps return clean Sitemaps 0.9 XML without xhtml namespace', async () => {

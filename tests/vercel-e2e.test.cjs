@@ -180,9 +180,10 @@ test('isolated Next.js + libSQL E2E: pages, www redirect, no dead legacy link, T
     const sitemapIndex = await sitemapIndexResponse.text();
     assert.ok(sitemapIndex.includes('<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'));
     assert.doesNotMatch(sitemapIndex, /xmlns:xhtml/);
-    for (const child of ['/sitemap-pages.xml', '/sitemap-guides.xml', '/sitemap-compare.xml', '/sitemap-models.xml']) {
+    for (const child of ['/sitemap-pages.xml', '/sitemap-guides.xml', '/sitemap-compare.xml']) {
       assert.ok(sitemapIndex.includes(`<loc>https://mechanichead.com${child}</loc>`), child);
     }
+    assert.equal(sitemapIndex.includes('/sitemap-models.xml'), false);
 
     const pagesSitemapResponse = await fetch(origin + '/sitemap-pages.xml');
     assert.equal(pagesSitemapResponse.status, 200);
@@ -190,14 +191,12 @@ test('isolated Next.js + libSQL E2E: pages, www redirect, no dead legacy link, T
     assert.doesNotMatch(pagesSitemap, /xmlns:xhtml/);
     const urlBlocks = pagesSitemap.split('</url>');
     for (const [route] of toolRoutes) {
-      for (const query of ['', '?lang=en', '?lang=zh']) {
-        const loc = `https://mechanichead.com${route}${query}`;
-        const entry = urlBlocks.find((item) => item.includes(`<loc>${loc}</loc>`));
-        assert.ok(entry, `${loc} is present in sitemap-pages.xml`);
-        assert.doesNotMatch(entry, /<lastmod>/);
-        assert.doesNotMatch(entry, /<changefreq>/);
-        assert.doesNotMatch(entry, /<priority>/);
-      }
+      const loc = `https://mechanichead.com${route}`;
+      const entry = urlBlocks.find((item) => item.includes(`<loc>${loc}</loc>`));
+      assert.ok(entry, `${loc} is present in sitemap-pages.xml`);
+      assert.doesNotMatch(entry, /<lastmod>/);
+      assert.doesNotMatch(entry, /<changefreq>/);
+      assert.doesNotMatch(entry, /<priority>/);
     }
 
     const crawlerHome = await fetch(origin, { headers: { 'User-Agent': 'Google-Site-Verification/1.0' } });

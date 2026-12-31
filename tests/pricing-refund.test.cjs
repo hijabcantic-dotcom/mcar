@@ -174,23 +174,15 @@ test('trilingual pricing and refund SSR and updated terms agree with metadata, f
   }
 });
 
-test('sitemap includes localized commercial routes and public reference files describe the default plans', () => {
+test('sitemap includes canonical commercial pricing route and public reference files describe the default plans', () => {
   const routes = sitemap();
 
-  for (const [route, expectedLastModified] of [['/pricing', undefined], ['/refund', REFUND_EFFECTIVE_DATE]]) {
-    const base = SITE_ORIGIN + route;
-    for (const url of [base, `${base}?lang=en`, `${base}?lang=zh`]) {
-      const entry = routes.find((page) => page.url === url);
-      assert.ok(entry, url);
-      assert.equal(Object.hasOwn(entry, 'changeFrequency'), false, url);
-      assert.equal(Object.hasOwn(entry, 'priority'), false, url);
-      if (expectedLastModified) {
-        assert.equal(entry.lastModified, expectedLastModified, url);
-      } else {
-        assert.equal(Object.hasOwn(entry, 'lastModified'), false, url);
-      }
-    }
-  }
+  const pricingEntry = routes.find((page) => page.url === `${SITE_ORIGIN}/pricing`);
+  assert.ok(pricingEntry, '/pricing');
+  assert.equal(Object.hasOwn(pricingEntry, 'changeFrequency'), false);
+  assert.equal(Object.hasOwn(pricingEntry, 'priority'), false);
+  assert.equal(Object.hasOwn(pricingEntry, 'lastModified'), false);
+  assert.equal(routes.some((page) => page.url.startsWith(`${SITE_ORIGIN}/refund`)), false);
 
   for (const filename of ['pricing.md', 'llms.txt']) {
     const body = fs.readFileSync(path.join(__dirname, '..', 'public', filename), 'utf8');

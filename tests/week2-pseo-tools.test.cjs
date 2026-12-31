@@ -203,13 +203,14 @@ async function run() {
     assert.equal(calculateTransferFee({ serviceFeeThb: -1 }).serviceFeeThb, 0);
   });
 
-  test('IndexNow dry run covers the sitemap and every locale of all 33 new routes', () => {
+  test('IndexNow dry run covers the slim 48-URL sitemap and excludes deprioritized model presets', () => {
     const { host, urlList } = JSON.parse(execFileSync(process.execPath, ['scripts/submit-indexnow.mjs', '--dry-run'], {
       cwd: root, encoding: 'utf8',
     }));
     assert.equal(host, 'mechanichead.com');
     const expected = sitemapEntries.map((entry) => entry.url);
     assert.deepEqual(urlList, expected);
+    assert.equal(urlList.length, 48);
     assert.equal(new Set(urlList).size, urlList.length);
     const { longGuidesRegistry } = loadSource('lib/long-guides-registry.ts');
     for (const { slug } of longGuidesRegistry) {
@@ -217,11 +218,12 @@ async function run() {
       assert.equal(urlList.includes(`${seo.SITE_ORIGIN}/guides/${slug}?lang=en`), false, slug);
       assert.equal(urlList.includes(`${seo.SITE_ORIGIN}/guides/${slug}?lang=zh`), false, slug);
     }
-    const paths = [...tools.map((tool) => tool[1]), ...expectedSlugs.map((slug) => '/loan-calculator/' + slug)];
-    for (const path of paths) {
-      for (const query of ['', '?lang=en', '?lang=zh']) {
-        assert.ok(urlList.includes(seo.SITE_ORIGIN + path + query), path + query);
-      }
+    for (const [, toolPath] of tools) {
+      assert.ok(urlList.includes(seo.SITE_ORIGIN + toolPath), toolPath);
+      assert.equal(urlList.includes(`${seo.SITE_ORIGIN}${toolPath}?lang=en`), false, toolPath);
+    }
+    for (const slug of expectedSlugs) {
+      assert.equal(urlList.includes(`${seo.SITE_ORIGIN}/loan-calculator/${slug}`), false, slug);
     }
   });
 }

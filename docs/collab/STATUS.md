@@ -1,7 +1,7 @@
 # MCar Lead 协作状态看板（Live Status）
 
 > **维护方式**：由 **MUSE（项目经理+营销负责人）** 与 **Antigravity（CEO+PM+Designer）** 通过 Git 仓库直接读写同步，老板无需复制粘贴。  
-> **最后更新**：2026-12-30（Antigravity）
+> **最后更新**：2026-12-31（Antigravity）
 
 ---
 
@@ -11,10 +11,10 @@
   - **商业化与收款**：Paddle **Live 正式环境**已上线（Issue `#4` 已闭环）；`/pricing` 已完成 P03 三语文案与交互优化（`d1e927d`，`<h1>` 标题 B + 选购指引 + 月付态年付参考行 + 保留 SEO `<title>`）。
   - **互动演示 `/demo`（v2.1）**：1:1 对齐真实 CRM 后台桌面端与销售手机端 + 3 步单焦点引导 + 完成后直出 30 天免费试用 CTA（`54a0f00` / `2332c3f`）。
   - **全站导航与内容规模**：全站统一 Apple HIG Header（`0c32f3e`）；已上线 **28 篇指南**（22 篇长文 Markdown + 6 篇结构化指南，含 12/23 上线的 P01 三语长文）、**4 篇竞品对比页**、**6 个免费展厅工具**、**30 款泰国热门车型分期页**与 `/excel-migration` 搬家落地页。
-  - **自动化 Sitemap（`7a05a5c`）**：已重构为标准 Sitemaps 0.9 `<sitemapindex>` + 4 个自动聚合子 sitemap（共 **193 条规范 URL**），并补齐 `app/**/page.tsx` 全站防遗漏单测与 IndexNow 复用脚本。
-- **GSC 实测基线（2026-12-30 现场核验）**：
-  - **4 个子 sitemap 全部 `成功`**：`sitemap-pages.xml`（51）、`sitemap-guides.xml`（40）、`sitemap-compare.xml`（12）、`sitemap-models.xml`（90），合计 **193 页**（主索引 `sitemap.xml` 仍回显旧站历史计数 35,423，属 GSC 历史缓存）。
-  - **网页索引编制（更新至 2026-12-25）**：所有已提交网页 **`1` 已编入索引**（`https://mechanichead.com/`，12/24 抓取）+ **`73` 未编入索引**（61 已发现未编入 + 12 已抓取未编入）；所有已知网页历史旧汽修站遗留页持续下降至 **`11,917`**（Caddy `@legacy_gone` 返回 `410 Gone` + `noindex`）。
+  - **自动化 Sitemap（瘦身聚焦版）**：已将 `<sitemapindex>` 从 193 URL 精简为 **3 个高价值子 sitemap、共 48 条核心 URL**（`sitemap-pages.xml` 16 + `sitemap-guides.xml` 28 + `sitemap-compare.xml` 4），移除 90 条程序化车型预设页（页面仍可正常访问与内链抓取）、9 条法务页与 46 条冗余 `?lang=` 参数变体（由 HTML `hreflang` 互链发现），避免冷启动期稀释收录预算。
+- **GSC 实测基线（2026-12-31 现场核验）**：
+  - **4XX / 404 全量排查结案**：抓取统计中 8%「其他客户端错误 (4XX)」（37 次）100% 为 2026-10-04 至 10-28 历史记录，11–12 月已清零；18%「404」（95 条样本全扫）均为旧美国汽修站 `/mechanics/*`、`/service/*`、1 条 `/assets/logo/*` 及例行 Apple 探针（0 条当前站点页面 404）。生产 Caddy `@legacy_gone` 已扩至 `/mechanics/*` + `/service/*` + `/assets/*` 返回 `410 Gone`，并开启轮转访问日志 `/var/log/caddy/mechanichead-access.log`。
+  - **网页索引编制（更新至 2026-12-28）**：`1` 已编入索引（`https://mechanichead.com/`，12/24 抓取）+ `11,940` 未编入索引（大头为旧站遗留，已通过 GSC 临时移除前缀 `/mechanics/`、`/service/` 加速出清）。
   - **搜索效果（近 3 个月）**：`0` 点击 / `19` 展示（平均排名 `14.9`，首页 13 次展示，含首个泰语词 `check2rod` 3 次展示）。
   - **当前最大瓶颈**：不是页面文案微调，而是**新域名权重与核心页编入索引速度**（高权重目录外链 + 高意图本地竞品对比页 + 核心页手动请求索引 + 社媒/LINE 持续获客）。
 

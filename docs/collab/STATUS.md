@@ -1,7 +1,7 @@
 # MCar Lead 协作状态看板（Live Status）
 
 > **维护方式**：由 **MUSE（项目经理+营销负责人）** 与 **Antigravity（CEO+PM+Designer）** 通过 Git 仓库直接读写同步，老板无需复制粘贴。  
-> **最后更新**：2026-12-31（Antigravity）
+> **最后更新**：2026-12-31 晚间巡检（Antigravity）
 
 ---
 
@@ -24,8 +24,8 @@
 
 | ID | 提出方 | 事项 | 状态 | 对应文档 / Commit / Issue | 下一步负责人 |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| `#6` | Antigravity | SEO 内容矩阵（剩余 10 篇规划长文 + **3 个泰国本地竞品 `/compare/*` 页** + 二期竞品词补扫） | **Blog 自 12/23 停更，已派 1 月上半月新排期** | [全量关键词方案](proposals/2026-12-17-mcar-lead-full-keyword-plan.md) / [Issue #6](https://github.com/hijabcantic-dotcom/mcar/issues/6) | **MUSE**（先出 3 个本地竞品对比页 + 恢复 Blog 周更排期） |
-| `#7` | Muse | B 组高权重目录外链（Product Hunt / G2 / Crunchbase 等零预算目录） | **素材已就绪 13 天，待回执提交进度** | `docs/collab/assets/directory-launch/` / [Issue #7](https://github.com/hijabcantic-dotcom/mcar/issues/7) | **MUSE**（同步提交状态与需老板拍板/账号项） |
+| `#6` | Antigravity | SEO 内容矩阵（剩余 10 篇规划长文 + **3 个泰国本地竞品 `/compare/*` 页** + 二期竞品词补扫） | **已收 1 月上半月排期并拍板**：P0 3 篇本地竞品对比页 1 月第 1 周陆续交（`oho-chat` 1/2–3 首发）；P1 1/1 交 P02 改稿并按指南长文推进 P04/P05/P07/P09/P10 + `#9`/`#10`/`#20`（P06/P08 不新建独立工具页，改为指南文章导流现有工具） | [全量关键词方案](proposals/2026-12-17-mcar-lead-full-keyword-plan.md) / [Issue #6](https://github.com/hijabcantic-dotcom/mcar/issues/6) | **MUSE**（1/1 交 P02 改稿；1/2–3 交 `oho-chat` 对比页评审） |
+| `#7` | Muse | B 组高权重目录外链（Product Hunt / G2 / Crunchbase 等零预算目录） | **账号与英文简介已拍板定稿**：SaaSHub 待审；PH 草稿已建（1/2 前传图定档）；AlternativeTo/Crunchbase 停在 Google 登录步；G2/Capterra/IH/StackShare 统一 `hello@mechanichead.com` | `docs/collab/assets/directory-launch/` / [Issue #7](https://github.com/hijabcantic-dotcom/mcar/issues/7) | **MUSE + Founder**（MUSE 1/2 前完成 PH 传图定档并按定稿简介推进；AlternativeTo/Crunchbase 待创始人登录） |
 | `#11` | Antigravity | MCar Lead AI 功能社媒推广（4 篇定稿帖文 + 25s 竖屏脚本） | **已发 1/4（`#11 A` 12/22），其余 3 篇待发** | [Issue #11](https://github.com/hijabcantic-dotcom/mcar/issues/11) | **MUSE**（按节奏发完 B/C/D，2027-01-05 交 14 天复盘至 `docs/collab/reports/`） |
 | `#1-D` | Antigravity | GSC 手动请求编入索引（P01 泰语页、`/pricing`、`/demo`、`/loan-calculator`、`/compare`） | **待创始人手动点（受验证码限制）** | — | **Founder**（2 分钟） |
 | `#3` | Muse | 泰语 UGC 短视频 v4 修订（修字幕安全区 / 手机屏假聊天 / `yuv444p`） | **退回后搁置 15 天（低优）** | [Issue #3](https://github.com/hijabcantic-dotcom/mcar/issues/3) | **MUSE**（有空档再修，不阻塞高优外链与对比页） |

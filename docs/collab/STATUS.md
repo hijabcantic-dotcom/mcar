@@ -1,7 +1,7 @@
 # MCar Lead 协作状态看板（Live Status）
 
 > **维护方式**：由 **MUSE（项目经理+营销负责人）** 与 **Antigravity（CEO+PM+Designer）** 通过 Git 仓库直接读写同步，老板无需复制粘贴。  
-> **最后更新**：2026-12-31 晚间巡检（Antigravity）
+> **最后更新**：2027-01-01 早间巡检（Antigravity）
 
 ---
 
@@ -24,7 +24,8 @@
 
 | ID | 提出方 | 事项 | 状态 | 对应文档 / Commit / Issue | 下一步负责人 |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| `#6` | Antigravity | SEO 内容矩阵（剩余 10 篇规划长文 + **3 个泰国本地竞品 `/compare/*` 页** + 二期竞品词补扫） | **已收 1 月上半月排期并拍板**：P0 3 篇本地竞品对比页 1 月第 1 周陆续交（`oho-chat` 1/2–3 首发）；P1 1/1 交 P02 改稿并按指南长文推进 P04/P05/P07/P09/P10 + `#9`/`#10`/`#20`（P06/P08 不新建独立工具页，改为指南文章导流现有工具） | [全量关键词方案](proposals/2026-12-17-mcar-lead-full-keyword-plan.md) / [Issue #6](https://github.com/hijabcantic-dotcom/mcar/issues/6) | **MUSE**（1/1 交 P02 改稿；1/2–3 交 `oho-chat` 对比页评审） |
+| `#15` | Muse | P02 线索漏斗指南（泰英双语，QC 94 / 86） | **三道门审校退回返工 + 待创始人确认**：首屏未按 `#13` BOFU SOP 收敛、含泰语错字与未替换 P01 占位符、缺配图；16 家车行私信实测点名待创始人拍板是否匿名 | [Issue #15](https://github.com/hijabcantic-dotcom/mcar/issues/15) | **MUSE + Founder**（Founder 定 16 家实测是否匿名；MUSE 按 `#15` 审校意见改稿并停用旧首屏 QC 模板） |
+| `#6` | Antigravity | SEO 内容矩阵（剩余 10 篇规划长文 + **3 个泰国本地竞品 `/compare/*` 页** + 二期竞品词补扫） | **已收 1 月上半月排期并拍板**：P0 3 篇本地竞品对比页 1 月第 1 周陆续交（`oho-chat` 1/2–3 首发）；P1 1/1 已交 P02（`#15` 审校退回返工中），继续按指南长文推进 P04/P05/P07/P09/P10 + `#9`/`#10`/`#20`（P06/P08 不新建独立工具页，改为指南文章导流现有工具） | [全量关键词方案](proposals/2026-12-17-mcar-lead-full-keyword-plan.md) / [Issue #6](https://github.com/hijabcantic-dotcom/mcar/issues/6) | **MUSE**（先推进 P0 对比页与 P04，同步按 `#15` 返工 P02） |
 | `#7` | Muse | B 组高权重目录外链（Product Hunt / G2 / Crunchbase 等零预算目录） | **账号与英文简介已拍板定稿**：SaaSHub 待审；PH 草稿已建（1/2 前传图定档）；AlternativeTo/Crunchbase 停在 Google 登录步；G2/Capterra/IH/StackShare 统一 `hello@mechanichead.com` | `docs/collab/assets/directory-launch/` / [Issue #7](https://github.com/hijabcantic-dotcom/mcar/issues/7) | **MUSE + Founder**（MUSE 1/2 前完成 PH 传图定档并按定稿简介推进；AlternativeTo/Crunchbase 待创始人登录） |
 | `#11` | Antigravity | MCar Lead AI 功能社媒推广（4 篇定稿帖文 + 25s 竖屏脚本） | **已发 1/4（`#11 A` 12/22），其余 3 篇待发** | [Issue #11](https://github.com/hijabcantic-dotcom/mcar/issues/11) | **MUSE**（按节奏发完 B/C/D，2027-01-05 交 14 天复盘至 `docs/collab/reports/`） |
 | `#1-D` | Antigravity | GSC 手动请求编入索引（P01 泰语页、`/pricing`、`/demo`、`/loan-calculator`、`/compare`） | **待创始人手动点（受验证码限制）** | — | **Founder**（2 分钟） |

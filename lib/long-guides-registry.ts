@@ -289,6 +289,30 @@ export const longGuidesRegistry: readonly LongGuideMeta[] = [
     {},
     '2026-12-23',
   ),
+  ...pillar(
+    {
+      th: 'lead-management-pipeline-used-car-thailand',
+      en: 'lead-management-pipeline-used-car-thailand-en',
+      zh: 'lead-management-pipeline-used-car-thailand-zh',
+    },
+    {
+      tag: { th: 'ฟันเนลการขาย', en: 'Lead pipeline', zh: '线索漏斗' },
+      cardTitle: {
+        th: 'Lead Management กับ Lead Pipeline สำหรับเต็นท์รถมือสอง (2570)',
+        en: 'Lead Management and Lead Pipeline for Thai Used-Car Dealerships (2027)',
+        zh: '2027 年泰国二手车行线索管理与销售漏斗指南',
+      },
+      cardSummary: {
+        th: 'แยก 7 ขั้นของทางเดินลูกค้าพร้อมกฎค้างและสูตรหาจุดรั่ว เทียบ MCar Lead, HelloGrowthCRM, B CARHUB และ BossCarSoft',
+        en: 'Map 7 dealership stages with exit rules and leak formulas, and compare MCar Lead, HelloGrowthCRM, B CARHUB and BossCarSoft.',
+        zh: '拆解泰国二手车行 7 个漏斗阶段、超时红线与漏点算法，正面对比 MCar Lead、HelloGrowthCRM、B CARHUB 与 BossCarSoft。',
+      },
+    },
+    'p02-hero-pipeline.webp',
+    'th',
+    {},
+    '2027-01-01',
+  ),
 ];
 
 export function getLongGuideMeta(slug: string): LongGuideMeta | undefined {

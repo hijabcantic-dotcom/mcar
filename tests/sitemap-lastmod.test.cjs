@@ -89,11 +89,12 @@ test('sitemap emits verified lastModified dates and omits ignored tags', () => {
   }
 });
 
-test('sitemap sections emit 48 focused core URLs including trilingual home and /demo', () => {
+test('sitemap sections emit focused core URLs including trilingual home and /demo', () => {
   const entries = sitemap();
   const urlSet = new Set(entries.map((entry) => entry.url));
   assert.equal(urlSet.size, entries.length, 'sitemap URLs must be unique');
-  assert.equal(entries.length, 48);
+  const expectedCount = 16 + longGuidesRegistry.length + guideEntries.length + compareEntries.length;
+  assert.equal(entries.length, expectedCount);
 
   for (const url of localizedUrls('/')) {
     assert.equal(urlSet.has(url), true, `missing home URL ${url}`);

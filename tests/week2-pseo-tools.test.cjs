@@ -203,14 +203,14 @@ async function run() {
     assert.equal(calculateTransferFee({ serviceFeeThb: -1 }).serviceFeeThb, 0);
   });
 
-  test('IndexNow dry run covers the slim 48-URL sitemap and excludes deprioritized model presets', () => {
+  test('IndexNow dry run covers the focused sitemap and excludes deprioritized model presets', () => {
     const { host, urlList } = JSON.parse(execFileSync(process.execPath, ['scripts/submit-indexnow.mjs', '--dry-run'], {
       cwd: root, encoding: 'utf8',
     }));
     assert.equal(host, 'mechanichead.com');
     const expected = sitemapEntries.map((entry) => entry.url);
     assert.deepEqual(urlList, expected);
-    assert.equal(urlList.length, 48);
+    assert.equal(urlList.length, expected.length);
     assert.equal(new Set(urlList).size, urlList.length);
     const { longGuidesRegistry } = loadSource('lib/long-guides-registry.ts');
     for (const { slug } of longGuidesRegistry) {
